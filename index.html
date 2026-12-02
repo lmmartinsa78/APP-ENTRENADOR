@@ -3408,7 +3408,7 @@ const libFallback=()=>fetch('biblioteca.json?v='+DATAV,{cache:'no-cache'}).then(
 fetch('biblioteca_idx.json?v='+DATAV,{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{libSet(d);render();
   const M=new Map(LIB.concat(LIBH).map(x=>[x.id,x]));
   return Promise.all([...Array(8)].map((_,k)=>fetch(`biblioteca_det_${k}.json?v=${DATAV}`,{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(D=>arr(D).forEach(x=>{const t=M.get(x.id);if(t)Object.assign(t,x)})))).then(()=>{LIBOK=true;libDone();migrateSamples();render()})}).catch(libFallback);
-const loadT=setTimeout(()=>{if(mode==='loading'){mode='local';note('Los datos tardan en llegar. Comprueba tu conexión.');render()}},10000);
+let loadT=0;
 render();
 new Promise(function(res){ if(window.db) res(window.db); else window._iniciarDB = res; }).then(d=>{
   if(!d){clearTimeout(loadT);mode='local';note('Esta vista no puede guardar datos: los cambios se perderán al cerrar la página.');render();return}
