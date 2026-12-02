@@ -1631,9 +1631,22 @@ document.addEventListener('click',e=>{if(e.target.closest('.overlay'))return;con
 document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.if;if(k){fI[k]=e.target.value;render()}});
 
 /* ---------- EQUIPOS Y TEMPORADAS ---------- */
+async function deleteCtx(id){
+  if(!id||id==='main'||id==='equipo'){toast('No se puede eliminar el equipo principal');return}
+  const x=ctxList().find(y=>y.id===id);
+  ask(`¿Eliminar "${x?x.nombre+' · '+x.categoria+' ('+x.temporada+')':'este equipo'}" y todos sus datos (plantilla, sesiones y partidos)? Esta acción no se puede deshacer.`,async()=>{
+    if(CUR===id)setCtx('main');
+    for(const c of SCOPED){
+      const items=arr(R[c]).filter(o=>o&&o.ctx===id);
+      for(const o of items)await del(c,o.id);
+    }
+    await del('config',id);
+    toast('Equipo eliminado');
+  });
+}
 function teamMenu(){const old=document.getElementById('tmenu');if(old){old.remove();return}
   const L=ctxList(),cur=L.find(x=>x.id===CUR)||L[0];const seasons=[...new Set(L.map(x=>x.temporada))].sort().reverse();
-  const it=x=>`<button class="tmi${x.id===CUR?' on':''}" data-ctx="${x.id}"><img src="${x.escudo||ESC}" alt=""><b>${esc(x.nombre)}</b><span>${esc(String(x.categoria).toUpperCase())}</span>${x.id===CUR?'<i>✓</i>':''}</button>`;
+  const it=x=>`<div style="display:flex;align-items:center;gap:4px"><button class="tmi${x.id===CUR?' on':''}" data-ctx="${x.id}" style="flex:1"><img src="${x.escudo||ESC}" alt=""><b>${esc(x.nombre)}</b><span>${esc(String(x.categoria).toUpperCase())}</span>${x.id===CUR?'<i>✓</i>':''}</button>${x.id!=='main'&&x.id!=='equipo'?`<button type="button" data-delctx="${x.id}" title="Eliminar equipo o temporada" style="border:0;background:transparent;color:#dc2626;padding:6px 8px;cursor:pointer;font-size:14px;border-radius:6px">🗑️</button>`:''}</div>`;
   const m=document.createElement('div');m.id='tmenu';m.className='tmenu';
   m.innerHTML=`<div class="tml">TEMPORADA ACTUAL · ${esc(cur.temporada)}</div>${L.filter(x=>x.temporada===cur.temporada).map(it).join('')}
   <button class="tma" data-tm="team"><span>＋</span>Añadir equipos</button>
@@ -1641,8 +1654,10 @@ function teamMenu(){const old=document.getElementById('tmenu');if(old){old.remov
   <div class="tmsep"></div><button class="tma" data-tm="season"><span>🗓</span>+ Nueva temporada</button>`;
   document.body.appendChild(m);const r=document.querySelector('.teamchip').getBoundingClientRect();m.style.left=r.left+'px';m.style.top=(r.bottom+6)+'px';
   setTimeout(()=>document.addEventListener('click',function off(e){if(!e.target.closest('#tmenu')&&!e.target.closest('.teamchip')){m.remove();document.removeEventListener('click',off)}}),0);
-  m.addEventListener('click',e=>{const c=e.target.closest('[data-ctx]');if(c){m.remove();if(c.dataset.ctx!==CUR){setCtx(c.dataset.ctx);const x=ctxList().find(y=>y.id===CUR);toast(`Ahora trabajas con ${x.nombre} · ${x.categoria} · ${x.temporada}`)}return}
+  m.addEventListener('click',e=>{const dl=e.target.closest('[data-delctx]');if(dl){m.remove();deleteCtx(dl.dataset.delctx);return}
+    const c=e.target.closest('[data-ctx]');if(c){m.remove();if(c.dataset.ctx!==CUR){setCtx(c.dataset.ctx);const x=ctxList().find(y=>y.id===CUR);toast(`Ahora trabajas con ${x.nombre} · ${x.categoria} · ${x.temporada}`)}return}
     const a=e.target.closest('[data-tm]');if(!a)return;m.remove();a.dataset.tm==='team'?newTeam():newSeason()})}
+
 function nextSeason(t){const m=String(t).match(/(\d{4})\D+(\d{4})/);return m?`${+m[1]+1}/${+m[2]+1}`:t}
 function newTeam(){const c=CFG();
   modal(`<h2>Añadir equipo</h2><p class="muted small">Cada equipo tiene su propia plantilla, sesiones, partidos y competiciones. Las tareas y pizarras se comparten entre todos tus equipos.</p><form class="form">
