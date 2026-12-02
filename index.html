@@ -633,6 +633,7 @@ html:not(.th-light) .vfmt button.on{background:#1e1b4b}}
           };
           firebase.initializeApp(firebaseConfig);
           window.db = firebase.firestore();
+           window.db.enablePersistence({synchronizeTabs:true}).catch(function(){});
        firebase.auth().onAuthStateChanged(function(user) {
          var box = document.getElementById("login-gate");
          var esJugadora = location.hash.indexOf("asis") !== -1;
@@ -1424,7 +1425,7 @@ function crearMenu(){modal(`<h2>Crear</h2><p class="muted small">¿Qué quieres 
 function notifPanel(){const L=notifs();modal(`<h2>Avisos</h2><div class="nlist">${L.map((n,i)=>`<button data-n="${i}"><span class="nd" style="background:${n.c}"></span><span style="flex:1"><b>${esc(n.t)}</b><br><span class="muted small">${esc(n.d)}</span></span>›</button>`).join('')||'<p class="muted">No hay avisos. Todo al día.</p>'}</div>`,(r,close)=>{r.addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(b){close();L[+b.dataset.n].go()}})})}
 function helpPanel(){const H=[['Inicio','Resumen de la temporada: balance, próxima sesión y partido, carga de trabajo y rankings de minutos, goles y valoración.'],['Equipos','Tu plantilla con estadísticas de partidos y sesiones, ficha de cada jugadora, comparador y equipos rivales.'],['Calendario','Mes con sesiones y partidos, duración, exigencia y dificultad por semana, y descarga en PDF de la semana o el mes.'],['Sesiones','Planifica entrenamientos con tareas de la biblioteca, pasa lista y registra el RPE.'],['Tareas','Biblioteca de tareas animadas con filtros por tipo, espacio y jugadoras; crea las tuyas con la pizarra.'],['Competiciones','Ligas y torneos, partidos con convocatoria, alineación, estadísticas, informe del rival y presentación.'],['Pizarra táctica','Pizarra libre o de partido con fotogramas, grabación de vídeo y pantalla completa.'],['Ajustes','Datos del equipo, escudo, equipaciones y colores de la pizarra.']];
   modal(`<h2>Ayuda</h2><p class="muted small">Cómo funciona cada apartado</p>${H.map(([t,d])=>`<details class="box" style="margin-bottom:8px"><summary style="cursor:pointer;font-weight:700">${t}</summary><p class="muted" style="margin:8px 0 0">${d}</p></details>`).join('')}<p class="muted small">Consejo: el botón «＋ Crear» del menú lateral sirve para crear cualquier cosa desde cualquier pantalla.</p>`)}
-function coachPanel(){const c=CFG();modal(`<h2>Tu perfil</h2><form class="form"><label class="full">Nombre de la entrenadora o el entrenador<input name="en" value="${esc(c.entrenador||'')}" placeholder="Coach"></label><div class="row end full"><button class="btn pri">Guardar</button></div></form>`,(r,close)=>{r.querySelector('form').onsubmit=async e=>{e.preventDefault();const cur=S.config.find(x=>x.id==='equipo')||{id:'equipo'};if(await save('config',{...cur,id:'equipo',entrenador:fv(e.target,'en')})){close();toast('Perfil guardado')}}})}
+function coachPanel(){const c=CFG();modal(`<h2>Tu perfil</h2><form class="form"><label class="full">Nombre de la entrenadora o el entrenador<input name="en" value="${esc(c.entrenador||'')}" placeholder="Coach"></label><div class="row end full" style="justify-content:space-between"><button type="button" class="btn dan" onclick="firebase.auth().signOut()">Cerrar sesión</button><button class="btn pri">Guardar</button></div></form>`,(r,close)=>{r.querySelector('form').onsubmit=async e=>{e.preventDefault();const cur=S.config.find(x=>x.id==='equipo')||{id:'equipo'};if(await save('config',{...cur,id:'equipo',entrenador:fv(e.target,'en')})){close();toast('Perfil guardado')}}})}
 document.addEventListener('click',e=>{const a=e.target.closest('[data-act]');if(!a)return;const k=a.dataset.act;
   if(k==='crear'){e.preventDefault();crearMenu()}if(k==='notif')notifPanel();if(k==='help'){e.preventDefault();helpPanel()}if(k==='coach')coachPanel();if(k==='team')teamMenu();
   if(k==='sbopen'){e.preventDefault();if(a.closest('#bnav')&&document.body.classList.contains('sbopen'))document.body.classList.remove('sbopen');else document.body.classList.add('sbopen')}if(k==='sbclose')document.body.classList.remove('sbopen');
@@ -3411,7 +3412,7 @@ render();
 new Promise(function(res){ if(window.db) res(window.db); else window._iniciarDB = res; }).then(d=>{
   if(!d){clearTimeout(loadT);mode='local';note('Esta vista no puede guardar datos: los cambios se perderán al cerrar la página.');render();return}
   db=d;const ok=new Set();
-  COLS.forEach(c=>db.collection(c).onSnapshot(snap=>{R[c]=snap.docs.map(x=>({id:x.id,...x.data()}));if(c==='config'&&CUR!=='main'&&!R.config.some(x=>x.id===CUR)&&!snap.metadata.fromCache){CUR='main';COLS.forEach(scope)}scope(c);
+  COLS.forEach(c=>db.collection(c).onSnapshot(snap=>{R[c]=snap.docs.map(x=>{const d=x.data();if(c==='partidos'&&d.live&&d.live.iv)Object.keys(d.live.iv).forEach(k=>{if(!Array.isArray(d.live.iv[k]))d.live.iv[k]=Object.values(d.live.iv[k])});return{id:x.id,...d}});if(c==='config'&&CUR!=='main'&&!R.config.some(x=>x.id===CUR)&&!snap.metadata.fromCache){CUR='main';COLS.forEach(scope)}scope(c);
     if(!snap.metadata.fromCache){ok.add(c);if(ok.size===COLS.length){clearTimeout(loadT);if(mode!=='db'){mode='db';note('')}}}
     if(mode==='loading'&&ok.size===COLS.length)mode='db';if(mode==='db'){migrateSamples();if(ok.size===COLS.length){setTimeout(compSyncAll,1500);setTimeout(matchSyncAll,4000)}}render()},
     err=>{clearTimeout(loadT);if(mode==='loading')mode='db';note(err.code==='revoked'?'':'No se pueden leer los datos ahora mismo.');render()}));
@@ -3429,8 +3430,6 @@ new Promise(function(res){ if(window.db) res(window.db); else window._iniciarDB 
     <p id="lg-err" style="color:#c8102e;font-size:13px;margin:10px 0 0;display:none;"></p>
   </div>
 </div>
-
-<button onclick="firebase.auth().signOut()" style="position:fixed;bottom:10px;left:10px;z-index:9998;background:rgba(15,61,35,0.85);color:#fff;border:none;padding:6px 10px;border-radius:6px;font-size:12px;cursor:pointer;">Cerrar sesión</button>
 
 <script>
 function iniciarSesion() {
