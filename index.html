@@ -3247,6 +3247,22 @@ function vPart(){const L=[...S.partidos].sort((a,b)=>String(b.fecha).localeCompa
   return`<div class="bar"><div><h2>Partidos</h2><span class="muted small">${b.n} jugados de ${L.length}</span></div><div class="f"><button class="btn" data-act="csvM">Descargar tabla (Excel)</button><button class="btn pri" data-act="newM">+ Nuevo partido</button></div></div>
   <div class="stats"><div class="stat"><b>${b.V}V ${b.E}E ${b.D}D</b><span>Balance · ${b.V*3+b.E} puntos</span></div><div class="stat"><b>${b.gf}–${b.gc}</b><span>Goles a favor y en contra</span></div><div class="stat"><b>${b.gf-b.gc>0?'+':''}${b.gf-b.gc}</b><span>Diferencia de goles</span></div></div>
   ${L.length?`<div class="panel scroll"><table class="stack"><thead><tr><th>Fecha</th><th>Rival</th><th>Competición</th><th>Lugar</th><th class="n">Resultado</th><th></th></tr></thead><tbody>${L.map(m=>`<tr><td>${fmtD(m.fecha)}</td><td><b>${esc(m.rival)}</b></td><td>${esc(m.comp)}</td><td>${esc(m.lugar)}</td><td class="n">${played(m)?`<span class="res ${resOf(m)}">${resOf(m)}</span> <b>${esc(m.gf)}–${esc(m.gc)}</b>`:'<span class="muted">Pendiente</span>'}</td><td class="n"><button class="btn sm" data-open="partido" data-id="${m.id}">Abrir</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">Aún no hay partidos. Añade amistosos y jornadas de liga.</p>'}`}
+function matchFairBadge(pid,curId,curFecha){
+  const ref=curFecha||today(),lim=addD(ref,-30);
+  const past=S.partidos.filter(x=>x.id!==curId&&played(x)&&String(x.fecha||'')<=ref).sort((a,b)=>String(b.fecha).localeCompare(String(a.fecha)));
+  if(!past.length)return'';
+  const rec=past.filter(x=>String(x.fecha||'')>=lim);
+  const pool=rec.length?rec:past.slice(0,4);
+  const durDef=num(CFG().minutos)||80;
+  let tot=0,jug=0;
+  pool.forEach(x=>{tot+=durDef;const s=(x.stats||{})[pid];if(s&&s.conv)jug+=num(s.min)});
+  const pct=tot?Math.round(jug/tot*100):0;
+  let supRun=0;
+  for(const x of past){const s=(x.stats||{})[pid];if(s&&s.tit)break;supRun++}
+  const col=pct<35?'#dc2626':pct<65?'#d97706':'#16a34a';
+  return`<span style="display:inline-flex;align-items:center;gap:4px;margin-left:6px;font-size:11px;font-weight:700;padding:1px 6px;border-radius:999px;background:${col}18;color:${col}">${pct}% min${supRun>=2?` · ${supRun} supl. seguidas`:''}</span>`;
+}
+
 function editM(m0,fecha,pre={}){const m=m0?JSON.parse(JSON.stringify(m0)):{id:uid(),fecha:fecha||today(),rival:'',compId:pre.compId||'amistosos',comp:pre.comp||'Amistosos',lugar:'Local',gf:'',gc:'',sistema:SISDEF(),stats:{},notas:''};
   if(!m.sistema)m.sistema=SISDEF();const st=m.stats||{};const players=[...S.jugadoras].sort(pSort);
   const cell=(p,k,w)=>`<input name="${k}_${p.id}" type="number" min="0" step="${k==='v'?'0.5':'1'}" value="${esc(st[p.id]?.[k]??'')}" aria-label="${k} ${esc(p.nombre)}"${w?` style="width:${w}"`:''}>`;
@@ -3257,7 +3273,7 @@ function editM(m0,fecha,pre={}){const m=m0?JSON.parse(JSON.stringify(m0)):{id:ui
   <label>Lugar<select name="lugar">${['Local','Visitante','Neutral'].map(x=>`<option${m.lugar===x?' selected':''}>${x}</option>`).join('')}</select></label>
   <label class="w2">Sistema de juego<select name="sistema">${[...new Set([SISN(m.sistema),...(SIST[CFG().tipo]||SIST['Fútbol 11'])])].filter(Boolean).map(x=>`<option${x===SISN(m.sistema)?' selected':''}>${x}</option>`).join('')}</select></label>
   <label>Goles a favor<input name="gf" type="number" min="0" value="${esc(m.gf)}"></label><label>Goles en contra<input name="gc" type="number" min="0" value="${esc(m.gc)}"></label>
-  <div class="full"><label>Convocatoria y estadísticas</label><div class="scroll"><table><thead><tr><th>Conv.</th><th>Tit.</th><th>Jugadora</th><th class="n">Min</th><th class="n">Goles</th><th class="n">Asist.</th><th class="n">Val. 0-10</th><th class="n">TA</th><th class="n">TR</th></tr></thead><tbody>${players.map(p=>`<tr><td><input type="checkbox" name="conv_${p.id}"${st[p.id]?.conv?' checked':''} aria-label="Convocada ${esc(p.nombre)}"></td><td><input type="checkbox" name="tit_${p.id}"${st[p.id]?.tit?' checked':''} aria-label="Titular ${esc(p.nombre)}"></td><td>${esc(p.dorsal?p.dorsal+' · ':'')}${esc(p.nombre)} <span class="muted small">${esc(p.pos)}</span></td><td class="n">${cell(p,'min')}</td><td class="n">${cell(p,'g','3.4em')}</td><td class="n">${cell(p,'a','3.4em')}</td><td class="n">${cell(p,'v')}</td><td class="n">${cell(p,'ta','3em')}</td><td class="n">${cell(p,'tr','3em')}</td></tr>`).join('')}</tbody></table></div>${players.length?'':'<p class="muted small">Añade jugadoras en Plantilla para registrar minutos y goles.</p>'}</div>
+  <div class="full"><label>Convocatoria y estadísticas</label><div class="scroll"><table><thead><tr><th>Conv.</th><th>Tit.</th><th>Jugadora</th><th class="n">Min</th><th class="n">Goles</th><th class="n">Asist.</th><th class="n">Val. 0-10</th><th class="n">TA</th><th class="n">TR</th></tr></thead><tbody>${players.map(p=>`<tr><td><input type="checkbox" name="conv_${p.id}"${st[p.id]?.conv?' checked':''} aria-label="Convocada ${esc(p.nombre)}"></td><td><input type="checkbox" name="tit_${p.id}"${st[p.id]?.tit?' checked':''} aria-label="Titular ${esc(p.nombre)}"></td><td>${esc(p.dorsal?p.dorsal+' · ':'')}${esc(p.nombre)} <span class="muted small">${esc(p.pos)}</span>${matchFairBadge(p.id,m.id,m.fecha)}</td><td class="n">${cell(p,'min')}</td><td class="n">${cell(p,'g','3.4em')}</td><td class="n">${cell(p,'a','3.4em')}</td><td class="n">${cell(p,'v')}</td><td class="n">${cell(p,'ta','3em')}</td><td class="n">${cell(p,'tr','3em')}</td></tr>`).join('')}</tbody></table></div>${players.length?'':'<p class="muted small">Añade jugadoras en Plantilla para registrar minutos y goles.</p>'}</div>
   <div class="full"><label>Alineación en el campo</label><div id="alied" style="margin-top:6px"></div><div class="row" style="margin-top:8px"><button type="button" class="btn sm" data-wa>Copiar convocatoria para WhatsApp</button></div></div>
   <div class="full"><label>Cronología: goles, cambios, tarjetas y lesiones</label><div id="evl" style="margin-top:6px"></div><button type="button" class="btn sm" data-eva>+ Añadir evento</button></div>
   <label class="full">Notas del partido<textarea name="notas" placeholder="Cómo se marcaron los goles, aspectos a trabajar…">${esc(m.notas)}</textarea></label>
