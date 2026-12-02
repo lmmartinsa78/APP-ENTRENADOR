@@ -2530,7 +2530,7 @@ function weekShareModal(mon){
     const url=cv.toDataURL('image/png');box.innerHTML=`<img src="${url}" alt="Planning semanal" style="width:100%;max-width:400px;border-radius:12px;display:block;margin:0 auto">`;
     const name=`planning-semanal-${mon}`;const blob=()=>new Promise(res=>cv.toBlob(res,'image/png'));
     const sh=r.querySelector('[data-wv="sh"]');(async()=>{try{const b=await blob();const f=new File([b],name+'.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){sh.hidden=false;sh.onclick=async()=>{try{await navigator.share({files:[f],title:'Planning semanal'})}catch(_){}}}}catch(_){}})();
-    r.querySelector('[data-wv="wa"]').onclick=()=>{const a=document.createElement('a');a.href='https://wa.me};
+    r.querySelector('[data-wv="wa"]').onclick=()=>{const a=document.createElement('a');a.href='https://wa.'+'me/?text='+encodeURIComponent(txt);a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()};
     r.querySelector('[data-wv="png"]').onclick=async()=>{const ok=await download(name+'.png',await blob());if(ok)toast('Imagen descargada')};
     r.querySelector('[data-wv="pdf"]').onclick=async()=>{const j=cv.toDataURL('image/jpeg',.92);const bytes=pdfPagesForm([{url:j,jpg:b64u8(j.split(',')[1]),iw:cv.width,ih:cv.height,pw:cv.width*.5,ph:cv.height*.5}]);const ok=await download(name+'.pdf',new Blob([bytes],{type:'application/pdf'}));if(ok)toast('PDF descargado')};
     r.querySelector('[data-wv="txt"]').onclick=()=>copy(txt,'Planning copiado','Copia el texto')});
