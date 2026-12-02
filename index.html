@@ -1827,7 +1827,7 @@ async function sesPdfBuild(s,typ){await libFull;const ss=s;let r,land;
   const pages=await fixedPages(r.pages,r.css,land,typ==='edi');return pdfPagesForm(pages)}
 
 /* ---------- COMPARTIR SESIÓN ---------- */
-const APPURL='https://claude.ai/artifact/NseTTGUTBAJmqcdV7QY7WT';
+const APPURL = location.origin + location.pathname;
 function shareSes(s){const url=`${APPURL}#s/${s.id}`;const M=sesMeta(s);
   const txt=`*${s.titulo||'Sesión'}* · ${CFG().nombre}\n${M.line}\n\n`+M.T.map((x,i)=>`*Tarea ${i+1}* (${x.d}'): ${tiposOf(x.t).join(', ')} — ${x.t.nombre||''}`).join('\n')+`\n\nVer la sesión: ${url}`;
   modal(`<div class="shh"><div class="shi">🔗</div><div><b>Enlace para compartir</b><span>Cualquiera con este enlace y acceso a la app podrá ver la sesión compartida.</span></div></div>
