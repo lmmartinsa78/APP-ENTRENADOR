@@ -1953,8 +1953,8 @@ function vMicro(){const mon=PL.mon||mondayOf(today());const W=weekStats(mon);con
   if(avgPrev&&est>avgPrev*1.25)warn.push(`La carga prevista de la semana (${est} UA) supera en un ${Math.round((est/avgPrev-1)*100)} % la media de las cuatro semanas anteriores (${avgPrev} UA). Un aumento superior al 10-15 % semanal eleva el riesgo de lesión.`);
   if(W.ws.length&&!days.some(d=>!S.sesiones.some(s=>s.fecha===d)&&!S.partidos.some(m=>m.fecha===d)))warn.push('No hay ningún día de descanso en la semana.');
   const ws=['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'];
-  return`<div class="mch"><button class="btn sm" data-pw="-1" aria-label="Semana anterior">‹</button><div><b>${W.n?'Microciclo '+W.n:'Semana'}</b><span class="muted small"> · ${fmtD(mon)} – ${fmtD(W.end)}</span></div><button class="btn sm" data-pw="1" aria-label="Semana siguiente">›</button><button class="btn sm" data-pw="0">Esta semana</button><span style="flex:1"></span><button class="btn sm pri" data-wplan>✨ Semana según el próximo rival</button><button class="btn sm" data-wpdf="${mon}">⤓ PDF de la semana</button></div>
-  <div class="ik4" style="margin:14px 0">${kpi('Sesiones',W.ws.length,W.ms.length?'Partido: '+W.ms.map(m=>esc(m.rival)).join(', '):'Sin partido','hi')}${kpi('Minutos',W.dur+"'",'de entrenamiento')}${kpi('Carga prevista',est+' UA',avgPrev?`media 4 semanas: ${avgPrev} UA`:'minutos × exigencia')}${kpi('Carga real',real?real+' UA':'—',real?`${est?Math.round(real/est*100):0} % de lo previsto`:'registra el RPE en cada sesión')}</div>
+return`<div class="mch"><button class="btn sm" data-pw="-1" aria-label="Semana anterior">‹</button><div><b>${W.n?'Microciclo '+W.n:'Semana'}</b><span class="muted small"> · ${fmtD(mon)} – ${fmtD(W.end)}</span></div><button class="btn sm" data-pw="1" aria-label="Semana siguiente">›</button><button class="btn sm" data-pw="0">Esta semana</button><span style="flex:1"></span><button class="btn sm pri" data-wplan>✨ Semana según el próximo rival</button><button class="btn sm pri" data-wimg="${mon}">📣 Planning WhatsApp</button><button class="btn sm" data-wpdf="${mon}">⤓ PDF de la semana</button></div>
+  <div class="ik4" style="margin:14px 0">${kpi('Sesiones',W.ws.length,W.ms.length?'Partido: '+W.ms.map(m=>esc(m.rival)).join(', '):'Sin partido','hi')}${kpi('Minutos',W.dur+"'",'de entrenamiento')}${kpi('Carga prevista',est+' UA',avgPrev?`media 4 semanas: ${avgPrev} UA`:'minutos × exigencia')}${kpi('Carga real',real?real+' UA':'—',real?`${est?Math.round(real/est*100):0} % de lo previsto`:'registra el RPE en cada sesión')}</di000v>
   <div class="mcg">${days.map((d,i)=>{const ss=S.sesiones.filter(s=>s.fecha===d).sort((a,b)=>String(a.hora||'').localeCompare(b.hora||'')),ms=S.partidos.filter(m=>m.fecha===d),md=mdLabel(d,mon),L=dayLoad[i],[ll,lc]=lvlLoad(L);
     return`<div class="mcd${d===today()?' td':''}"><div class="mcdh"><b>${ws[i]} ${pd(d).getDate()}</b>${md?`<span class="md${md==='MD'?' mdm':''}" title="${MDREC[md]?'Carga recomendada: '+MDREC[md]:''}">${md}</span>`:''}</div>
       <div class="mcbar" title="Carga prevista ${L} UA"><i style="height:${Math.round(L/mx*100)}%;background:${lc}"></i></div><div class="mcl" style="color:${lc}">${L?ll+' · '+L+' UA':'Descanso'}</div>
@@ -2454,6 +2454,88 @@ async function convCanvas(m){const c=CFG(),st=m.stats||{},P=[...S.jugadoras].sor
   if(!conv.length){x.fillStyle='rgba(255,255,255,.6)';x.font='600 28px Inter, Arial, sans-serif';x.fillText('Aún no hay convocadas.',60,850)}
   x.textAlign='center';x.fillStyle='rgba(255,255,255,.5)';x.font='600 22px Inter, Arial, sans-serif';const kit=m.kit==='j2'?'Segunda equipación':'Primera equipación';x.fillText(`${kit} · Temporada ${c.temporada||''}`,W/2,H-46);
   return cv}
+   async function weekCanvas(mon){
+  const c=CFG(),W=weekStats(mon),days=[...Array(7)].map((_,i)=>addD(mon,i));
+  const dn=['LUNES','MARTES','MIÉRCOLES','JUEVES','VIERNES','SÁBADO','DOMINGO'];
+  const Wpx=1080,Hpx=1440,cv=document.createElement('canvas');cv.width=Wpx;cv.height=Hpx;const x=cv.getContext('2d');
+  const K=(c.kits&&c.kits.j1)||{},css=getComputedStyle(document.documentElement);
+  const base=(css.getPropertyValue('--g1')||'').trim()||'#0f5132';
+  const gr=x.createLinearGradient(0,0,0,Hpx);gr.addColorStop(0,'#0b1220');gr.addColorStop(1,'#111827');x.fillStyle=gr;x.fillRect(0,0,Wpx,Hpx);
+  const band=x.createLinearGradient(0,0,Wpx,260);band.addColorStop(0,base);band.addColorStop(1,K.c1&&K.c1!=='#ffffff'?K.c1:base);x.fillStyle=band;x.fillRect(0,0,Wpx,250);
+  x.globalAlpha=.10;x.strokeStyle='#fff';x.lineWidth=4;x.beginPath();x.arc(Wpx/2,250,150,Math.PI,0);x.stroke();x.globalAlpha=1;
+  const own=await ldImg(c.escudo||ESC);
+  if(own){const sc=120/own.height,w=own.width*sc;x.drawImage(own,60,65,w,120)}
+  x.textAlign='left';x.fillStyle='rgba(255,255,255,.85)';x.font='700 24px Inter, Arial, sans-serif';
+  x.fillText(String(c.nombre||'').toUpperCase()+(c.categoria?' · '+String(c.categoria).toUpperCase():''),205,102);
+  x.fillStyle='#fff';x.font='900 56px Inter, Arial, sans-serif';x.fillText('PLANNING SEMANAL',205,164);
+  const sub=`Semana del ${pd(W.mon).toLocaleDateString('es-ES',{day:'numeric',month:'short'})} al ${pd(W.end).toLocaleDateString('es-ES',{day:'numeric',month:'short'})}${W.n?' · Microciclo '+W.n:''}`;
+  x.fillStyle='rgba(255,255,255,.9)';x.font='600 26px Inter, Arial, sans-serif';x.fillText(sub,205,208);
+
+  const fmtEnd=(hora,dur)=>{if(!hora||!dur)return'';const[h,m]=String(hora).split(':').map(Number);if(isNaN(h))return'';const tot=h*60+(m||0)+Math.round(dur);return`${String(Math.floor(tot/60)%24).padStart(2,'0')}:${String(tot%60).padStart(2,'0')}`};
+  let y=282;const rowH=146,gap=12;
+  days.forEach((d,i)=>{
+    const ss=W.ws.filter(s=>s.fecha===d),ms=W.ms.filter(m=>m.fecha===d),hasEv=ss.length||ms.length;
+    rr(x,44,y,Wpx-88,rowH,18);
+    x.fillStyle=ms.length?'rgba(220,38,38,.18)':ss.length?'rgba(79,70,229,.18)':'rgba(255,255,255,.04)';x.fill();
+    x.lineWidth=2;x.strokeStyle=ms.length?'rgba(248,113,113,.45)':ss.length?'rgba(129,140,248,.4)':'rgba(255,255,255,.08)';x.stroke();
+
+    rr(x,60,y+16,170,rowH-32,14);x.fillStyle=ms.length?'#dc2626':ss.length?base:'rgba(255,255,255,.08)';x.fill();
+    x.textAlign='center';x.fillStyle='#fff';x.font='800 20px Inter, Arial, sans-serif';x.fillText(dn[i],145,y+56);
+    x.font='900 34px Inter, Arial, sans-serif';x.fillText(pd(d).toLocaleDateString('es-ES',{day:'numeric',month:'short'}).replace(/\./g,''),145,y+98);
+
+    x.textAlign='left';
+    if(!hasEv){
+      x.fillStyle='rgba(255,255,255,.45)';x.font='600 26px Inter, Arial, sans-serif';x.fillText('Descanso',256,y+82);
+    } else {
+      let cy=y+52;
+      ss.forEach(s=>{
+        const dur=sesDurTot(s),fin=fmtEnd(s.hora,dur);
+        const hr=s.hora?(fin?`${s.hora} - ${fin}`:s.hora):`${dur} min`;
+        x.fillStyle='#a5b4fc';x.font='800 22px Inter, Arial, sans-serif';x.fillText(`⚽ ENTRENAMIENTO · ${hr}`,256,cy);
+        x.fillStyle='#fff';const tt=s.titulo||'Sesión';fitTxt(x,tt,Wpx-320,26,'700');x.fillText(tt,256,cy+36);
+        cy+=72;
+      });
+      ms.forEach(m=>{
+        const loc=m.lugar!=='Visitante';
+        const tag=loc?'EN CASA (LOCAL)':'FUERA (VISITANTE)';
+        const det=[m.hora?'Inicio: '+m.hora:'',m.cita?'Quedada: '+m.cita:'',m.campo||''].filter(Boolean).join(' · ');
+        x.fillStyle='#fca5a5';x.font='800 21px Inter, Arial, sans-serif';x.fillText(`🏆 PARTIDO · ${tag}`,256,cy);
+        x.fillStyle='#fff';const tt=`vs ${m.rival}`;fitTxt(x,tt,Wpx-320,27,'800');x.fillText(tt,256,cy+35);
+        if(det){x.fillStyle='rgba(255,255,255,.85)';x.font='600 21px Inter, Arial, sans-serif';x.fillText(det,256,cy+66)}
+      });
+    }
+    y+=rowH+gap;
+  });
+  x.textAlign='center';x.fillStyle='rgba(255,255,255,.5)';x.font='600 21px Inter, Arial, sans-serif';
+  x.fillText(`${c.nombre} · Temporada ${c.temporada||''}`,Wpx/2,Hpx-28);
+  return cv;
+}
+
+function weekShareModal(mon){
+  const c=CFG(),W=weekStats(mon),days=[...Array(7)].map((_,i)=>addD(mon,i));
+  const dn=['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'];
+  const fmtEnd=(hora,dur)=>{if(!hora||!dur)return'';const[h,m]=String(hora).split(':').map(Number);if(isNaN(h))return'';const tot=h*60+(m||0)+Math.round(dur);return`${String(Math.floor(tot/60)%24).padStart(2,'0')}:${String(tot%60).padStart(2,'0')}`};
+  const lines=[`*${c.nombre.toUpperCase()} · PLANNING SEMANAL*`,`_Semana del ${fmtD(W.mon)} al ${fmtD(W.end)}_`,''];
+  days.forEach((d,i)=>{
+    const ss=W.ws.filter(s=>s.fecha===d),ms=W.ms.filter(m=>m.fecha===d);
+    if(!ss.length&&!ms.length){lines.push(`*${dn[i]} ${pd(d).getDate()}:* Descanso`);return}
+    ss.forEach(s=>{const fin=fmtEnd(s.hora,sesDurTot(s));lines.push(`*${dn[i]} ${pd(d).getDate()}:* ⚽ Entreno ${s.hora?(fin?s.hora+' - '+fin:s.hora):''} (${s.titulo||'Sesión'})`)});
+    ms.forEach(m=>{const loc=m.lugar!=='Visitante';lines.push(`*${dn[i]} ${pd(d).getDate()}:* 🏆 Partido *${loc?'EN CASA':'FUERA'}* vs *${m.rival}*${m.hora?' · Inicio '+m.hora:''}${m.cita?' · Quedada '+m.cita:''}${m.campo?' · '+m.campo:''}`)});
+  });
+  const txt=lines.join('\n');
+  modal(`<h2>Planning semanal · WhatsApp</h2><p class="muted small" style="margin:0 0 10px">Imagen y PDF listos para mandar al grupo de WhatsApp con horarios de inicio/fin, quedada y campo.</p>
+   <div id="wcvp" class="cvp"><p class="muted">Preparando imagen…</p></div>
+   <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn pri" data-wv="sh" hidden>📲 Compartir</button><button class="btn pri" data-wv="wa">↗ Enviar texto WhatsApp</button><button class="btn" data-wv="png">⤓ Descargar imagen</button><button class="btn" data-wv="pdf">⤓ Descargar PDF</button><button class="btn" data-wv="txt">Copiar texto</button></div>`,async(r)=>{
+    let cv=null;try{cv=await weekCanvas(mon)}catch(e){console.warn(e)}const box=r.querySelector('#wcvp');if(!cv){box.innerHTML='<p class="muted">No se pudo crear la imagen.</p>';return}
+    const url=cv.toDataURL('image/png');box.innerHTML=`<img src="${url}" alt="Planning semanal" style="width:100%;max-width:400px;border-radius:12px;display:block;margin:0 auto">`;
+    const name=`planning-semanal-${mon}`;const blob=()=>new Promise(res=>cv.toBlob(res,'image/png'));
+    const sh=r.querySelector('[data-wv="sh"]');(async()=>{try{const b=await blob();const f=new File([b],name+'.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){sh.hidden=false;sh.onclick=async()=>{try{await navigator.share({files:[f],title:'Planning semanal'})}catch(_){}}}}catch(_){}})();
+    r.querySelector('[data-wv="wa"]').onclick=()=>{const a=document.createElement('a');a.href='https://wa.me};
+    r.querySelector('[data-wv="png"]').onclick=async()=>{const ok=await download(name+'.png',await blob());if(ok)toast('Imagen descargada')};
+    r.querySelector('[data-wv="pdf"]').onclick=async()=>{const j=cv.toDataURL('image/jpeg',.92);const bytes=pdfPagesForm([{url:j,jpg:b64u8(j.split(',')[1]),iw:cv.width,ih:cv.height,pw:cv.width*.5,ph:cv.height*.5}]);const ok=await download(name+'.pdf',new Blob([bytes],{type:'application/pdf'}));if(ok)toast('PDF descargado')};
+    r.querySelector('[data-wv="txt"]').onclick=()=>copy(txt,'Planning copiado','Copia el texto')});
+}
+
 function convM(m){const st=m.stats||{};const n=Object.values(st).filter(r=>r&&r.conv).length;
   modal(`<h2>Convocatoria</h2>${n?'':'<p class="wrn">Aún no has marcado convocadas. Hazlo en «Editar partido y estadísticas» y vuelve aquí.</p>'}<p class="muted small" style="margin:0 0 10px">Imagen lista para mandar al grupo de WhatsApp de las jugadoras. Si falta la hora de quedada o el campo, complétalos en «Editar partido».</p>
    <div id="cvp" class="cvp"><p class="muted">Preparando la imagen…</p></div>
@@ -2669,7 +2751,7 @@ function vCal(){
     const days=[];for(let k=0;k<7;k++){days.push(iso(d));d.setDate(d.getDate()+1)}
     if(w>3&&pd(days[0]).getMonth()!==cal.m)break;
     const W=weekStats(days[0]),P=weekStats(addD(days[0],-7));
-    h+=`<div class="wk">${W.ws.length||W.ms.length?`<div class="row" style="justify-content:space-between;gap:4px;flex-wrap:nowrap"><b>${W.n?'Microciclo '+W.n:'Semana'}</b><button class="wdl" data-wpdf="${days[0]}" title="Descargar PDF de la semana" aria-label="Descargar PDF de la semana">⤓</button></div><div class="wm"><span>Duración</span><b>${W.dur}'</b></div><div class="wm"><span>Exigencia</span><b>${fmt1(W.exi)} ${delta(W.exi,P.exi)}</b></div><i class="wb"><i style="width:${(W.exi||0)*10}%;background:#f59e0b"></i></i><div class="wm"><span>Dificultad</span><b>${fmt1(W.dif)} ${delta(W.dif,P.dif)}</b></div><i class="wb"><i style="width:${(W.dif||0)*10}%;background:#ea580c"></i></i>${W.carga?`<div class="wm"><span>Carga</span><b>${W.carga}</b></div>`:''}`:'<span class="muted">Sin sesiones</span>'}</div>`;
+    h+=`<div class="wk">${W.ws.length||W.ms.length?`<div class="row" style="justify-content:space-between;gap:4px;flex-wrap:nowrap"><b>${W.n?'Microciclo '+W.n:'Semana'}</b><span class="row" style="gap:3px"><button class="wdl" data-wimg="${days[0]}" title="Planning semanal para WhatsApp" aria-label="Planning semanal para WhatsApp">📣</button><button class="wdl" data-wpdf="${days[0]}" title="Descargar PDF de la semana" aria-label="Descargar PDF de la semana">⤓</button></span></div><div class="wm"><span>Duración</span><b>${W.dur}'</b></div><div class="wm"><span>Exigencia</span><b>${fmt1(W.exi)} ${delta(W.exi,P.exi)}</b></div><i class="wb"><i style="width:${(W.exi||0)*10}%;background:#f59e0b"></i></i><div class="wm"><span>Dificultad</span><b>${fmt1(W.dif)} ${delta(W.dif,P.dif)}</b></div><i class="wb"><i style="width:${(W.dif||0)*10}%;background:#ea580c"></i></i>${W.carga?`<div class="wm"><span>Carga</span><b>${W.carga}</b></div>`:''}`:'<span class="muted">Sin sesiones</span>'}</div>`;
     h+=days.map(ds=>{const dd=pd(ds);const ss=S.sesiones.filter(s=>s.fecha===ds),ms=S.partidos.filter(m=>m.fecha===ds);
       return`<div class="${dd.getMonth()!==cal.m?'out':''}${ds===t?' td':''}"><span class="dn">${dd.getDate()}</span><button class="add" data-act="newS" data-date="${ds}" aria-label="Nueva sesión el ${ds}">+</button>${ss.map(s=>{const i=sesInfo(s);return`<button class="pill s" data-open="sesion" data-id="${s.id}"><b>${esc(s.titulo||'Sesión')}</b>${s.hora?' · '+esc(s.hora):''}<span class="pmeta">${i.dur}' · E ${fmt1(i.exi*2)} · D ${fmt1(i.dif*2)}</span></button>`}).join('')}${ms.map(m=>`<button class="pill m pcr" data-open="partido" data-id="${m.id}"><span class="pcrs">${crest(rivalOf(m)||{nombre:m.rival},18)}</span><span>${played(m)?esc(m.gf)+'-'+esc(m.gc)+' ':''}vs ${esc(m.rival)}</span></button>`).join('')}${restDay(ds).map(x=>`<button class="pill o" data-ctabgo="${esc(x.c.id)}" title="${esc(x.c.nombre)}">😴 Descanso · J${x.j.n}</button>`).join('')}${calLiga()?ligaDay(ds).map(x=>`<button class="pill o pcr" data-ctabgo="${esc(x.c.id)}" title="${esc(x.c.nombre)}"><span class="pcrs">${tCrest(x.f.l,16)}</span><span>${esc(tName(x.f.l))} ${String(x.f.gl)!==''&&String(x.f.gv)!==''?esc(x.f.gl)+'-'+esc(x.f.gv):'–'} ${esc(tName(x.f.v))}</span><span class="pcrs">${tCrest(x.f.v,16)}</span></button>`).join(''):''}</div>`}).join('')}
   const mes=first.toLocaleDateString('es-ES',{month:'long',year:'numeric'});
@@ -3371,7 +3453,8 @@ document.addEventListener('change',async e=>{if(route()!=='competiciones')return
   if(t.dataset.fx){const[ji,fid,k]=t.dataset.fx.split('|');const c=JSON.parse(JSON.stringify(byId('competiciones',CT)));const f=c.jornadas[+ji].partidos.find(x=>x.id===fid);f[k]=t.value;await new Promise(r=>setTimeout(r,30));await compSave(c)}
   if(t.dataset.ko){const[key,k]=t.dataset.ko.split('|');const c=JSON.parse(JSON.stringify(byId('competiciones',CT)));c.ko=c.ko||{};c.ko[key]={...(c.ko[key]||{}),[k]:t.value};await compSave(c)}});
 
-document.addEventListener('click',async e=>{if(e.target.closest('.overlay'))return;const b=e.target.closest('[data-wpdf]');if(b)weekPDF(b.dataset.wpdf);if(e.target.closest('[data-mpdf]')){const mes=new Date(cal.y,cal.m,1).toLocaleDateString('es-ES',{month:'long',year:'numeric'}).replace(/\s+/g,'-');pdfDownload(`calendario-${mes}.pdf`,monthHTML(cal.y,cal.m),true)}});
+document.addEventListener('click',async e=>{if(e.target.closest('.overlay'))return;const wi=e.target.closest('[data-wimg]');if(wi)weekShareModal(wi.dataset.wimg);const b=e.target.closest('[data-wpdf]');if(b)weekPDF(b.dataset.wpdf);if(e.target.closest('[data-mpdf]')){const mes=new Date(cal.y,cal.m,1).toLocaleDateString('es-ES',{month:'long',year:'numeric'}).replace(/\s+/g,'-');pdfDownload(`calendario-${mes}.pdf`,monthHTML(cal.y,cal.m),true)}});
+
 /* ---------- router y eventos ---------- */
 const VIEWS={planificacion:vPlan,inicio:vInicio,tareas:vTareas,sesiones:vSesiones,calendario:vCal,equipos:vEquipos,plantilla:vEquipos,partidos:vPart,ajustes:()=>vAjustes()+themePanel()+bkPanel()+dqPanel()+trashPanel()+staffPanel(),asis:vJug,pizarra:vPizarra,competiciones:vComp};
 const route=()=>{let h=location.hash.slice(1);if(h==='partidos')h='competiciones';if(h==='plantilla')h='equipos';return VIEWS[h]?h:'inicio'};
