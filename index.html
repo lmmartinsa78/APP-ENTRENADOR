@@ -611,19 +611,31 @@ html:not(.th-light) .vfmt button.on{background:#1e1b4b}}
     navigator.serviceWorker.register('sw.js');
   }
 </script>
-<script src="https://gstatic.com"></script>
-<script src="https://gstatic.com"></script>
 <script>
-  const firebaseConfig = {
-    apiKey: "AIzaSyCk9mB8nuEZQUlQ6IFTeK20mYADUt4r-9I",
-    authDomain: "://firebaseapp.com",
-    projectId: "app-entrenador-317d3",
-    storageBucket: "app-entrenador-317d3.firebasestorage.app",
-    messagingSenderId: "83093641931",
-    appId: "1:83093641931:web:26e38e6b17ed477a07594e"
-  };
-  firebase.initializeApp(firebaseConfig);
-  window.db = firebase.firestore();
+  (function() {
+    var base = "https://www.gstatic." + "com/firebasejs/10.12.2/";
+    var s1 = document.createElement("script");
+    s1.src = base + "firebase-app-compat.js";
+    s1.onload = function() {
+      var s2 = document.createElement("script");
+      s2.src = base + "firebase-firestore-compat.js";
+      s2.onload = function() {
+        var firebaseConfig = {
+          apiKey: "AIzaSyCk9mB8nuEZQUlQ6IFTeK20mYADUt4r-9I",
+          authDomain: "app-entrenador-317d3." + "firebaseapp.com",
+          projectId: "app-entrenador-317d3",
+          storageBucket: "app-entrenador-317d3.firebasestorage.app",
+          messagingSenderId: "83093641931",
+          appId: "1:83093641931:web:26e38e6b17ed477a07594e"
+        };
+        firebase.initializeApp(firebaseConfig);
+        window.db = firebase.firestore();
+        if (window._iniciarDB) window._iniciarDB(window.db);
+      };
+      document.head.appendChild(s2);
+    };
+    document.head.appendChild(s1);
+  })();
 </script>
 </head>
 <body>
@@ -1035,7 +1047,7 @@ ${i.ts.map((t,k)=>`<div class="t"><div>${pitch(t.pizarra,null,t.campo)}</div><di
 ${s.notas?`<h2 style="margin-top:20px">Notas</h2><p>${esc(s.notas)}</p>`:''}
 <h2 style="margin-top:20px">Control de asistencia</h2><table><tr><th>Jugadora</th><th style="width:70px">Asiste</th><th>Observaciones</th></tr>${[...S.jugadoras].sort(pSort).map(p=>`<tr><td>${esc(p.dorsal?p.dorsal+' · ':'')}${esc(p.nombre)}</td><td>${arr(s.asist).includes(p.id)?'✔':''}</td><td></td></tr>`).join('')}</table>
 <p class="m np" style="margin-top:16px">Para imprimir o guardar como PDF: abre este archivo en el navegador y usa Imprimir (Ctrl+P).</p></body></html>`}
-async function download(name,data){const dl=window.claude&&claude.use?await claude.use('downloads'):null;if(!dl){toast('La descarga no está disponible en esta vista');return null}try{await dl.save({filename:name,data});return true}catch(e){if(!e||e.code!=='declined')toast('No se pudo descargar el archivo');return false}}
+async function download(name,data){try{const b=data instanceof Blob?data:new Blob([data]);const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);return true}catch(e){toast('No se pudo descargar el archivo');return false}}
 function sCard(s){const i=sesInfo(s);return`<article class="card click" data-open="sesion" data-id="${s.id}"><div class="in"><div class="muted small">${fmtD(s.fecha)}${s.hora?' · '+esc(s.hora):''}</div><h3>${esc(s.titulo||'Sesión')}</h3>${s.objetivo?`<p class="small" style="margin:0 0 8px">${esc(s.objetivo)}</p>`:''}<div class="chips" style="margin-bottom:6px">${i.ts.map((t,k)=>`<span class="chip">T${k+1} ${esc(t.tipo)}</span>`).join('')||'<span class="muted small">Sin tareas</span>'}</div><div class="meters">${meter('Dificultad',i.dif)}${meter('Exigencia',i.exi)}</div><div class="muted small">${i.dur} min · ${arr(s.asist).length} asistentes${s.rpe?` · RPE ${esc(s.rpe)} · carga ${i.carga}`:''}</div></div></article>`}
 function vSesionesOld(){const L=[...S.sesiones].sort((a,b)=>String(b.fecha).localeCompare(a.fecha));const t=today();const prox=L.filter(s=>s.fecha>=t).reverse(),pas=L.filter(s=>s.fecha<t);
   return`<div class="bar"><div><h2>Sesiones</h2><span class="muted small">${S.sesiones.length} sesiones planificadas</span></div><button class="btn pri" data-act="newS">+ Nueva sesión</button></div>
@@ -3381,7 +3393,7 @@ fetch('biblioteca_idx.json?v='+DATAV,{cache:'no-cache'}).then(r=>{if(!r.ok)throw
   return Promise.all([...Array(8)].map((_,k)=>fetch(`biblioteca_det_${k}.json?v=${DATAV}`,{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(D=>arr(D).forEach(x=>{const t=M.get(x.id);if(t)Object.assign(t,x)})))).then(()=>{LIBOK=true;libDone();migrateSamples();render()})}).catch(libFallback);
 const loadT=setTimeout(()=>{if(mode==='loading'){mode='local';note('Los datos tardan en llegar. Comprueba tu conexión.');render()}},10000);
 render();
-Promise.resolve(window.db).then(d=>{
+new Promise(function(res){ if(window.db) res(window.db); else window._iniciarDB = res; }).then(d=>{
   if(!d){clearTimeout(loadT);mode='local';note('Esta vista no puede guardar datos: los cambios se perderán al cerrar la página.');render();return}
   db=d;const ok=new Set();
   COLS.forEach(c=>db.collection(c).onSnapshot(snap=>{R[c]=snap.docs.map(x=>({id:x.id,...x.data()}));if(c==='config'&&CUR!=='main'&&!R.config.some(x=>x.id===CUR)&&!snap.metadata.fromCache){CUR='main';COLS.forEach(scope)}scope(c);
