@@ -633,15 +633,17 @@ html:not(.th-light) .vfmt button.on{background:#1e1b4b}}
           };
           firebase.initializeApp(firebaseConfig);
           window.db = firebase.firestore();
-          firebase.auth().onAuthStateChanged(function(user) {
-            var box = document.getElementById("login-gate");
-            if (user) {
-              if (box) box.style.display = "none";
-              if (window._iniciarDB) window._iniciarDB(window.db);
-            } else {
-              if (box) box.style.display = "flex";
-            }
-          });
+       firebase.auth().onAuthStateChanged(function(user) {
+         var box = document.getElementById("login-gate");
+         var esJugadora = location.hash.indexOf("asis") !== -1;
+         if (user || esJugadora) {
+           if (box) box.style.display = "none";
+           if (window._iniciarDB) window._iniciarDB(window.db);
+         } else {
+           if (box) box.style.display = "flex";
+         }
+       });
+
         };
         document.head.appendChild(s3);
       };
