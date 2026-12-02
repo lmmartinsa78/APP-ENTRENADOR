@@ -2247,7 +2247,7 @@ async function bkAuto(){if(mode!=='db'||!myRole().owner)return;try{const dia=tod
 setInterval(bkAuto,60000);setTimeout(bkAuto,15000);
 async function bkRestore(d){if(!d||!d.colecciones){toast('El archivo no es una copia de seguridad de la app');return}
   ask(`¿Restaurar la copia del ${new Date(d.fecha).toLocaleString('es-ES')}? (${bkCounts(d)}). Se sobrescribirán los datos con el mismo identificador; no se borra nada que no esté en la copia.`,async()=>{if(!db){toast('Esta vista no puede guardar datos');return}
-    let n=0,f=0;toast('Restaurando…');for(const c of Object.keys(d.colecciones)){if(!COLS.includes(c))continue;for(const o of arr(d.colecciones[c])){if(!o||!o.id)continue;const{id,...data}=o;try{await db.collection(c).doc(id).set(JSON.parse(JSON.stringify(data)));n++}catch(_){f++}}}
+    let n=0,f=0;toast('Restaurando…');for(const c of Object.keys(d.colecciones)){if(!COLS.includes(c))continue;for(const o of arr(d.colecciones[c])){if(!o||!o.id)continue;const{id,...data}=o;JSON.parse(JSON.stringify(data,(k,v)=>Array.isArray(v)&&v.some(Array.isArray)?Object.fromEntries(v.map((x,i)=>[i,x])):v));await db.collection(c).doc(id).set(clean);n++}catch(_){f++}
     toast(f?`Restaurados ${n} elementos; ${f} no se pudieron escribir`:`Copia restaurada: ${n} elementos`)})}
 function bkPanel(){if(!myRole().owner)return'';let last=0;try{last=+localStorage.getItem('zbkdl')||0}catch(_){}
   return`<div class="panel" style="margin-top:16px" id="bkpanel"><h3>Copias de seguridad</h3><p class="muted small">La app guarda sola una copia diaria en este dispositivo (las 10 últimas). Descarga de vez en cuando un archivo y guárdalo fuera de aquí (correo, Drive…): con él puedes recuperarlo todo aunque pase algo con la app.</p>
