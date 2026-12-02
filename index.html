@@ -2573,7 +2573,7 @@ function weekShareModal(mon){
 }
 async function resultCanvas(m){
   const c=CFG(),st=m.stats||{},r=rivalOf(m),loc=m.lugar!=='Visitante',pl=played(m);
-  const W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+  const W=1080,H=1560,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
   const K=(c.kits&&c.kits[m.kit||'j1'])||{},css=getComputedStyle(document.documentElement);
   const base=(css.getPropertyValue('--g1')||'').trim()||'#0f5132';
   const res=pl?resOf(m):'P';
@@ -2581,61 +2581,71 @@ async function resultCanvas(m){
   const rTxt=res==='V'?'VICTORIA':res==='D'?'DERROTA':res==='E'?'EMPATE':'PARTIDO';
 
   const gr=x.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#0b1220');gr.addColorStop(1,'#111827');x.fillStyle=gr;x.fillRect(0,0,W,H);
-  const band=x.createLinearGradient(0,0,W,620);band.addColorStop(0,base);band.addColorStop(1,K.c1&&K.c1!=='#ffffff'?K.c1:base);x.fillStyle=band;x.fillRect(0,0,W,620);
-  x.globalAlpha=.10;x.strokeStyle='#fff';x.lineWidth=4;x.beginPath();x.arc(W/2,620,180,Math.PI,0);x.stroke();x.beginPath();x.moveTo(0,620);x.lineTo(W,620);x.stroke();x.globalAlpha=1;
+  const band=x.createLinearGradient(0,0,W,580);band.addColorStop(0,base);band.addColorStop(1,K.c1&&K.c1!=='#ffffff'?K.c1:base);x.fillStyle=band;x.fillRect(0,0,W,580);
+  x.globalAlpha=.10;x.strokeStyle='#fff';x.lineWidth=4;x.beginPath();x.arc(W/2,580,170,Math.PI,0);x.stroke();x.beginPath();x.moveTo(0,580);x.lineTo(W,580);x.stroke();x.globalAlpha=1;
 
-  x.textAlign='center';x.fillStyle='rgba(255,255,255,.85)';x.font='700 28px Inter, Arial, sans-serif';
-  x.fillText(String(c.nombre||'').toUpperCase()+(c.categoria?' · '+String(c.categoria).toUpperCase():''),W/2,72);
-  x.fillStyle='#fff';x.font='900 84px Inter, Arial, sans-serif';x.fillText('FINAL DEL PARTIDO',W/2,168);
+  x.textAlign='center';x.fillStyle='rgba(255,255,255,.85)';x.font='700 26px Inter, Arial, sans-serif';
+  x.fillText(String(c.nombre||'').toUpperCase()+(c.categoria?' · '+String(c.categoria).toUpperCase():''),W/2,68);
+  x.fillStyle='#fff';x.font='900 80px Inter, Arial, sans-serif';x.fillText('FINAL DEL PARTIDO',W/2,158);
   const sub=[compName(compOf(m)),m.jornada,m.fecha?fmtD(m.fecha):''].filter(Boolean).join(' · ');
-  x.fillStyle='rgba(255,255,255,.88)';fitTxt(x,sub,W-120,30,'600');x.fillText(sub,W/2,220);
+  x.fillStyle='rgba(255,255,255,.88)';fitTxt(x,sub,W-120,28,'600');x.fillText(sub,W/2,208);
 
   const own=await ldImg(c.escudo||ESC),rim=r&&r.escudo?await ldImg(r.escudo):null;
   const drawCrest=(isOwn,cx,cy,h)=>{const im=isOwn?own:rim;if(im){const sc=h/im.height,w=im.width*sc;x.drawImage(im,cx-w/2,cy-h/2,w,h)}else shield(x,cx,cy,h,isOwn?(K.c1||base):((r&&r.color)||'#64748b'),isOwn?c.nombre:(r?r.nombre:m.rival))};
   const L={own:loc,nm:loc?c.nombre:m.rival},Rt={own:!loc,nm:loc?m.rival:c.nombre};
-  drawCrest(L.own,230,385,175);drawCrest(Rt.own,W-230,385,175);
+  drawCrest(L.own,230,360,165);drawCrest(Rt.own,W-230,360,165);
 
   const hg=pl?(loc?m.gf:m.gc):'-',ag=pl?(loc?m.gc:m.gf):'-';
-  x.fillStyle='#fff';x.font='900 112px Inter, Arial, sans-serif';x.fillText(`${hg} - ${ag}`,W/2,415);
+  x.fillStyle='#fff';x.font='900 108px Inter, Arial, sans-serif';x.fillText(`${hg} - ${ag}`,W/2,390);
 
-  rr(x,W/2-150,455,300,48,24);x.fillStyle=rCol;x.fill();
-  x.fillStyle='#fff';x.font='800 24px Inter, Arial, sans-serif';x.fillText(rTxt,W/2,487);
+  rr(x,W/2-145,425,290,46,23);x.fillStyle=rCol;x.fill();
+  x.fillStyle='#fff';x.font='800 23px Inter, Arial, sans-serif';x.fillText(rTxt,W/2,456);
 
-  x.font='700 28px Inter, Arial, sans-serif';
-  [[L.nm,230],[Rt.nm,W-230]].forEach(([t,cx])=>{fitTxt(x,t,360,28,'700');x.fillText(t,cx,555)});
+  x.font='700 26px Inter, Arial, sans-serif';
+  [[L.nm,230],[Rt.nm,W-230]].forEach(([t,cx])=>{fitTxt(x,t,360,26,'700');x.fillText(t,cx,525)});
 
-  const evG=mEvents(m).filter(e=>e.tipo==='gol');
-  let goals=[];
-  if(evG.length){
-    goals=evG.map(e=>{const p=byId('jugadoras',e.pid);return`⚽ ${p?p.nombre:'Gol'} (${e.min}')`});
-  } else {
-    [...S.jugadoras].sort(pSort).forEach(p=>{const g=num((st[p.id]||{}).g);if(g>0)goals.push(`⚽ ${p.nombre}${g>1?' ×'+g:''}`)});
-  }
+  const evs=mEvents(m),nm=id=>(byId('jugadoras',id)||{}).nombre||'';
+  const evG=evs.filter(e=>e.tipo==='gol');
+  let goals=evG.length?evG.map(e=>`⚽ ${nm(e.pid)||'Gol'} (${e.min}')${e.pid2?' · asist. '+nm(e.pid2):''}`):[...S.jugadoras].sort(pSort).filter(p=>num((st[p.id]||{}).g)>0).map(p=>`⚽ ${p.nombre}${num(st[p.id].g)>1?' ×'+st[p.id].g:''}`);
+  const subs=evs.filter(e=>e.tipo==='sust').map(e=>`🔁 ${e.min}' Entra ${nm(e.pid)}${e.pid2?' por '+nm(e.pid2):''}`);
+  const evC=evs.filter(e=>e.tipo==='ta'||e.tipo==='tr');
+  let cards=evC.length?evC.map(e=>`${e.tipo==='tr'?'🟥':'🟨'} ${nm(e.pid)} (${e.min}')`):[...S.jugadoras].sort(pSort).filter(p=>num((st[p.id]||{}).ta)>0||num((st[p.id]||{}).tr)>0).map(p=>`${num(st[p.id].tr)?'🟥':'🟨'.repeat(num(st[p.id].ta))} ${p.nombre}`);
 
-  rr(x,60,665,W-120,560,22);x.fillStyle='rgba(255,255,255,.06)';x.fill();
-  x.textAlign='center';x.fillStyle='rgba(255,255,255,.65)';x.font='800 24px Inter, Arial, sans-serif';
-  x.fillText('GOLEADORAS',W/2,720);
+  const drawBox=(y,h,title,list,emptyTxt)=>{
+    rr(x,54,y,W-108,h,20);x.fillStyle='rgba(255,255,255,.06)';x.fill();
+    x.textAlign='center';x.fillStyle='rgba(255,255,255,.65)';x.font='800 21px Inter, Arial, sans-serif';
+    x.fillText(title,W/2,y+36);
+    if(list.length){
+      const cols=list.length>4?2:1,per=Math.ceil(list.length/cols),avail=h-56,rh=Math.min(46,avail/per),cw=(W-148)/cols;
+      list.forEach((item,k)=>{
+        const col=Math.floor(k/per),row=k%per,cx=cols===1?W/2:74+col*cw+cw/2,cy=y+74+row*rh;
+        x.fillStyle='#fff';fitTxt(x,item,cw-16,Math.min(25,rh*.56),'600');x.fillText(item,cx,cy);
+      });
+    } else {
+      x.fillStyle='rgba(255,255,255,.45)';x.font='600 23px Inter, Arial, sans-serif';x.fillText(emptyTxt,W/2,y+h/2+14);
+    }
+  };
 
-  if(goals.length){
-    const cols=goals.length>6?2:1,per=Math.ceil(goals.length/cols),rh=Math.min(64,430/per),cw=(W-180)/cols;
-    goals.forEach((g,k)=>{
-      const col=Math.floor(k/per),row=k%per,cx=cols===1?W/2:90+col*cw+cw/2,cy=785+row*rh;
-      x.fillStyle='#fff';fitTxt(x,g,cw-20,Math.min(32,rh*.52),'700');x.fillText(g,cx,cy);
-    });
-  } else {
-    x.fillStyle='rgba(255,255,255,.55)';x.font='600 28px Inter, Arial, sans-serif';
-    x.fillText(num(m.gf)>0?`${m.gf} gol${num(m.gf)===1?'':'es'} a favor`:'Sin goles a favor',W/2,920);
-  }
+  drawBox(612,285,'GOLEADORAS',goals,num(m.gf)>0?`${m.gf} gol${num(m.gf)===1?'':'es'} a favor`:'Sin goles a favor');
+  drawBox(915,315,'CAMBIOS',subs,'Sin cambios registrados');
+  drawBox(1248,220,'TARJETAS',cards,'Sin tarjetas');
 
-  x.fillStyle='rgba(255,255,255,.5)';x.font='600 22px Inter, Arial, sans-serif';
-  x.fillText(`${m.campo?m.campo+' · ':''}Temporada ${c.temporada||''}`,W/2,H-46);
+  x.textAlign='center';x.fillStyle='rgba(255,255,255,.5)';x.font='600 21px Inter, Arial, sans-serif';
+  x.fillText(`${m.campo?m.campo+' · ':''}Temporada ${c.temporada||''}`,W/2,H-36);
   return cv;
 }
 
 function resultM(m){
-  const T=mTexts(m);
-  const txt=T.res||`*${CFG().nombre}* · Resultado: ${m.lugar==='Visitante'?m.rival+' '+m.gc+' - '+m.gf+' '+CFG().nombre:CFG().nombre+' '+m.gf+' - '+m.gc+' '+m.rival}`;
-  modal(`<h2>Resultado final · WhatsApp</h2><p class="muted small" style="margin:0 0 10px">Imagen y PDF listos para compartir el marcador y las goleadoras tras el partido.</p>
+  const c=CFG(),st=m.stats||{},loc=m.lugar!=='Visitante',evs=mEvents(m),nm=id=>(byId('jugadoras',id)||{}).nombre||'';
+  const head=loc?`${c.nombre} ${m.gf} - ${m.gc} ${m.rival}`:`${m.rival} ${m.gc} - ${m.gf} ${c.nombre}`;
+  const evG=evs.filter(e=>e.tipo==='gol');
+  const gl=evG.length?evG.map(e=>`${e.min}' ${nm(e.pid)||'Gol'}`):[...S.jugadoras].sort(pSort).filter(p=>num((st[p.id]||{}).g)>0).map(p=>`${p.nombre}${num(st[p.id].g)>1?' ('+st[p.id].g+')':''}`);
+  const sb=evs.filter(e=>e.tipo==='sust').map(e=>`${e.min}' ${nm(e.pid)} por ${nm(e.pid2)}`);
+  const evC=evs.filter(e=>e.tipo==='ta'||e.tipo==='tr');
+  const cd=evC.length?evC.map(e=>`${e.tipo==='tr'?'🟥':'🟨'} ${nm(e.pid)} (${e.min}')`):[...S.jugadoras].sort(pSort).filter(p=>num((st[p.id]||{}).ta)>0||num((st[p.id]||{}).tr)>0).map(p=>`${num(st[p.id].tr)?'🟥':'🟨'} ${p.nombre}`);
+  const txt=[`*FINAL · ${compName(compOf(m))}*`,`*${head}* (${{V:'Victoria',E:'Empate',D:'Derrota'}[resOf(m)]})`,gl.length?`⚽ *Goles:* ${gl.join(', ')}`:'',sb.length?`🔁 *Cambios:* ${sb.join(', ')}`:'',cd.length?`📋 *Tarjetas:* ${cd.join(', ')}`:''].filter(Boolean).join('\n');
+
+  modal(`<h2>Resultado final · WhatsApp</h2><p class="muted small" style="margin:0 0 10px">Imagen y PDF listos con marcador, goleadoras, cambios y tarjetas.</p>
    <div id="rcvp" class="cvp"><p class="muted">Preparando la imagen…</p></div>
    <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn pri" data-rv="sh" hidden>📲 Compartir</button><button class="btn pri" data-rv="wa">↗ Enviar texto WhatsApp</button><button class="btn" data-rv="png">⤓ Descargar imagen</button><button class="btn" data-rv="pdf">⤓ Descargar PDF</button><button class="btn" data-rv="txt">Copiar texto</button></div>`,async(r)=>{
     let cv=null;try{cv=await resultCanvas(m)}catch(e){console.warn(e)}const box=r.querySelector('#rcvp');if(!cv){box.innerHTML='<p class="muted">No se pudo crear la imagen.</p>';return}
