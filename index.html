@@ -2986,6 +2986,75 @@ function bulletinModal(defaultPid){
     r.querySelector('[data-bv="pdf"]').onclick=async()=>{if(!curCv)return;const j=curCv.toDataURL('image/jpeg',.92);const bytes=pdfPagesForm([{url:j,jpg:b64u8(j.split(',')[1]),iw:curCv.width,ih:curCv.height,pw:curCv.width*.5,ph:curCv.height*.5}]);const ok=await download(curName+'.pdf',new Blob([bytes],{type:'application/pdf'}));if(ok)toast('PDF descargado')};
   });
 }
+async function scoutCanvas(m){
+  const c=CFG(),r=rivalOf(m)||{},loc=m.lugar!=='Visitante';
+  const W=1080,H=1520,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+  const K=(c.kits&&c.kits[m.kit||'j1'])||{},css=getComputedStyle(document.documentElement);
+  const base=(css.getPropertyValue('--g1')||'').trim()||'#0f5132';
+
+  const gr=x.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#0b1220');gr.addColorStop(1,'#111827');x.fillStyle=gr;x.fillRect(0,0,W,H);
+  const band=x.createLinearGradient(0,0,W,340);band.addColorStop(0,base);band.addColorStop(1,K.c1&&K.c1!=='#ffffff'?K.c1:base);x.fillStyle=band;x.fillRect(0,0,W,330);
+
+  x.textAlign='center';x.fillStyle='rgba(255,255,255,.85)';x.font='700 24px Inter, Arial, sans-serif';
+  x.fillText(String(c.nombre||'').toUpperCase()+(c.categoria?' · '+String(c.categoria).toUpperCase():''),W/2,58);
+  x.fillStyle='#fff';x.font='900 72px Inter, Arial, sans-serif';x.fillText('PLAN DE PARTIDO',W/2,138);
+  const sub=[compName(compOf(m)),m.jornada,m.fecha?fmtD(m.fecha):''].filter(Boolean).join(' · ');
+  x.fillStyle='rgba(255,255,255,.9)';fitTxt(x,sub,W-120,26,'600');x.fillText(sub,W/2,182);
+
+  const own=await ldImg(c.escudo||ESC),rim=r.escudo?await ldImg(r.escudo):null;
+  const drawCrest=(isOwn,cx,cy,h)=>{const im=isOwn?own:rim;if(im){const sc=h/im.height,w=im.width*sc;x.drawImage(im,cx-w/2,cy-h/2,w,h)}else shield(x,cx,cy,h,isOwn?(K.c1||base):(r.color||'#64748b'),isOwn?c.nombre:(r.nombre||m.rival))};
+  const L={own:loc,nm:loc?c.nombre:m.rival},Rt={own:!loc,nm:loc?m.rival:c.nombre};
+  drawCrest(L.own,150,256,96);drawCrest(Rt.own,W-150,256,96);
+  x.fillStyle='#fff';x.font='800 26px Inter, Arial, sans-serif';
+  const vsTxt=`${L.nm}  vs  ${Rt.nm}`;fitTxt(x,vsTxt,W-420,26,'800');x.fillText(vsTxt,W/2,250);
+  if(r.sistema){
+    rr(x,W/2-145,270,290,36,18);x.fillStyle='rgba(0,0,0,.35)';x.fill();
+    x.fillStyle='#fde047';x.font='800 20px Inter, Arial, sans-serif';x.fillText(`SISTEMA RIVAL: ${r.sistema}`,W/2,295);
+  }
+
+  const drawCard=(y,h,title,accent,text,emptyTxt)=>{
+    rr(x,54,y,W-108,h,20);x.fillStyle='rgba(255,255,255,.06)';x.fill();
+    rr(x,54,y,10,h,5);x.fillStyle=accent;x.fill();
+    x.textAlign='left';x.fillStyle=accent;x.font='800 22px Inter, Arial, sans-serif';
+    x.fillText(title,86,y+40);
+    const body=String(text||'').trim();
+    if(body){
+      x.fillStyle='#fff';
+      const lines=wrapTxt(body,24,W-165).slice(0,Math.floor((h-62)/34));
+      lines.forEach((l,i)=>{x.font='600 24px Inter, Arial, sans-serif';x.fillText(l,86,y+78+i*34)});
+    } else {
+      x.fillStyle='rgba(255,255,255,.45)';x.font='600 22px Inter, Arial, sans-serif';x.fillText(emptyTxt,86,y+86);
+    }
+  };
+
+  const abp=[r.clave?'Jugadoras clave: '+r.clave:'',r.abp?'Balón parado: '+r.abp:''].filter(Boolean).join('\n');
+  const plan=[r.plan||'',m.notas||''].filter(Boolean).join('\n');
+
+  drawCard(356,255,'🟢 PUNTOS FORTALEZAS DEL RIVAL','#4ade80',r.fuertes,'Sin fortalezas anotadas en la ficha del rival');
+  drawCard(630,255,'🎯 PUNTOS DÉBILES / DÓNDE ATACAR','#fbbf24',r.debiles,'Sin puntos débiles anotados en la ficha del rival');
+  drawCard(904,265,'⭐ JUGADORAS CLAVE Y BALÓN PARADO','#60a5fa',abp,'Sin jugadoras clave ni ABP anotados');
+  drawCard(1188,265,'📋 NUESTRO PLAN DE PARTIDO Y CONSIGNAS','#f472b6',plan,'Añade consignas en Notas del partido o en la ficha del rival');
+
+  x.textAlign='center';x.fillStyle='rgba(255,255,255,.5)';x.font='600 21px Inter, Arial, sans-serif';
+  x.fillText(`${m.campo?m.campo+' · ':''}Cuerpo Técnico · ${c.nombre}`,W/2,H-30);
+  return cv;
+}
+
+function scoutM(m){
+  const r=rivalOf(m)||{};
+  const txt=[`*PLAN DE PARTIDO · vs ${m.rival}*`,r.sistema?`• *Sistema rival:* ${r.sistema}`:'',r.fuertes?`• *Fortalezas:* ${r.fuertes}`:'',r.debiles?`• *Dónde atacar:* ${r.debiles}`:'',r.clave?`• *Jugadoras clave:* ${r.clave}`:'',r.abp?`• *Balón parado:* ${r.abp}`:'',(r.plan||m.notas)?`• *Nuestro plan:* ${[r.plan,m.notas].filter(Boolean).join(' · ')}`:''].filter(Boolean).join('\n');
+  modal(`<h2>Plan de partido · Scouting del rival</h2>${scoutHas(r)||m.notas?'':'<p class="wrn">Aún no has rellenado el informe de este rival. Puedes completarlo en <b>Equipos › Equipos rivales</b> o en <b>Notas del partido</b>.</p>'}<p class="muted small" style="margin:0 0 10px">Cartel resumen para la charla previa en el vestuario o para compartir con el cuerpo técnico.</p>
+   <div id="scvp" class="cvp"><p class="muted">Preparando cartel…</p></div>
+   <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn pri" data-sv="sh" hidden>📲 Compartir</button><button class="btn pri" data-sv="wa">↗ Enviar texto WhatsApp</button><button class="btn" data-sv="png">⤓ Descargar imagen</button><button class="btn" data-sv="pdf">⤓ Descargar PDF</button><button class="btn" data-sv="txt">Copiar texto</button></div>`,async(boxM)=>{
+    let cv=null;try{cv=await scoutCanvas(m)}catch(e){console.warn(e)}const box=boxM.querySelector('#scvp');if(!cv){box.innerHTML='<p class="muted">No se pudo crear la imagen.</p>';return}
+    const url=cv.toDataURL('image/png');box.innerHTML=`<img src="${url}" alt="Plan de partido" style="width:100%;max-width:400px;border-radius:12px;display:block;margin:0 auto">`;
+    const name=`plan-partido-${m.fecha||''}-${String(m.rival||'rival').replace(/\W+/g,'-')}`;const blob=()=>new Promise(res=>cv.toBlob(res,'image/png'));
+    const sh=boxM.querySelector('[data-sv="sh"]');(async()=>{try{const b=await blob();const f=new File([b],name+'.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){sh.hidden=false;sh.onclick=async()=>{try{await navigator.share({files:[f],title:'Plan de partido'})}catch(_){}}}}catch(_){}})();
+    boxM.querySelector('[data-sv="wa"]').onclick=()=>{const a=document.createElement('a');a.href='https://wa.'+'me/?text='+encodeURIComponent(txt);a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()};
+    boxM.querySelector('[data-sv="png"]').onclick=async()=>{const ok=await download(name+'.png',await blob());if(ok)toast('Imagen descargada')};
+    boxM.querySelector('[data-sv="pdf"]').onclick=async()=>{const j=cv.toDataURL('image/jpeg',.92);const bytes=pdfPagesForm([{url:j,jpg:b64u8(j.split(',')[1]),iw:cv.width,ih:cv.height,pw:cv.width*.5,ph:cv.height*.5}]);const ok=await download(name+'.pdf',new Blob([bytes],{type:'application/pdf'}));if(ok)toast('PDF descargado')};
+    boxM.querySelector('[data-sv="txt"]').onclick=()=>copy(txt,'Plan de partido copiado','Copia el texto')});
+}
 
 function convM(m){const st=m.stats||{};const n=Object.values(st).filter(r=>r&&r.conv).length;
   modal(`<h2>Convocatoria</h2>${n?'':'<p class="wrn">Aún no has marcado convocadas. Hazlo en «Editar partido y estadísticas» y vuelve aquí.</p>'}<p class="muted small" style="margin:0 0 10px">Imagen lista para mandar al grupo de WhatsApp de las jugadoras. Si falta la hora de quedada o el campo, complétalos en «Editar partido».</p>
@@ -3877,13 +3946,13 @@ function showM(id,tab='datos'){const m=byId('partidos',id);if(!m)return;const r=
   if(tab==='abp'){const A=arr(m.abp);body=`<div class="row" style="justify-content:space-between;margin-bottom:12px"><span class="muted small">Jugadas a balón parado preparadas para este partido</span><button type="button" class="btn pri sm" data-abpn>+ Añadir ABP</button></div>${A.length?A.map((a,i)=>`<div class="panel" style="margin-bottom:10px"><div class="row"><span class="chip g">${esc(a.tipo)}</span><b>${esc(a.nombre||'')}</b><span style="margin-left:auto"></span><button type="button" class="btn sm" data-abpb="${i}">Dibujar en pizarra</button><button type="button" class="btn sm dan" data-abpd="${i}">Quitar</button></div><p class="small" style="white-space:pre-line;margin:8px 0 0">${esc(a.desc||'')}</p></div>`).join(''):'<p class="empty">Sin jugadas a balón parado.</p>'}`}
   modal(`<div class="mhead">${loc?ownS:rivS}<div style="text-align:center"><b style="font:700 40px/1 'Inter',sans-serif">${played(m)?(loc?esc(m.gf)+' - '+esc(m.gc):esc(m.gc)+' - '+esc(m.gf)):'vs'}</b><div class="small" style="color:${played(m)?{V:'#16a34a',E:'var(--mute)',D:'var(--acc)'}[resOf(m)]:'var(--mute)'};font-weight:700">${resl}</div></div>${loc?rivS:ownS}</div><p class="muted small" style="text-align:center;margin:6px 0 12px">${esc(compName(compOf(m)))}${m.jornada?' · '+esc(m.jornada):''} · ${fmtL(m.fecha)}${m.hora?' · '+esc(m.hora):''}${m.campo?' · '+esc(m.campo):''}</p>
    <div class="ctabs" role="tablist">${Object.entries(T).map(([k,l])=>`<button type="button" role="tab" class="ctab${k===tab?' on':''}" data-mt="${k}">${l}</button>`).join('')}</div><div style="margin-top:14px">${body}</div>
-<div class="row end"><button type="button" class="btn dan" data-mdel>Eliminar</button><button type="button" class="btn pri" data-mlive style="background:#16a34a;border-color:#16a34a">▶ Partido en directo</button><button type="button" class="btn" data-mpres>Presentar</button><button type="button" class="btn" data-mconv>📣 Convocatoria</button><button type="button" class="btn" data-mali2>👕 Once inicial</button>${played(m)?'<button type="button" class="btn" data-mres>🏆 Resultado</button>':''}<button type="button" class="btn" data-mshare>Compartir</button><button type="button" class="btn" data-mdl>Descargar informe</button><button type="button" class="btn pri" data-med>Editar partido y estadísticas</button></div>`,(R,close)=>{
+<div class="row end"><button type="button" class="btn dan" data-mdel>Eliminar</button><button type="button" class="btn pri" data-mlive style="background:#16a34a;border-color:#16a34a">▶ Partido en directo</button><button type="button" class="btn" data-mpres>Presentar</button><button type="button" class="btn" data-mconv>📣 Convocatoria</button><button type="button" class="btn" data-mali2>👕 Once inicial</button><button type="button" class="btn" data-mscout>📋 Plan partido</button>${played(m)?'<button type="button" class="btn" data-mres>🏆 Resultado</button>':''}<button type="button" class="btn" data-mshare>Compartir</button><button type="button" class="btn" data-mdl>Descargar informe</button><button type="button" class="btn pri" data-med>Editar partido y estadísticas</button></div>`,(R,close)=>{
     R.querySelectorAll('[data-mt]').forEach(b=>b.onclick=()=>{close();showM(id,b.dataset.mt)});
     R.querySelector('[data-med]').onclick=()=>{close();editM(m)};
     const ea=R.querySelector('[data-eali]');if(ea)ea.onclick=()=>{close();editAli(m)};
     R.querySelector('[data-mdel]').onclick=()=>ask('¿Eliminar este partido?',async()=>{close();await del('partidos',m.id);toast('Partido eliminado')});
     R.querySelector('[data-mpres]').onclick=()=>{close();presentM(m.id)};
-    R.querySelector('[data-mshare]').onclick=()=>shareM(m);R.querySelector('[data-mconv]').onclick=()=>convM(m);R.querySelector('[data-mali2]').onclick=()=>lineupM(m);const bRes=R.querySelector('[data-mres]');if(bRes)bRes.onclick=()=>resultM(m);
+    R.querySelector('[data-mshare]').onclick=()=>shareM(m);R.querySelector('[data-mconv]').onclick=()=>convM(m);R.querySelector('[data-mali2]').onclick=()=>lineupM(m);R.querySelector('[data-mscout]').onclick=()=>scoutM(m);const bRes=R.querySelector('[data-mres]');if(bRes)bRes.onclick=()=>resultM(m);
     R.querySelector('[data-mdl]').onclick=()=>matchPdf(m);R.querySelector('[data-mlive]').onclick=()=>{close();liveM(m.id)};
     R.querySelectorAll('[data-mkit]').forEach(b=>b.onclick=async()=>{const c={...JSON.parse(JSON.stringify(m)),kit:b.dataset.mkit};if(await save('partidos',c)){close();showM(id,'datos')}});
     const F=R.querySelector('#infF');if(F)F.onsubmit=async e=>{e.preventDefault();const I={formacion:fv(F,'formacion'),presion:fv(F,'presion'),salida:fv(F,'salida'),once:[...Array(11)].map((_,i)=>fv(F,'once'+i)),destacadas:fv(F,'destacadas'),notas:fv(F,'notas')};Object.keys(PERFIL).forEach(k=>I[k]=[...F.querySelectorAll(`[data-pf="${k}"]:checked`)].map(x=>x.value));const c={...JSON.parse(JSON.stringify(m)),informe:I};if(await save('partidos',c)){toast('Informe guardado');close();showM(id,'inf')}};
@@ -3893,6 +3962,7 @@ function showM(id,tab='datos'){const m=byId('partidos',id);if(!m)return;const r=
     R.querySelectorAll('[data-abpd]').forEach(b=>b.onclick=async()=>{const c={...JSON.parse(JSON.stringify(m))};c.abp=arr(c.abp).filter((_,i)=>i!==+b.dataset.abpd);if(await save('partidos',c)){close();showM(id,'abp')}});
     R.querySelectorAll('[data-abpb]').forEach(b=>b.onclick=()=>{const a=arr(m.abp)[+b.dataset.abpb];close();openBoard({modo:'partido',partido:m.id,titulo:`ABP · ${a.tipo}${a.nombre?' · '+a.nombre:''}`,nombre:`ABP · ${a.tipo}${a.nombre?' · '+a.nombre:''}`,campo:'half',disp:'chapa',frames:[{items:[]}]})});
   })}
+
 function matchHTML(m){const st=m.stats||{},P=[...S.jugadoras].sort(pSort).filter(p=>st[p.id]&&st[p.id].conv),I=m.informe||{},loc=m.lugar!=='Visitante';
   return`<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>${esc(CFG().nombre)} - ${esc(m.rival)}</title><style>body{font:14px/1.45 Arial,sans-serif;max-width:900px;margin:24px auto;padding:0 16px;color:#111}header{display:flex;gap:16px;align-items:center;border-bottom:4px solid #1f6e3b;padding-bottom:10px}header img{height:70px}h1{margin:0;font-size:24px}h2{font-size:17px;margin:20px 0 6px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccd;padding:5px 7px;text-align:left}th{background:#eef2ee}.m{color:#555}</style></head><body><header><img src="${CFG().escudo||ESC}" alt=""><div><div class="m">${esc(compName(compOf(m)))}${m.jornada?' · '+esc(m.jornada):''}</div><h1>${loc?esc(CFG().nombre)+' '+(played(m)?esc(m.gf)+' - '+esc(m.gc):'vs')+' '+esc(m.rival):esc(m.rival)+' '+(played(m)?esc(m.gc)+' - '+esc(m.gf):'vs')+' '+esc(CFG().nombre)}</h1><div>${fmtL(m.fecha)}${m.hora?' · '+esc(m.hora):''}${m.campo?' · '+esc(m.campo):''}</div></div></header>
   <h2>Convocatoria (${P.length}) · sistema ${esc(m.sistema||'—')}</h2><table><tr><th>Jugadora</th><th>Rol</th><th>Min</th><th>Goles</th><th>Asist.</th><th>Valoración</th></tr>${P.map(p=>{const s=st[p.id];return`<tr><td>${esc(p.dorsal?p.dorsal+' · ':'')}${esc(p.nombre)}</td><td>${s.tit?'Titular':'Suplente'}</td><td>${s.min??''}</td><td>${s.g||''}</td><td>${s.a||''}</td><td>${s.v??''}</td></tr>`}).join('')}</table>
