@@ -634,9 +634,10 @@ html:not(.th-light) .vfmt button.on{background:#1e1b4b}}
           firebase.initializeApp(firebaseConfig);
           window.db = firebase.firestore();
            window.db.enablePersistence({synchronizeTabs:true}).catch(function(){});
-       firebase.auth().onAuthStateChanged(function(user) {
+              firebase.auth().onAuthStateChanged(function(user) {
          var box = document.getElementById("login-gate");
          var esJugadora = location.hash.indexOf("asis") !== -1;
+         if (window._setRole) window._setRole(user);
          if (user || esJugadora) {
            if (box) box.style.display = "none";
            if (window._iniciarDB) window._iniciarDB(window.db);
@@ -644,6 +645,7 @@ html:not(.th-light) .vfmt button.on{background:#1e1b4b}}
            if (box) box.style.display = "flex";
          }
        });
+
 
         };
         document.head.appendChild(s3);
@@ -2143,31 +2145,30 @@ function mPdfPages(m){const c=CFG(),st=m.stats||{},P=[...S.jugadoras].sort(pSort
 async function matchPdf(m){toast('Generando el informe…');try{const r=mPdfPages(m);const pages=await fixedPages(r.pages,r.css,false,false);const bytes=pdfPagesForm(pages);
   const ok=await download(`partido-${m.fecha}-${String(m.rival||'rival').replace(/\W+/g,'-')}.pdf`,new Blob([bytes],{type:'application/pdf'}));if(ok)toast('Informe descargado')}catch(e){console.warn(e);toast('No se pudo generar el PDF en este navegador')}}
 
-/* ---------- EQUIPO TÉCNICO, PERMISOS Y MODO JUGADORA ---------- */
+   /* ---------- EQUIPO TÉCNICO, PERMISOS Y MODO JUGADORA ---------- */
+const OWNER_EMAIL = "TU-CORREO@gmail.com";
 let USR=null,ME=null,OWN=true;
 const PERMS=[['ses','Sesiones, tareas y pizarras'],['par','Partidos y competiciones'],['car','Carga y bienestar'],['jug','Plantilla'],['cfg','Ajustes y planificación']];
 const ROLESDEF={'Segunda entrenadora':{ses:1,par:1,car:1,jug:1,cfg:0},'Segundo entrenador':{ses:1,par:1,car:1,jug:1,cfg:0},'Preparador físico':{ses:1,par:0,car:1,jug:0,cfg:0},'Delegada':{ses:0,par:1,car:0,jug:1,cfg:0},'Solo lectura':{ses:0,par:0,car:0,jug:0,cfg:0}};
 const COLPERM={sesiones:'ses',tareas:'ses',pizarras:'ses',partidos:'par',competiciones:'par',rivales:'par',jugadoras:'jug',config:'cfg'};
 const staffList=()=>arr((S.config.find(x=>x.id==='staff')||{}).list);
-function myRole(){if(OWN||!ME)return{owner:true};const e=staffList().find(x=>x.uid===ME);return e?{staff:e,perm:e.perm||{}}:{player:true}}
+function myRole(){if(OWN||!ME)return{owner:true};const e=staffList().find(x=>String(x.uid).toLowerCase()===ME);return e?{staff:e,perm:e.perm||{}}:{staff:{rol:'Solo lectura'},perm:{}}}
 function canWrite(c,o){const r=myRole();if(r.owner)return true;if(c==='respuestas')return true;if(r.player)return false;const k=COLPERM[c];if(!k)return false;
   if(c==='sesiones'&&r.perm.car&&!r.perm.ses)return true;if(c==='config'&&o&&String(o.id).startsWith('plan')&&r.perm.ses)return true;return!!r.perm[k]}
 function roleBar(){const r=myRole();if(!r.staff)return'';const p=PERMS.filter(([k])=>r.perm[k]).map(x=>x[1]);return`<div class="rolebar">👤 Entras como <b>${esc(r.staff.rol||'Equipo técnico')}</b> · ${p.length?'puedes editar: '+esc(p.join(', ')):'solo lectura'}</div>`}
-(async()=>{try{const u=window.claude&&claude.use?await claude.use('user'):null;if(!u)return;USR=u;const own=await u.isOwner();ME=await u.id();OWN=own!==false||!ME;document.body.classList.toggle('pmode',!!myRole().player);render()}catch(e){}})();
+function syncAuthRole(u){if(!u||!u.email){ME=null;OWN=true;return}ME=String(u.email).toLowerCase().trim();OWN=(ME===OWNER_EMAIL.toLowerCase().trim());render()}
+window._setRole = syncAuthRole;
+if(window.firebase && firebase.auth && firebase.auth().currentUser) syncAuthRole(firebase.auth().currentUser);
 function staffPanel(){if(!myRole().owner)return'';const L=staffList();
-  return`<div class="panel" style="margin-top:16px" id="stpanel"><h3>Equipo técnico y permisos</h3><p class="muted small">Añade a tu segunda entrenadora, al preparador físico o a la delegada y elige qué pueden cambiar. Para que puedan entrar, primero comparte la app con ellos desde claude.ai (botón Compartir) con un nivel que permita <b>contribuir o editar</b>: con nivel de solo ver, la app no podrá guardar sus cambios aunque aquí les des permiso. Quien entre sin estar en esta lista verá solo la pantalla de asistencia para jugadoras.</p>
-  ${L.length?`<div class="scroll"><table><thead><tr><th>Persona</th><th>Rol</th>${PERMS.map(([k,l])=>`<th class="n" style="font-size:11px">${l}</th>`).join('')}<th></th></tr></thead><tbody>${L.map((e,i)=>`<tr><td><b data-stn="${esc(e.uid)}">${esc(e.alias||'Persona')}</b></td><td><select data-str="${i}">${Object.keys(ROLESDEF).map(r=>`<option${r===e.rol?' selected':''}>${r}</option>`).join('')}</select></td>${PERMS.map(([k])=>`<td class="n"><input type="checkbox" data-stp="${i}|${k}"${e.perm&&e.perm[k]?' checked':''}></td>`).join('')}<td><button class="btn sm dan" data-stdel="${i}">Quitar</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="muted small">Todavía no has añadido a nadie.</p>'}
-  <div class="row" style="margin-top:10px;gap:8px"><input id="stq" placeholder="Busca por nombre a alguien con acceso a la app" style="flex:1;min-width:220px"><button class="btn pri sm" data-st="find">Buscar</button></div><div id="stres"></div></div>`}
+  return`<div class="panel" style="margin-top:16px" id="stpanel"><h3>Equipo técnico y permisos</h3><p class="muted small">Añade el correo de tu segunda entrenadora, preparador físico o delegada y marca qué pueden modificar. Recuerda crear también su usuario y contraseña en <b>Firebase > Authentication > Users</b> para que puedan iniciar sesión.</p>
+  ${L.length?`<div class="scroll"><table><thead><tr><th>Correo</th><th>Rol</th>${PERMS.map(([k,l])=>`<th class="n" style="font-size:11px">${l}</th>`).join('')}<th></th></tr></thead><tbody>${L.map((e,i)=>`<tr><td><b>${esc(e.uid)}</b></td><td><select data-str="${i}">${Object.keys(ROLESDEF).map(r=>`<option${r===e.rol?' selected':''}>${r}</option>`).join('')}</select></td>${PERMS.map(([k])=>`<td class="n"><input type="checkbox" data-stp="${i}|${k}"${e.perm&&e.perm[k]?' checked':''}></td>`).join('')}<td><button class="btn sm dan" data-stdel="${i}">Quitar</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="muted small">Todavía no has añadido a nadie.</p>'}
+  <div class="row" style="margin-top:10px;gap:8px"><input id="stq" type="email" placeholder="correo-ayudante@gmail.com" style="flex:1;min-width:220px"><button class="btn pri sm" data-st="add">＋ Añadir correo</button></div></div>`}
 async function staffSave(list){const d=S.config.find(x=>x.id==='staff')||{id:'staff'};await save('config',{...d,id:'staff',list})}
-async function staffNames(){if(!USR||!USR.profiles)return;const L=staffList();if(!L.length)return;try{const ps=await USR.profiles(L.map(e=>e.uid));document.querySelectorAll('[data-stn]').forEach(el=>{const p=ps&&ps[el.dataset.stn];if(p&&p.name)el.textContent=p.name})}catch(e){}}
+function staffNames(){}
 document.addEventListener('click',async e=>{const t=e.target;if(!t.closest('#stpanel'))return;
-  if(t.closest('[data-st="find"]')){const q=(document.getElementById('stq')||{}).value||'';const box=document.getElementById('stres');if(!USR||!USR.search){box.innerHTML='<p class="muted small">La búsqueda de personas no está disponible en esta vista. Comparte la app desde claude.ai y vuelve a intentarlo.</p>';return}
-    try{const hits=await USR.search(q);box.innerHTML=arr(hits).length?`<div class="lvpk" style="margin-top:8px">${arr(hits).filter(h=>h.id!==ME).map(h=>`<button data-stadd="${esc(h.id)}" data-stal="${esc(h.name||'')}">＋ ${esc(h.name||'Persona')}</button>`).join('')}</div>`:'<p class="muted small">No se ha encontrado a nadie con ese nombre entre las personas con acceso.</p>'}catch(_){box.innerHTML='<p class="muted small">No se pudo buscar ahora mismo.</p>'}return}
-  const ad=t.closest('[data-stadd]');if(ad){const L=staffList();if(L.some(x=>x.uid===ad.dataset.stadd)){toast('Ya está en la lista');return}await staffSave(L.concat({uid:ad.dataset.stadd,alias:ad.dataset.stal,rol:'Segunda entrenadora',perm:{...ROLESDEF['Segunda entrenadora']}}));toast('Añadida al equipo técnico');return}
-  const dl=t.closest('[data-stdel]');if(dl){const L=staffList().slice();L.splice(+dl.dataset.stdel,1);await staffSave(L);toast('Quitada del equipo técnico')}});
-document.addEventListener('change',async e=>{const t=e.target;if(!t.closest||!t.closest('#stpanel'))return;const L=JSON.parse(JSON.stringify(staffList()));
-  if(t.dataset.str!=null){const e2=L[+t.dataset.str];e2.rol=t.value;e2.perm={...ROLESDEF[t.value]};await staffSave(L)}
-  if(t.dataset.stp){const[i,k]=t.dataset.stp.split('|');L[+i].perm={...(L[+i].perm||{}),[k]:t.checked?1:0};await staffSave(L)}});
+  if(t.closest('[data-st="add"]')){const em=((document.getElementById('stq')||{}).value||'').trim().toLowerCase();if(!em||!em.includes('@')){toast('Escribe un correo válido');return}const L=staffList();if(L.some(x=>String(x.uid).toLowerCase()===em)){toast('Ese correo ya está en la lista');return}await staffSave(L.concat({uid:em,alias:em,rol:'Segunda entrenadora',perm:{...ROLESDEF['Segunda entrenadora']}}));document.getElementById('stq').value='';toast('Añadido al equipo técnico');return}
+  const dl=t.closest('[data-stdel]');if(dl){const L=staffList().slice();L.splice(+dl.dataset.stdel,1);await staffSave(L);toast('Quitado del equipo técnico')}});
+
 
 /* ---------- ASISTENCIA: RESPUESTAS DE LAS JUGADORAS ---------- */
 const rspOf=(ev)=>S.respuestas.filter(r=>r.ev===ev&&r.tipo!=='rpe');
