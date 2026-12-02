@@ -2396,14 +2396,15 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-mkteams]')
 
 function fieldMode(s0,start=0){const s=JSON.parse(JSON.stringify(s0));const T=sesTimes(s).filter(x=>x.t);if(!T.length){toast('La sesión no tiene tareas');return}
   if(!LIBOK){toast('Cargando…');libFull.then(()=>fieldMode(s0,start));return}
-  let i=start,left=T[0].d*60,run=false,last=0,timer=0,beeped=false,wl=null;
+  let i=start,left=T[0].d*60,run=false,last=0,timer=0,beeped=false,wl=null,ac=null;
   const o=document.createElement('div');o.className='fm';document.body.appendChild(o);document.body.style.overflow='hidden';
   const keep=async()=>{try{if(navigator.wakeLock&&!wl)wl=await navigator.wakeLock.request('screen')}catch(_){}};
-  const beep=()=>{try{const A=new (window.AudioContext||window.webkitAudioContext)();[0,.35,.7].forEach(d=>{const g=A.createGain(),os=A.createOscillator();os.frequency.value=880;os.connect(g);g.connect(A.destination);g.gain.setValueAtTime(.0001,A.currentTime+d);g.gain.exponentialRampToValueAtTime(.4,A.currentTime+d+.02);g.gain.exponentialRampToValueAtTime(.0001,A.currentTime+d+.28);os.start(A.currentTime+d);os.stop(A.currentTime+d+.3)})}catch(_){}try{navigator.vibrate&&navigator.vibrate([300,150,300,150,500])}catch(_){}};
+  const unlockAudio=()=>{try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(_){}};
+  const beep=()=>{unlockAudio();try{if(ac)[0,.32,.64].forEach(d=>{const g=ac.createGain(),os=ac.createOscillator();os.type='triangle';os.frequency.setValueAtTime(1046,ac.currentTime+d);os.frequency.setValueAtTime(1318,ac.currentTime+d+.12);os.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.0001,ac.currentTime+d);g.gain.exponentialRampToValueAtTime(.75,ac.currentTime+d+.02);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d+.26);os.start(ac.currentTime+d);os.stop(ac.currentTime+d+.28)})}catch(_){}try{navigator.vibrate&&navigator.vibrate([350,150,350,150,550])}catch(_){}};
   const mm=x=>{x=Math.max(0,Math.round(x));return`${Math.floor(x/60)}:${String(x%60).padStart(2,'0')}`};
   const cons=t=>{const c=arr(t.consignas).filter(Boolean);if(c.length)return c.slice(0,4);const m=String(t.descripcion||'').match(/Puntos clave[^:]*:\s*(.+)/);return m?m[1].split(/;\s*/).slice(0,4):[]};
   const draw=()=>{const x=T[i],t=x.t;
-    o.innerHTML=`<div class="fmw"><div class="fmt"><button class="lvx" data-fm="x" aria-label="Salir">✕</button><div class="fmh"><span>Tarea ${i+1} de ${T.length} · ${esc(x.ini)}–${esc(x.fin)}</span><b>${esc(tiposOf(t).join(', '))}</b></div><span style="width:40px"></span></div>
+    o.innerHTML=`<div class="fmw"><div class="fmt"><button class="lvx" data-fm="x" aria-label="Salir">✕</button><div class="fmh"><span>Tarea ${i+1} de ${T.length} · ${esc(x.ini)}–${esc(x.fin)}</span><b>${esc(tiposOf(t).join(', '))}</b></div><div style="display:flex;gap:6px"><button type="button" data-fm="beep" title="Probar sonido" style="border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.12);color:#fff;border-radius:8px;padding:6px 9px;font-size:13px;cursor:pointer">🔊</button><button type="button" data-fm="eq" style="border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.12);color:#fff;border-radius:8px;padding:6px 10px;font:700 12px Inter,sans-serif;cursor:pointer">⚖️ Equipos</button></div></div>
       <div class="fmn">${esc(t.nombre||'')}</div>
       <div class="fmclk${left<=60&&run?' warn':''}${left<=0?' end':''}" id="fmclk">${left<=0?'¡Tiempo!':mm(left)}</div>
       <div class="fmc"><button data-fm="m1">−1′</button><button class="fmgo ${run?'pa':''}" data-fm="run">${run?'⏸ Pausar':left<x.d*60?'▶ Seguir':'▶ Empezar tarea'}</button><button data-fm="p1">+1′</button></div>
@@ -2417,7 +2418,8 @@ function fieldMode(s0,start=0){const s=JSON.parse(JSON.stringify(s0));const T=se
   const go=k=>{i=k;left=T[i].d*60;run=false;beeped=false;draw()};
   const close=()=>{clearInterval(timer);try{wl&&wl.release()}catch(_){}o.remove();if(!document.querySelector('.overlay'))document.body.style.overflow=''};
   o.addEventListener('click',e=>{const b=e.target.closest('[data-fm]');if(!b)return;const k=b.dataset.fm;
-    if(k==='x')close();if(k==='run'){run=!run;last=performance.now();if(run){keep();if(left<=0){left=T[i].d*60;beeped=false}}draw()}
+    if(k==='x')close();if(k==='beep')beep();if(k==='eq'){const cur=byId('sesiones',s0.id)||s0;if(typeof makeTeamsModal==='function')makeTeamsModal(cur)}
+    if(k==='run'){unlockAudio();run=!run;last=performance.now();if(run){keep();if(left<=0){left=T[i].d*60;beeped=false}}draw()}
     if(k==='m1'){left=Math.max(0,left-60);tick()}if(k==='p1'){left+=60;beeped=false;tick()}
     if(k==='prev'&&i>0)go(i-1);if(k==='next'){if(i<T.length-1)go(i+1);else{close();toast('Sesión terminada. Recuerda pasar asistencia y registrar el RPE');showSes(s0.id,false,'asis')}}});
   draw()}
