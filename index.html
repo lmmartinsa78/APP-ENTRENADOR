@@ -3418,41 +3418,6 @@ new Promise(function(res){ if(window.db) res(window.db); else window._iniciarDB 
 }).catch(()=>{clearTimeout(loadT);mode='local';render()});
 }
 </script>
-   <!-- Botones de Copia de Seguridad (Exportar / Importar) -->
-<div style="position: fixed; bottom: 12px; right: 12px; z-index: 9999; display: flex; gap: 8px; background: rgba(0,0,0,0.85); padding: 8px 12px; border-radius: 8px;">
-  <button onclick="exportarDatos()" style="background: #2563eb; color: white; border: none; padding: 8px 12px; border-radius: 5px; cursor: pointer; font-size: 13px; font-weight: bold;">Exportar</button>
-  <button onclick="document.getElementById('inputImportar').click()" style="background: #16a34a; color: white; border: none; padding: 8px 12px; border-radius: 5px; cursor: pointer; font-size: 13px; font-weight: bold;">Importar</button>
-  <input type="file" id="inputImportar" accept=".json" style="display: none;" onchange="importarDatos(event)">
-</div>
-
-<script>
-function exportarDatos() {
-  const datos = JSON.stringify(localStorage);
-  const blob = new Blob([datos], { type: 'application/json' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = 'copia-zaratan-sport.json';
-  a.click();
-}
-
-function importarDatos(event) {
-  const archivo = event.target.files[0];
-  if (!archivo) return;
-  const lector = new FileReader();
-  lector.onload = function(e) {
-    try {
-      const datos = JSON.parse(e.target.result);
-      Object.keys(datos).forEach(clave => localStorage.setItem(clave, datos[clave]));
-      alert('¡Datos importados correctamente!');
-      location.reload();
-    } catch (err) {
-      alert('Error al leer el archivo.');
-    }
-  };
-  lector.readAsText(archivo);
-}
-</script>
   <!-- Pantalla de bloqueo por contraseña -->
 <div id="login-gate" style="position:fixed;inset:0;background:#0f3d23;z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px;font-family:Inter,sans-serif;">
   <div style="background:#ffffff;color:#13201a;padding:28px;border-radius:16px;width:100%;max-width:360px;box-shadow:0 12px 32px rgba(0,0,0,0.35);">
