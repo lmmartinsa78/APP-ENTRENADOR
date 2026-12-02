@@ -2146,7 +2146,7 @@ async function matchPdf(m){toast('Generando el informe…');try{const r=mPdfPage
   const ok=await download(`partido-${m.fecha}-${String(m.rival||'rival').replace(/\W+/g,'-')}.pdf`,new Blob([bytes],{type:'application/pdf'}));if(ok)toast('Informe descargado')}catch(e){console.warn(e);toast('No se pudo generar el PDF en este navegador')}}
 
    /* ---------- EQUIPO TÉCNICO, PERMISOS Y MODO JUGADORA ---------- */
-const OWNER_EMAIL = "TU-CORREO@gmail.com";
+const OWNER_EMAIL = "luismimaria78@gmail.com";
 let USR=null,ME=null,OWN=true;
 const PERMS=[['ses','Sesiones, tareas y pizarras'],['par','Partidos y competiciones'],['car','Carga y bienestar'],['jug','Plantilla'],['cfg','Ajustes y planificación']];
 const ROLESDEF={'Segunda entrenadora':{ses:1,par:1,car:1,jug:1,cfg:0},'Segundo entrenador':{ses:1,par:1,car:1,jug:1,cfg:0},'Preparador físico':{ses:1,par:0,car:1,jug:0,cfg:0},'Delegada':{ses:0,par:1,car:0,jug:1,cfg:0},'Solo lectura':{ses:0,par:0,car:0,jug:0,cfg:0}};
