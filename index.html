@@ -611,6 +611,20 @@ html:not(.th-light) .vfmt button.on{background:#1e1b4b}}
     navigator.serviceWorker.register('sw.js');
   }
 </script>
+<script src="https://gstatic.com"></script>
+<script src="https://gstatic.com"></script>
+<script>
+  const firebaseConfig = {
+    apiKey: "AIzaSyCk9mB8nuEZQUlQ6IFTeK20mYADUt4r-9I",
+    authDomain: "://firebaseapp.com",
+    projectId: "app-entrenador-317d3",
+    storageBucket: "app-entrenador-317d3.firebasestorage.app",
+    messagingSenderId: "83093641931",
+    appId: "1:83093641931:web:26e38e6b17ed477a07594e"
+  };
+  firebase.initializeApp(firebaseConfig);
+  window.db = firebase.firestore();
+</script>
 </head>
 <body>
 <aside id="side">
@@ -3367,7 +3381,7 @@ fetch('biblioteca_idx.json?v='+DATAV,{cache:'no-cache'}).then(r=>{if(!r.ok)throw
   return Promise.all([...Array(8)].map((_,k)=>fetch(`biblioteca_det_${k}.json?v=${DATAV}`,{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(D=>arr(D).forEach(x=>{const t=M.get(x.id);if(t)Object.assign(t,x)})))).then(()=>{LIBOK=true;libDone();migrateSamples();render()})}).catch(libFallback);
 const loadT=setTimeout(()=>{if(mode==='loading'){mode='local';note('Los datos tardan en llegar. Comprueba tu conexión.');render()}},10000);
 render();
-(window.claude&&claude.use?claude.use('db'):Promise.resolve(null)).then(d=>{
+Promise.resolve(window.db).then(d=>{
   if(!d){clearTimeout(loadT);mode='local';note('Esta vista no puede guardar datos: los cambios se perderán al cerrar la página.');render();return}
   db=d;const ok=new Set();
   COLS.forEach(c=>db.collection(c).onSnapshot(snap=>{R[c]=snap.docs.map(x=>({id:x.id,...x.data()}));if(c==='config'&&CUR!=='main'&&!R.config.some(x=>x.id===CUR)&&!snap.metadata.fromCache){CUR='main';COLS.forEach(scope)}scope(c);
@@ -3377,7 +3391,7 @@ render();
 }).catch(()=>{clearTimeout(loadT);mode='local';render()});
 }
 </script>
-  <!-- Botones de Copia de Seguridad (Exportar / Importar) -->
+   <!-- Botones de Copia de Seguridad (Exportar / Importar) -->
 <div style="position: fixed; bottom: 12px; right: 12px; z-index: 9999; display: flex; gap: 8px; background: rgba(0,0,0,0.85); padding: 8px 12px; border-radius: 8px;">
   <button onclick="exportarDatos()" style="background: #2563eb; color: white; border: none; padding: 8px 12px; border-radius: 5px; cursor: pointer; font-size: 13px; font-weight: bold;">Exportar</button>
   <button onclick="document.getElementById('inputImportar').click()" style="background: #16a34a; color: white; border: none; padding: 8px 12px; border-radius: 5px; cursor: pointer; font-size: 13px; font-weight: bold;">Importar</button>
