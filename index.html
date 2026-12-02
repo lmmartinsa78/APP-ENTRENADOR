@@ -1280,9 +1280,9 @@ function vEquipos(){
   const body=!S.jugadoras.length?'<p class="empty">Aún no hay jugadoras. Pulsa «Crear jugadora».</p>':fE.view==='list'?eqTable(L,st):Object.entries(POS).map(([k,l])=>{const g=L.filter(p=>(p.pos||'MED')===k);return g.length?`<h4 class="gh">${g.length} ${g.length===1?l.toLowerCase().replace(/s$/,''):l.toLowerCase()}</h4><div class="eqg">${g.map(p=>eqCard(p,st.get(p.id))).join('')}</div>`:''}).join('')||'<p class="empty">Ninguna jugadora coincide con el filtro.</p>';
   return head+`<div class="row" style="margin:6px 0 14px"><button class="btn sm${fE.panel?' on':''}" data-eq="panel">☰ Filtrar</button><span class="muted small">${fE.vista==='p'?'Partidos':'Sesiones'}${fE.comps.length?' · '+fE.comps.map(compName).join(', '):''}${fE.grp.length?' · '+fE.grp.map(k=>POS[k]).join(', '):''}</span></div>
   <div class="${fE.panel?'eqwrap':''}">${fE.panel?eqFilter():''}<div>${body}</div></div>
-  <div class="abar"><button class="btn ghost" data-eq="cmp">Comparar jugadoras</button>${fE.vista==='p'?'<button class="btn ghost" data-eq="pdf">⤓ Descargar tabla de jugadoras</button><button class="btn ghost" data-eq="xls">▦ Descargar tabla de jugadoras (Excel)</button>':''}<button class="btn pri" data-act="newP" style="margin-left:auto">Crear jugadora</button></div>`}
-function eqActions(){modal(`<h2>Acciones</h2><div class="acts"><button class="btn ghost" data-a="cmp">Comparar jugadoras</button><button class="btn ghost" data-a="pdf">⤓ Descargar tabla de jugadoras</button><button class="btn ghost" data-a="xls">▦ Descargar tabla de jugadoras (Excel)</button><button class="btn pri" data-a="new">Crear jugadora</button></div>`,(r,close)=>{
-  r.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;close();const k=b.dataset.a;if(k==='cmp')compareP();if(k==='pdf')eqPDF();if(k==='xls')eqXLS();if(k==='new')editP()})})}
+    <div class="abar"><button class="btn ghost" data-eq="cmp">Comparar jugadoras</button><button class="btn ghost" data-eq="bol">📊 Boletín mensual</button>${fE.vista==='p'?'<button class="btn ghost" data-eq="pdf">⤓ Descargar tabla de jugadoras</button><button class="btn ghost" data-eq="xls">▦ Descargar tabla de jugadoras (Excel)</button>':''}<button class="btn pri" data-act="newP" style="margin-left:auto">Crear jugadora</button></div>`}
+function eqActions(){modal(`<h2>Acciones</h2><div class="acts"><button class="btn ghost" data-a="cmp">Comparar jugadoras</button><button class="btn ghost" data-a="bol">📊 Boletín mensual</button><button class="btn ghost" data-a="pdf">⤓ Descargar tabla de jugadoras</button><button class="btn ghost" data-a="xls">▦ Descargar tabla de jugadoras (Excel)</button><button class="btn pri" data-a="new">Crear jugadora</button></div>`,(r,close)=>{
+  r.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;close();const k=b.dataset.a;if(k==='cmp')compareP();if(k==='bol')bulletinModal();if(k==='pdf')eqPDF();if(k==='xls')eqXLS();if(k==='new')editP()})})}
 function eqRows(){const ms=eqMatches();return[...S.jugadoras].sort(pSort).map(p=>{const s=eqStats(p,ms);return{p,s}})}
 function eqXLS(){const R=eqRows();
   const rows=[['Dorsal','Jugadora','Posición','Estado','Valoración','Partidos','Minutos','% minutos','Goles','Asistencias','Encajados','Porterías a cero','Amarillas','Rojas','Titular','Suplente','Lesiones','Sesiones asistidas','Sesiones totales','% asistencia']];
@@ -1337,16 +1337,18 @@ function showPlayer(id,tab='res'){const p=byId('jugadoras',id);if(!p)return;
         <div class="box"><div class="bt">BIENESTAR</div>${WS.length?`<table class="ctb"><tr><th>Fecha</th>${WELL.map(x=>`<th>${x[2]} ${x[1]}</th>`).join('')}<th>Total</th><th>RPE</th></tr>${WS.slice().reverse().map(s=>{const v=s.well[P.id],sc=['s','f','d','a'].reduce((a,k)=>a+num(v[k]),0);return`<tr><td>${fmtD(s.fecha)}</td>${WELL.map(x=>`<td>${v[x[0]]||'–'}</td>`).join('')}<td><span class="pill2" style="background:${wellCol(sc)}1a;color:${wellCol(sc)}">${sc}/20</span></td><td>${rpejOf(s)[P.id]||'–'}</td></tr>`}).join('')}</table>`:'<p class="muted small">Aún no hay registros de bienestar. Se rellenan en cada sesión, pestaña «Carga y bienestar».</p>'}</div>`}
       if(tab==='les'){const L=arr(P.lesiones).map((l,oi)=>({...l,_oi:oi})).sort((a,b)=>String(b.fecha).localeCompare(a.fecha));
         body=`<div class="row" style="justify-content:space-between;margin:4px 0 10px"><b>${L.length} ${L.length===1?'lesión registrada':'lesiones registradas'}</b><button class="btn sm pri" data-pa="newles">+ Registrar lesión</button></div>${L.map((l,i)=>`<div class="box lesb"><div class="row" style="justify-content:space-between"><b>${esc(l.tipo||'Lesión')}</b><span class="muted small">${fmtD(l.fecha)}${l.retorno?' → '+fmtD(l.retorno):''}</span></div><div>${esc(l.zona||'')}${l.vista?' · '+esc(l.vista):''} · ${esc(l.causa||'')}</div>${l.notas?`<div class="muted small">${esc(l.notas)}</div>`:''}${l.partido&&byId('partidos',l.partido)?`<div class="muted small">En el partido contra ${esc(byId('partidos',l.partido).rival)}</div>`:''}<div class="row" style="gap:6px;margin-top:8px"><button class="btn sm" data-pa="ledit" data-li="${l._oi}">✎ Corregir</button><button class="btn sm dan" data-pa="ldel" data-li="${l._oi}">Borrar</button></div></div>`).join('')||'<p class="muted">Sin lesiones registradas. ¡Así da gusto!</p>'}${P.estado==='lesionada'?'<button class="btn sm" data-pa="alta" style="margin-top:8px">✔ Dar el alta (disponible)</button>':''}`}
-      r.querySelector('#pdx').innerHTML=head+`<div class="pbody">${body}</div><div class="pfoot"><button class="btn dan sm" data-pa="del">Eliminar</button><button class="btn ghost sm" data-pa="pdf">⤓ Descargar estadísticas</button><button class="btn pri sm" data-pa="ed" style="margin-left:auto">✎ Editar jugadora</button></div>`};
+      r.querySelector('#pdx').innerHTML=head+`<div class="pbody">${body}</div><div class="pfoot"><button class="btn dan sm" data-pa="del">Eliminar</button><button class="btn ghost sm" data-pa="pdf">⤓ Descargar estadísticas</button><button class="btn ghost sm" data-pa="bol">📊 Boletín mensual</button><button class="btn pri sm" data-pa="ed" style="margin-left:auto">✎ Editar jugadora</button></div>`};
     draw();
     r.addEventListener('click',async e=>{const t=e.target.closest('[data-pt]');if(t){tab=t.dataset.pt;draw();return}const om=e.target.closest('[data-om]');if(om){showM(om.dataset.om);return}const a=e.target.closest('[data-pa]');if(!a)return;const P=byId('jugadoras',id)||p;
       if(a.dataset.pa==='ed'){close();editP(P)}
       if(a.dataset.pa==='del')ask(`¿Eliminar a ${P.nombre}?`,async()=>{close();await del('jugadoras',P.id);toast('Jugadora eliminada')});
       if(a.dataset.pa==='pdf')playerPDF(P);
+      if(a.dataset.pa==='bol')bulletinModal(P.id);
       if(a.dataset.pa==='newles')injuryForm(JSON.parse(JSON.stringify(P)),ok=>{if(ok)setTimeout(draw,300)});
       if(a.dataset.pa==='ledit')injuryForm(JSON.parse(JSON.stringify(P)),ok=>{if(ok)setTimeout(draw,300)},+a.dataset.li);
       if(a.dataset.pa==='ldel'){const li=+a.dataset.li;ask('¿Borrar esta lesión?',async()=>{const ls=arr(P.lesiones).filter((_,i)=>i!==li);const last=ls.slice().sort((x,y)=>String(y.fecha).localeCompare(String(x.fecha)))[0];const q={...P,lesiones:ls,lesion:last?`${last.tipo} · ${last.zona}`:''};if(!ls.length&&P.estado==='lesionada'){q.estado='disponible';q.retorno=''}if(await save('jugadoras',q)){toast(ls.length?'Lesión borrada':`Lesión borrada: ${P.nombre} vuelve a estar disponible`);setTimeout(draw,300)}})}
       if(a.dataset.pa==='alta'){if(await save('jugadoras',{...P,estado:'disponible',retorno:''})){toast(P.nombre+' vuelve a estar disponible');setTimeout(draw,300)}}})})}
+
 const POSL={POR:'Portera',DEF:'Defensa',LD:'Lateral derecha',LI:'Lateral izquierda',DFC:'Central',CAD:'Carrilera derecha',CAI:'Carrilera izquierda',MCD:'Pivote',MC:'Centrocampista',MCO:'Mediapunta',MD:'Interior derecha',MI:'Interior izquierda',ED:'Extremo derecha',EI:'Extremo izquierda',DC:'Delantera centro',MP:'Mediapunta',MED:'Centrocampista',DEL:'Delantera',SD:'Segunda delantera'};
 const POSXY={POR:[34,96],DEF:[34,78],LD:[60,76],LI:[8,76],DFC:[34,80],CAD:[60,62],CAI:[8,62],MCD:[34,64],MC:[34,55],MED:[34,55],MCO:[34,40],MP:[34,40],MD:[56,50],MI:[12,50],ED:[60,28],EI:[8,28],DC:[34,18],DEL:[34,18],SD:[34,28]};
 function posHeat(pos){const tot=Object.values(pos).reduce((a,b)=>a+b,0)||1;let s=`<svg viewBox="0 0 68 105" style="max-width:170px;border-radius:8px;display:block;margin:0 auto"><defs><radialGradient id="hg"><stop offset="0" stop-color="#6366f1" stop-opacity=".9"/><stop offset="1" stop-color="#6366f1" stop-opacity="0"/></radialGradient></defs><rect width="68" height="105" fill="#1f6e3b"/><g fill="none" stroke="rgba(255,255,255,.7)" stroke-width=".5"><rect x="1" y="1" width="66" height="103"/><line x1="1" y1="52.5" x2="67" y2="52.5"/><circle cx="34" cy="52.5" r="9"/><rect x="14" y="1" width="40" height="16"/><rect x="14" y="88" width="40" height="16"/></g>`;
@@ -2747,6 +2749,127 @@ function lineupM(m){
     r.querySelector('[data-lv2="png"]').onclick=async()=>{const ok=await download(name+'.png',await blob());if(ok)toast('Imagen descargada')};
     r.querySelector('[data-lv2="pdf"]').onclick=async()=>{const j=cv.toDataURL('image/jpeg',.92);const bytes=pdfPagesForm([{url:j,jpg:b64u8(j.split(',')[1]),iw:cv.width,ih:cv.height,pw:cv.width*.5,ph:cv.height*.5}]);const ok=await download(name+'.pdf',new Blob([bytes],{type:'application/pdf'}));if(ok)toast('PDF descargado')};
     r.querySelector('[data-lv2="txt"]').onclick=()=>copy(txt,'Once inicial copiado','Copia el texto')});
+}
+function playerMonthStats(pid,ym){
+  const ses=S.sesiones.filter(s=>String(s.fecha||'').startsWith(ym));
+  let pres=0,aus=0,rpes=[],wells=[],carga=0;
+  ses.forEach(s=>{
+    const dur=num(s.real)||sesDurTot(s);
+    const as=arr(s.asist),au=s.aus||{};
+    if(as.includes(pid))pres++;
+    else if(au[pid]||as.length)aus++;
+    const r=num((typeof rpejOf==='function'?rpejOf(s):(s.rpej||{}))[pid]);
+    const mn=num((s.minj||{})[pid])||dur;
+    if(r>0){rpes.push(r);carga+=Math.round(r*mn)}
+    const w=(typeof welljOf==='function'?welljOf(s):(s.well||{}))[pid];
+    if(w){const vs=['s','f','d','a'].map(k=>num(w[k])).filter(v=>v>0);if(vs.length)wells.push(vs.reduce((a,b)=>a+b,0)/vs.length)}
+  });
+  const totS=pres+aus,pct=totS?Math.round(pres/totS*100):0;
+  const avgRpe=rpes.length?(rpes.reduce((a,b)=>a+b,0)/rpes.length).toFixed(1):'—';
+  const avgWell=wells.length?(wells.reduce((a,b)=>a+b,0)/wells.length).toFixed(1):'—';
+
+  const mats=S.partidos.filter(m=>String(m.fecha||'').startsWith(ym)&&played(m));
+  let conv=0,tit=0,mins=0,goles=0,asist=0,ta=0,tr=0;
+  mats.forEach(m=>{
+    const st=(m.stats||{})[pid];if(!st||!st.conv)return;
+    conv++;if(st.tit)tit++;mins+=num(st.min);goles+=num(st.g);asist+=num(st.a);ta+=num(st.ta);tr+=num(st.tr);
+  });
+  const mLabel=new Date(ym+'-01T12:00:00').toLocaleDateString('es-ES',{month:'long',year:'numeric'});
+  return{ym,mLabel:mLabel.charAt(0).toUpperCase()+mLabel.slice(1),pres,aus,totS,pct,avgRpe,avgWell,carga,conv,tit,mins,goles,asist,ta,tr};
+}
+
+async function bulletinCanvas(pid,ym){
+  const c=CFG(),p=byId('jugadoras',pid);if(!p)return null;
+  const st=playerMonthStats(pid,ym);
+  const W=1080,H=1440,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+  const K=(c.kits&&c.kits.j1)||{},css=getComputedStyle(document.documentElement);
+  const base=(css.getPropertyValue('--g1')||'').trim()||'#0f5132';
+
+  const gr=x.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#0b1220');gr.addColorStop(1,'#111827');x.fillStyle=gr;x.fillRect(0,0,W,H);
+  const band=x.createLinearGradient(0,0,W,310);band.addColorStop(0,base);band.addColorStop(1,K.c1&&K.c1!=='#ffffff'?K.c1:base);x.fillStyle=band;x.fillRect(0,0,W,300);
+
+  const own=await ldImg(c.escudo||ESC);
+  if(own){const sc=115/own.height,w=own.width*sc;x.drawImage(own,60,55,w,115)}
+  x.textAlign='left';x.fillStyle='rgba(255,255,255,.85)';x.font='700 23px Inter, Arial, sans-serif';
+  x.fillText(String(c.nombre||'').toUpperCase()+(c.categoria?' · '+String(c.categoria).toUpperCase():''),195,92);
+  x.fillStyle='#fff';x.font='900 50px Inter, Arial, sans-serif';x.fillText('BOLETÍN MENSUAL',195,148);
+  x.fillStyle='rgba(255,255,255,.9)';x.font='700 28px Inter, Arial, sans-serif';x.fillText(st.mLabel,195,190);
+
+  rr(x,54,235,W-108,135,20);x.fillStyle='#1e293b';x.fill();x.lineWidth=2;x.strokeStyle='rgba(255,255,255,.15)';x.stroke();
+  x.beginPath();x.arc(135,302,44,0,Math.PI*2);x.fillStyle=base;x.fill();x.lineWidth=3;x.strokeStyle='#fff';x.stroke();
+  x.textAlign='center';x.fillStyle='#fff';x.font='900 34px Inter, Arial, sans-serif';x.fillText(String(p.dorsal||'·'),135,314);
+  x.textAlign='left';x.font='900 38px Inter, Arial, sans-serif';fitTxt(x,p.nombre,W-300,38,'900');x.fillText(p.nombre,205,298);
+  x.fillStyle='rgba(255,255,255,.7)';x.font='600 24px Inter, Arial, sans-serif';x.fillText([p.pos||'Jugadora',p.estado==='disponible'?'Disponible':(p.estado||'')].filter(Boolean).join(' · '),205,336);
+
+  const drawSec=(y,h,title,boxes)=>{
+    rr(x,54,y,W-108,h,22);x.fillStyle='rgba(255,255,255,.05)';x.fill();
+    x.textAlign='left';x.fillStyle='rgba(255,255,255,.7)';x.font='800 23px Inter, Arial, sans-serif';
+    x.fillText(title,84,y+44);
+    const cols=boxes.length,bw=(W-168-(cols-1)*18)/cols;
+    boxes.forEach((b,i)=>{
+      const bx=84+i*(bw+18),by=y+68,bh=h-94;
+      rr(x,bx,by,bw,bh,16);x.fillStyle='rgba(255,255,255,.07)';x.fill();
+      x.textAlign='center';x.fillStyle=b.col||'#fff';x.font='900 48px Inter, Arial, sans-serif';x.fillText(String(b.val),bx+bw/2,by+bh/2+4);
+      x.fillStyle='rgba(255,255,255,.85)';x.font='700 21px Inter, Arial, sans-serif';x.fillText(b.lab,bx+bw/2,by+bh/2+44);
+      if(b.sub){x.fillStyle='rgba(255,255,255,.55)';x.font='600 18px Inter, Arial, sans-serif';x.fillText(b.sub,bx+bw/2,by+bh/2+74)}
+    });
+  };
+
+  const attCol=st.pct>=85?'#4ade80':st.pct>=65?'#facc15':'#f87171';
+  drawSec(405,295,'ENTRENAMIENTOS Y ASISTENCIA',[
+    {val:`${st.pct}%`,lab:'Asistencia',sub:`${st.pres} de ${st.totS} sesiones`,col:attCol},
+    {val:st.avgRpe,lab:'RPE Medio',sub:'Escala 1-10',col:'#93c5fd'},
+    {val:st.avgWell,lab:'Bienestar',sub:'Escala 1-5',col:'#a7f3d0'}
+  ]);
+
+  drawSec(730,295,'COMPETICIÓN (PARTIDOS)',[
+    {val:st.conv,lab:'Convocada',sub:`${st.tit} titularidades`,col:'#fff'},
+    {val:`${st.mins}'`,lab:'Minutos',sub:'Jugados en liga',col:'#fde047'},
+    {val:`${st.goles} / ${st.asist}`,lab:'Goles / Asist.',sub:`🟨 ${st.ta} · 🟥 ${st.tr}`,col:'#86efac'}
+  ]);
+
+  rr(x,54,1055,W-108,285,22);x.fillStyle='rgba(255,255,255,.05)';x.fill();
+  x.textAlign='left';x.fillStyle='rgba(255,255,255,.7)';x.font='800 23px Inter, Arial, sans-serif';
+  x.fillText('VALORACIÓN DEL CUERPO TÉCNICO',84,1099);
+  const autoNote=st.pct>=85?`Excelente compromiso y regularidad durante ${st.mLabel} (${st.pct}% de asistencia).`:st.totS?`Asistencia del ${st.pct}% en ${st.mLabel} (${st.pres} entrenamientos completados).`:`Sin sesiones registradas en ${st.mLabel}.`;
+  x.fillStyle='#fff';const lns=wrapTxt(autoNote,26,W-168).slice(0,4);
+  lns.forEach((l,i)=>{x.font='600 26px Inter, Arial, sans-serif';x.fillText(l,84,1152+i*38)});
+
+  x.textAlign='center';x.fillStyle='rgba(255,255,255,.5)';x.font='600 21px Inter, Arial, sans-serif';
+  x.fillText(`${c.nombre} · Temporada ${c.temporada||''}`,W/2,H-36);
+  return cv;
+}
+
+function bulletinModal(defaultPid){
+  const P=[...S.jugadoras].sort(pSort);
+  const pid=defaultPid||(P[0]&&P[0].id)||'';
+  const ym=today().slice(0,7);
+  modal(`<h2>Boletín mensual · Rendimiento y asistencia</h2>
+   <div class="row" style="gap:8px;margin-bottom:12px;flex-wrap:wrap">
+     <select id="bl-pid" style="flex:1;min-width:180px">${P.map(p=>`<option value="${p.id}"${p.id===pid?' selected':''}>${p.dorsal?p.dorsal+' · ':''}${esc(p.nombre)}</option>`).join('')}</select>
+     <input id="bl-ym" type="month" value="${ym}" style="width:165px">
+   </div>
+   <div id="bcvp" class="cvp"><p class="muted">Generando boletín…</p></div>
+   <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn pri" data-bv="sh" hidden>📲 Compartir</button><button class="btn pri" data-bv="wa">↗ Enviar resumen WhatsApp</button><button class="btn" data-bv="png">⤓ Descargar imagen</button><button class="btn" data-bv="pdf">⤓ Descargar PDF</button></div>`,async(r)=>{
+    let curCv=null,curTxt='',curName='boletin';
+    const draw=async()=>{
+      const selP=r.querySelector('#bl-pid').value,selM=r.querySelector('#bl-ym').value||ym;
+      const p=byId('jugadoras',selP),st=playerMonthStats(selP,selM);
+      curTxt=`*${CFG().nombre} · BOLETÍN DE ${st.mLabel.toUpperCase()}*\n👤 *${p?p.nombre:''}*\n• Asistencia: *${st.pct}%* (${st.pres}/${st.totS} entrenos)\n• RPE medio: *${st.avgRpe}* · Bienestar: *${st.avgWell}/5*\n• Partidos: *${st.conv}* conv. (*${st.tit}* tit.) · *${st.mins}'* min · *${st.goles}* goles`;
+      curName=`boletin-${selM}-${String(p?p.nombre:'jugadora').replace(/\W+/g,'-')}`;
+      curCv=await bulletinCanvas(selP,selM);
+      const box=r.querySelector('#bcvp');
+      if(curCv)box.innerHTML=`<img src="${curCv.toDataURL('image/png')}" alt="Boletín" style="width:100%;max-width:400px;border-radius:12px;display:block;margin:0 auto">`;
+    };
+    await draw();
+    r.querySelector('#bl-pid').onchange=draw;
+    r.querySelector('#bl-ym').onchange=draw;
+    const sh=r.querySelector('[data-bv="sh"]');
+    if(navigator.share){sh.hidden=false;sh.onclick=async()=>{if(!curCv)return;curCv.toBlob(async b=>{const f=new File([b],curName+'.png',{type:'image/png'});try{await navigator.share({files:[f],title:'Boletín mensual'})}catch(_){}})}}
+    r.querySelector('[data-bv="wa"]').onclick=()=>{const a=document.createElement('a');a.href='https://wa.'+'me/?text='+encodeURIComponent(curTxt);a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()};
+    r.querySelector('[data-bv="png"]').onclick=()=>{if(!curCv)return;curCv.toBlob(async b=>{const ok=await download(curName+'.png',b);if(ok)toast('Imagen descargada')})};
+    r.querySelector('[data-bv="pdf"]').onclick=async()=>{if(!curCv)return;const j=curCv.toDataURL('image/jpeg',.92);const bytes=pdfPagesForm([{url:j,jpg:b64u8(j.split(',')[1]),iw:curCv.width,ih:curCv.height,pw:curCv.width*.5,ph:curCv.height*.5}]);const ok=await download(curName+'.pdf',new Blob([bytes],{type:'application/pdf'}));if(ok)toast('PDF descargado')};
+  });
 }
 
 function convM(m){const st=m.stats||{};const n=Object.values(st).filter(r=>r&&r.conv).length;
