@@ -2268,18 +2268,51 @@ document.addEventListener('change',async e=>{if(!e.target.matches||!e.target.mat
 function bkReminder(){if(!myRole().owner||mode!=='db')return'';let last=0;try{last=+localStorage.getItem('zbkdl')||0}catch(_){}if(Date.now()-last<14*864e5)return'';if(!R.sesiones.length&&!R.partidos.length)return'';
   return`<div class="bkrem"><span>💾 ${last?'Hace más de dos semanas que no descargas':'Todavía no has descargado'} una copia de seguridad.</span><button class="btn sm pri" data-act2="bk">Descargar ahora</button></div>`}
 document.addEventListener('click',e=>{if(e.target.closest('[data-act2="bk"]'))bkDownload()});
-
-/* ---------- PANTALLA "HOY" ---------- */
+/* ---------- PANTALLA "HOY" + SEMÁFORO DE BIENESTAR PRE-ENTRENO ---------- */
+function hoyWellness(s){
+  const WAll=typeof welljOf==='function'?welljOf(s):(s.well||{});
+  const P=[...S.jugadoras].sort(pSort).filter(p=>!(p.estado&&p.estado!=='disponible'));
+  let ok=0,mid=0,bad=0;const alerts=[];
+  P.forEach(p=>{
+    const w=WAll[p.id];
+    if(!w||!['s','f','d','a'].some(k=>num(w[k])>0))return;
+    const vals=['s','f','d','a'].map(k=>num(w[k])).filter(v=>v>0);
+    const sc=vals.length===4?vals.reduce((a,b)=>a+b,0):Math.round(vals.reduce((a,b)=>a+b,0)/vals.length*4);
+    const low=[];
+    if(num(w.d)>0&&num(w.d)<=2)low.push(`dolor muscular ${w.d}/5`);
+    if(num(w.f)>0&&num(w.f)<=2)low.push(`fatiga ${w.f}/5`);
+    if(num(w.s)>0&&num(w.s)<=2)low.push(`sueño ${w.s}/5`);
+    if(sc<12||low.length){bad++;alerts.push({p,sc,low})}
+    else if(sc<16){mid++}
+    else{ok++}
+  });
+  const tot=ok+mid+bad;
+  if(!tot)return`<div style="margin-top:10px;background:rgba(255,255,255,.12);border-radius:10px;padding:8px 10px;font-size:12.5px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><span>🩺 Sin cuestionarios de bienestar aún (0/${P.length})</span><button type="button" data-rsp="rpe|s|${s.id}" style="border:0;background:#fff;color:#3730a3;border-radius:7px;padding:4px 9px;font:700 12px Inter,sans-serif;cursor:pointer">📲 Pedir ahora</button></div>`;
+  return`<div style="margin-top:10px;background:rgba(11,20,55,.35);border:1px solid rgba(255,255,255,.18);border-radius:11px;padding:9px 11px;font-size:12.5px">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap">
+      <b>🩺 Semáforo pre-entreno (${tot}/${P.length})</b>
+      <span style="display:flex;gap:6px;font-weight:700">
+        <span style="background:rgba(22,163,74,.35);color:#bbf7d0;padding:1px 7px;border-radius:999px">🟢 ${ok}</span>
+        <span style="background:rgba(245,158,11,.35);color:#fde68a;padding:1px 7px;border-radius:999px">🟡 ${mid}</span>
+        <span style="background:rgba(220,38,38,.45);color:#fecaca;padding:1px 7px;border-radius:999px">🔴 ${bad}</span>
+      </span>
+    </div>
+    ${alerts.length?`<div style="margin-top:6px;display:flex;flex-direction:column;gap:3px">${alerts.map(a=>`<div style="background:rgba(220,38,38,.35);border-left:3px solid #f87171;padding:3px 7px;border-radius:5px;color:#fff">⚠️ <b>${esc(a.p.nombre)}</b>: ${a.low.length?esc(a.low.join(' · ')):`bienestar ${a.sc}/20`}</div>`).join('')}</div>`:`<div style="margin-top:4px;color:#bbf7d0;font-size:12px">✓ Todas las jugadoras que han respondido están en buena disposición.</div>`}
+  </div>`;
+}
 function hoyItems(){const t=today(),m2=addD(t,1);const S1=S.sesiones.filter(s=>s.fecha===t||s.fecha===m2).sort((a,b)=>(a.fecha+(a.hora||'')).localeCompare(b.fecha+(b.hora||'')));const M1=S.partidos.filter(m=>(m.fecha===t||m.fecha===m2)&&!(m.live&&m.live.fin)).sort((a,b)=>(a.fecha+(a.hora||'')).localeCompare(b.fecha+(b.hora||'')));return{S1,M1,t}}
 function hoyCard(){if(mode==='loading')return'';const{S1,M1,t}=hoyItems();if(!S1.length&&!M1.length)return'';const when=f=>f===t?'Hoy':'Mañana';
   const ses=S1.map(s=>{const T=sesTimes(s),dur=T.length?T.reduce((a,x)=>a+x.d,0):0;const R=rspSummary(s.id,S.jugadoras.map(p=>p.id));return`<div class="hoy"><div class="hk">${when(s.fecha)}${s.hora?' · '+esc(s.hora):''} · Entrenamiento</div><h3>${esc(s.titulo||'Sesión')}</h3><div class="hm">${arr(s.tareas).length} tareas · ${dur} min${R.si.length||R.no.length?` · ✓ ${R.si.length} vienen · ✕ ${R.no.length} no`:''}</div>
-    <div class="hb"><button data-hoy="campo|${s.id}"><i>▶</i>Modo campo</button><button data-hoy="asis|${s.id}"><i>✓</i>Asistencia</button><button data-hoy="ses|${s.id}"><i>☰</i>Ver sesión</button></div></div>`}).join('');
+    ${hoyWellness(s)}
+    <div class="hb"><button data-hoy="campo|${s.id}"><i>▶</i>Modo campo</button><button data-hoy="asis|${s.id}"><i>✓</i>Asistencia</button><button data-hoy="cb|${s.id}"><i>🩺</i>Bienestar/RPE</button><button data-hoy="ses|${s.id}"><i>☰</i>Ver sesión</button></div></div>`}).join('');
   const mat=M1.map(m=>`<div class="hoy hm2"><div class="hk">${when(m.fecha)}${m.hora?' · '+esc(m.hora):''} · Partido</div><h3>${m.lugar==='Visitante'?esc(m.rival)+' – '+esc(CFG().nombre):esc(CFG().nombre)+' – '+esc(m.rival)}</h3><div class="hm">${esc(compName(compOf(m)))}${m.campo?' · '+esc(m.campo):''}</div>
     <div class="hb"><button data-hoy="live|${m.id}" class="go"><i>⚽</i>${m.live&&!m.live.fin?'Seguir directo':'Partido en directo'}</button><button data-hoy="ali|${m.id}"><i>👕</i>Alineación</button><button data-hoy="mat|${m.id}"><i>☰</i>Ver partido</button>${(()=>{const r=rivalOf(m);return r?`<button data-hoy="riv|${r.id}"><i>📋</i>${scoutHas(r)?'Notas rival':'Rival'}</button><button data-hoy="conv|${m.id}"><i>📣</i>Convocatoria</button>`:`<button data-hoy="conv|${m.id}"><i>📣</i>Convocatoria</button>`})()}</div></div>`).join('');
   return`<div class="hoyw">${mat}${ses}</div>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-hoy]');if(!b)return;const[k,id]=b.dataset.hoy.split('|');
-  if(k==='campo'){const s=byId('sesiones',id);if(s)fieldMode(s)}if(k==='asis')showSes(id,false,'asis');if(k==='ses')showSes(id,false);
+  if(k==='campo'){const s=byId('sesiones',id);if(s)fieldMode(s)}if(k==='asis')showSes(id,false,'asis');if(k==='cb')showSes(id,false,'cb');if(k==='ses')showSes(id,false);
   if(k==='live')liveM(id);if(k==='ali')showM(id,'ali');if(k==='mat')showM(id);if(k==='riv')showRival(id,'not');if(k==='conv'){const m=byId('partidos',id);if(m)convM(m)}});
+
+
 
 /* ---------- BARRA INFERIOR EN EL MÓVIL ---------- */
 window.addEventListener('hashchange',()=>document.body.classList.remove('sbopen'));
