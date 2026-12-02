@@ -3414,7 +3414,7 @@ new Promise(function(res){ if(window.db) res(window.db); else window._iniciarDB 
   if(!d){clearTimeout(loadT);mode='local';note('Esta vista no puede guardar datos: los cambios se perderán al cerrar la página.');render();return}
   db=d;const ok=new Set();
   COLS.forEach(c=>db.collection(c).onSnapshot(snap=>{R[c]=snap.docs.map(x=>{const d=x.data();if(c==='partidos'&&d.live&&d.live.iv)Object.keys(d.live.iv).forEach(k=>{if(!Array.isArray(d.live.iv[k]))d.live.iv[k]=Object.values(d.live.iv[k])});return{id:x.id,...d}});if(c==='config'&&CUR!=='main'&&!R.config.some(x=>x.id===CUR)&&!snap.metadata.fromCache){CUR='main';COLS.forEach(scope)}scope(c);
-    if(!snap.metadata.fromCache){ok.add(c);if(ok.size===COLS.length){clearTimeout(loadT);if(mode!=='db'){mode='db';note('')}}}
+   {ok.add(c);if(ok.size===COLS.length){clearTimeout(loadT);if(mode!=='db'){mode='db';note('')}}}
     if(mode==='loading'&&ok.size===COLS.length)mode='db';if(mode==='db'){migrateSamples();if(ok.size===COLS.length){setTimeout(compSyncAll,1500);setTimeout(matchSyncAll,4000)}}render()},
     err=>{clearTimeout(loadT);if(mode==='loading')mode='db';note(err.code==='revoked'?'':'No se pueden leer los datos ahora mismo.');render()}));
 }).catch(()=>{clearTimeout(loadT);mode='local';render()});
