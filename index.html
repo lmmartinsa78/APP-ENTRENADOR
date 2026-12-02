@@ -727,7 +727,7 @@ async function save(c,o){
   if(c==='partidos'&&o.live&&o.live.start&&typeof lvReplay==='function'){try{const c2=JSON.parse(JSON.stringify(o));if(!lvReplay(c2))o=c2}catch(e){console.warn(e)}}
   if(c==='partidos'&&typeof syncMatch==='function'){try{o=syncMatch(JSON.parse(JSON.stringify(o)))}catch(e){console.warn(e)}}
   const {id,...data}=o;data.upd=Date.now();
-  if(db){try{await db.collection(c).doc(id).set(JSON.parse(JSON.stringify(data)))}catch(e){fail(e);return false}}
+  if(db){try{const clean=JSON.parse(JSON.stringify(data,(k,v)=>Array.isArray(v)&&v.some(Array.isArray)?Object.fromEntries(v.map((x,i)=>[i,x])):v));await db.collection(c).doc(id).set(clean)}catch(e){fail(e);return false}}
   else{const i=R[c].findIndex(x=>x.id===id);if(i>=0)R[c][i]={...o};else R[c].push({...o});scope(c);render()}
   if(c==='partidos'&&typeof syncFixture==='function')setTimeout(()=>syncFixture(o).catch(()=>{}),db?400:0);
   return true}
