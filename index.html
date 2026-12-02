@@ -620,17 +620,30 @@ html:not(.th-light) .vfmt button.on{background:#1e1b4b}}
       var s2 = document.createElement("script");
       s2.src = base + "firebase-firestore-compat.js";
       s2.onload = function() {
-        var firebaseConfig = {
-          apiKey: "AIzaSyCk9mB8nuEZQUlQ6IFTeK20mYADUt4r-9I",
-          authDomain: "app-entrenador-317d3." + "firebaseapp.com",
-          projectId: "app-entrenador-317d3",
-          storageBucket: "app-entrenador-317d3.firebasestorage.app",
-          messagingSenderId: "83093641931",
-          appId: "1:83093641931:web:26e38e6b17ed477a07594e"
+        var s3 = document.createElement("script");
+        s3.src = base + "firebase-auth-compat.js";
+        s3.onload = function() {
+          var firebaseConfig = {
+            apiKey: "AIzaSyCk9mB8nuEZQUlQ6IFTeK20mYADUt4r-9I",
+            authDomain: "app-entrenador-317d3." + "firebaseapp.com",
+            projectId: "app-entrenador-317d3",
+            storageBucket: "app-entrenador-317d3.firebasestorage.app",
+            messagingSenderId: "83093641931",
+            appId: "1:83093641931:web:26e38e6b17ed477a07594e"
+          };
+          firebase.initializeApp(firebaseConfig);
+          window.db = firebase.firestore();
+          firebase.auth().onAuthStateChanged(function(user) {
+            var box = document.getElementById("login-gate");
+            if (user) {
+              if (box) box.style.display = "none";
+              if (window._iniciarDB) window._iniciarDB(window.db);
+            } else {
+              if (box) box.style.display = "flex";
+            }
+          });
         };
-        firebase.initializeApp(firebaseConfig);
-        window.db = firebase.firestore();
-        if (window._iniciarDB) window._iniciarDB(window.db);
+        document.head.appendChild(s3);
       };
       document.head.appendChild(s2);
     };
