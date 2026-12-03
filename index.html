@@ -1183,14 +1183,13 @@ for(const t of list){
   await save('tareas',{...JSON.parse(JSON.stringify(t)),id:ex?ex.id:uid(),uefapro:true,creado:ex?ex.creado:Date.now()});
   n++;
 }
-
-}
 close();
 toast(n?'¡'+n+' tareas profesionales añadidas a tu biblioteca!':'Estas tareas ya estaban en tu biblioteca');
 });
 });
 }
 document.addEventListener('click',e=>{if(e.target.closest('[data-propacks]'))proPacksModal()});
+
    function buildSmartTask(promptTxt,opts={}){
   const q=String(promptTxt||'').trim(),ql=q.toLowerCase();
   const isAbp=/c[oó]rner|falta|saque|penalti|abp|bal[oó]n parado/.test(ql);
