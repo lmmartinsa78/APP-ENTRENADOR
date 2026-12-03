@@ -952,10 +952,10 @@ const PRO_PACKS = [
       {
         nombre: 'Rondo Posicional 4v4 + 3 Comodines (3er Hombre)',
         tipos: ['Técnico-táctico', 'Juego de posición'],
-        dur: 16, espacio: '22 × 18 m', jugadoras: 11, exi: 7, dif: 8,
+        dur: 16, espacio: '22 × 18 m', jugadoras: 11, exigencia: 7, dificultad: 8,
         trabajo: '3 series × 4 min (1′30″ rec.)',
         material: '12 conos, 8 petos (2 colores), 6 balones',
-        descripcion: 'Espacio rectangular dividido en dos zonas. Equipo poseedor (4 + 3 comodines: 2 fondos y 1 interior) busca llevar el balón de un comodín de fondo al opuesto conectando previamente con el comodín interior o mediante pared de tercer hombre.\n\nReglas de provocación:\n• Máximo 2 toques para comodines exteriores y 1-2 toques para el interior.\n• Prohibido jugar directo de fondo a fondo sin pasar por dentro.\n• Si el equipo defensor roba, realiza transición rápida para finalizar en cualquiera de las 2 mini-porterías laterales.',
+        descripcion: 'Espacio rectangular dividido en dos zonas. Equipo poseedor (4 + 3 comodines: 2 fondos y 1 interior) busca llevar el balón de un comodín de fondo al opuesto conectando previamente con el comodín interior o mediante pared de tercer hombre.',
         consignas: [
           'Perfilarse siempre a tres cuartos antes de recibir para ver ambos lados.',
           'Fijar con conducción al rival más cercano antes de soltar el pase.',
@@ -963,46 +963,31 @@ const PRO_PACKS = [
           'Reacción inmediata tras pérdida: cerrar líneas de pase interiores en 3 segundos.'
         ],
         campo: 'medio',
-        frames: [
-          { items: [
-            {k:'z1',t:'z',x:12,y:14,x2:56,y2:90,c:'rgba(255,255,255,.06)',dash:1},
-            {k:'mg1',t:'mg',x:10,y:52,r:90},{k:'mg2',t:'mg',x:58,y:52,r:-90},
-            {k:'c1',t:'n',s:'C1',x:34,y:16},{k:'c2',t:'n',s:'C2',x:34,y:88},{k:'ci',t:'n',s:'CI',x:34,y:52},
-            {k:'a4',t:'a',s:'4',x:16,y:34},{k:'a5',t:'a',s:'5',x:52,y:34},
-            {k:'a8',t:'a',s:'8',x:16,y:70},{k:'a10',t:'a',s:'10',x:52,y:70},
-            {k:'r9',t:'b',s:'9',x:28,y:28},{k:'r7',t:'b',s:'7',x:44,y:42},
-            {k:'r11',t:'b',s:'11',x:24,y:60},{k:'r6',t:'b',s:'6',x:42,y:72},
-            {k:'bal',t:'o',x:34,y:19},{k:'p1',t:'p',x:34,y:19,x2:17,y2:33}
-          ]},
-          { items: [
-            {k:'z1',t:'z',x:12,y:14,x2:56,y2:90,c:'rgba(255,255,255,.06)',dash:1},
-            {k:'mg1',t:'mg',x:10,y:52,r:90},{k:'mg2',t:'mg',x:58,y:52,r:-90},
-            {k:'c1',t:'n',s:'C1',x:34,y:16},{k:'c2',t:'n',s:'C2',x:34,y:88},{k:'ci',t:'n',s:'CI',x:38,y:55},
-            {k:'a4',t:'a',s:'4',x:14,y:38},{k:'a5',t:'a',s:'5',x:54,y:38},
-            {k:'a8',t:'a',s:'8',x:18,y:68},{k:'a10',t:'a',s:'10',x:50,y:68},
-            {k:'r9',t:'b',s:'9',x:20,y:35},{k:'r7',t:'b',s:'7',x:42,y:46},
-            {k:'r11',t:'b',s:'11',x:26,y:62},{k:'r6',t:'b',s:'6',x:44,y:74},
-            {k:'bal',t:'o',x:16,y:38},{k:'p2',t:'p',x:16,y:38,x2:37,y2:54},{k:'m1',t:'m',x:34,y:52,x2:38,y2:55}
-          ]},
-          { items: [
-            {k:'z1',t:'z',x:12,y:14,x2:56,y2:90,c:'rgba(255,255,255,.06)',dash:1},
-            {k:'mg1',t:'mg',x:10,y:52,r:90},{k:'mg2',t:'mg',x:58,y:52,r:-90},
-            {k:'c1',t:'n',s:'C1',x:34,y:16},{k:'c2',t:'n',s:'C2',x:34,y:88},{k:'ci',t:'n',s:'CI',x:38,y:55},
-            {k:'a4',t:'a',s:'4',x:14,y:42},{k:'a5',t:'a',s:'5',x:54,y:42},
-            {k:'a8',t:'a',s:'8',x:16,y:74},{k:'a10',t:'a',s:'10',x:52,y:74},
-            {k:'r9',t:'b',s:'9',x:26,y:40},{k:'r7',t:'b',s:'7',x:42,y:52},
-            {k:'r11',t:'b',s:'11',x:28,y:68},{k:'r6',t:'b',s:'6',x:44,y:78},
-            {k:'bal',t:'o',x:34,y:85},{k:'p3',t:'p',x:38,y:55,x2:34,y2:84}
-          ]}
-        ]
+        pizarra: [
+          {k:'z1',t:'z',x:14,y:56,x2:54,y2:98,dash:1},
+          {k:'mg1',t:'mg',x:12,y:77,r:90},{k:'mg2',t:'mg',x:56,y:77,r:-90},
+          {k:'c1',t:'n',s:'C1',x:34,y:58},{k:'c2',t:'n',s:'C2',x:34,y:96},{k:'ci',t:'n',s:'CI',x:34,y:77},
+          {k:'a4',t:'a',s:'4',x:18,y:67},{k:'a5',t:'a',s:'5',x:50,y:67},
+          {k:'a8',t:'a',s:'8',x:18,y:87},{k:'a10',t:'a',s:'10',x:50,y:87},
+          {k:'r9',t:'b',s:'9',x:28,y:64},{k:'r7',t:'b',s:'7',x:42,y:72},
+          {k:'r11',t:'b',s:'11',x:24,y:82},{k:'r6',t:'b',s:'6',x:42,y:90},
+          {k:'bal',t:'o',x:34,y:60}
+        ],
+        anim: {
+          steps: [
+            { ar:[{t:'p',x:34,y:60,x2:18,y2:67}], mv:{bal:[18,69],r9:[22,66],ci:[38,79]} },
+            { ar:[{t:'p',x:18,y:69,x2:38,y2:79},{t:'m',x:34,y:77,x2:38,y2:79}], mv:{bal:[38,80],a8:[16,90],a10:[52,90]} },
+            { ar:[{t:'p',x:38,y:80,x2:34,y2:95}], mv:{bal:[34,94]} }
+          ]
+        }
       },
       {
         nombre: 'Salida Lavolpiana 6v4 + Portera hacia Zonas de Progresión',
         tipos: ['Táctico', 'Salida de balón'],
-        dur: 20, espacio: '45 × 40 m', jugadoras: 11, exi: 6, dif: 8,
+        dur: 20, espacio: '45 × 40 m', jugadoras: 11, exigencia: 6, dificultad: 8,
         trabajo: '2 bloques × 8 min (2′ rec.)',
         material: 'Portería reglamentaria, 2 mini-porterías, 10 conos, balones',
-        descripcion: 'Desde saque de puerta, portera + 2 centrales + pivote + 2 laterales (6) inician contra 4 atacantes rivales que presionan alto. El objetivo es superar la presión y conducir o pasar a través de una de las 2 mini-porterías situadas en línea de medios.\n\nVariante de progresión:\n• Cuando la pivote se incrusta entre centrales, las laterales ganan altura simultáneamente.\n• Si el rival roba, dispone de 6 segundos para finalizar en portería grande.',
+        descripcion: 'Desde saque de puerta, portera + 2 centrales + pivote + 2 laterales (6) inician contra 4 atacantes rivales que presionan alto. El objetivo es superar la presión y pasar a través de una de las 2 mini-porterías situadas en mediocampo.',
         consignas: [
           'No iniciar el pase hasta que el rival salte a apretar a la poseedora.',
           'Amplitud máxima de centrales y laterales para generar carriles interiores.',
@@ -1010,29 +995,20 @@ const PRO_PACKS = [
           'Portera: ofrecer siempre apoyo por detrás de la línea de balón.'
         ],
         campo: 'medio',
-        frames: [
-          { items: [
-            {k:'mg1',t:'mg',x:12,y:42},{k:'mg2',t:'mg',x:56,y:42},
-            {k:'a1',t:'k',s:'1',x:34,y:96},{k:'a4',t:'a',s:'4',x:20,y:82},{k:'a5',t:'a',s:'5',x:48,y:82},
-            {k:'a6',t:'a',s:'6',x:34,y:74},{k:'a2',t:'a',s:'2',x:58,y:66},{k:'a3',t:'a',s:'3',x:10,y:66},
-            {k:'r9',t:'b',s:'9',x:34,y:66},{k:'r10',t:'b',s:'10',x:34,y:56},{k:'r7',t:'b',s:'7',x:50,y:58},{k:'r11',t:'b',s:'11',x:18,y:58},
-            {k:'bal',t:'o',x:34,y:93},{k:'p1',t:'p',x:34,y:93,x2:50,y2:80},{k:'m1',t:'m',x:34,y:74,x2:34,y2:82}
-          ]},
-          { items: [
-            {k:'mg1',t:'mg',x:12,y:42},{k:'mg2',t:'mg',x:56,y:42},
-            {k:'a1',t:'k',s:'1',x:34,y:96},{k:'a4',t:'a',s:'4',x:16,y:80},{k:'a5',t:'a',s:'5',x:52,y:80},
-            {k:'a6',t:'a',s:'6',x:34,y:82},{k:'a2',t:'a',s:'2',x:60,y:52},{k:'a3',t:'a',s:'3',x:8,y:52},
-            {k:'r9',t:'b',s:'9',x:44,y:74},{k:'r10',t:'b',s:'10',x:34,y:62},{k:'r7',t:'b',s:'7',x:54,y:54},{k:'r11',t:'b',s:'11',x:20,y:54},
-            {k:'bal',t:'o',x:50,y:78},{k:'p2',t:'p',x:50,y:78,x2:58,y2:46}
-          ]},
-          { items: [
-            {k:'mg1',t:'mg',x:12,y:42},{k:'mg2',t:'mg',x:56,y:42},
-            {k:'a1',t:'k',s:'1',x:34,y:96},{k:'a4',t:'a',s:'4',x:16,y:78},{k:'a5',t:'a',s:'5',x:52,y:78},
-            {k:'a6',t:'a',s:'6',x:34,y:76},{k:'a2',t:'a',s:'2',x:58,y:44},{k:'a3',t:'a',s:'3',x:8,y:48},
-            {k:'r9',t:'b',s:'9',x:46,y:72},{k:'r10',t:'b',s:'10',x:38,y:60},{k:'r7',t:'b',s:'7',x:54,y:49},{k:'r11',t:'b',s:'11',x:22,y:52},
-            {k:'bal',t:'o',x:57,y:43}
-          ]}
-        ]
+        pizarra: [
+          {k:'mg1',t:'mg',x:14,y:56},{k:'mg2',t:'mg',x:54,y:56},
+          {k:'a1',t:'k',s:'1',x:34,y:101},{k:'a4',t:'a',s:'4',x:20,y:92},{k:'a5',t:'a',s:'5',x:48,y:92},
+          {k:'a6',t:'a',s:'6',x:34,y:85},{k:'a2',t:'a',s:'2',x:58,y:78},{k:'a3',t:'a',s:'3',x:10,y:78},
+          {k:'r9',t:'b',s:'9',x:34,y:78},{k:'r10',t:'b',s:'10',x:34,y:68},{k:'r7',t:'b',s:'7',x:50,y:70},{k:'r11',t:'b',s:'11',x:18,y:70},
+          {k:'bal',t:'o',x:34,y:99}
+        ],
+        anim: {
+          steps: [
+            { ar:[{t:'p',x:34,y:99,x2:50,y2:91},{t:'m',x:34,y:85,x2:34,y2:92}], mv:{bal:[50,91],a6:[34,92],a4:[16,91],a5:[52,91],a2:[60,68],r9:[44,85]} },
+            { ar:[{t:'p',x:50,y:91,x2:60,y2:68}], mv:{bal:[59,66],a2:[58,60],r7:[54,64]} },
+            { ar:[{t:'p',x:59,y:66,x2:54,y2:57}], mv:{bal:[54,57]} }
+          ]
+        }
       }
     ]
   },
@@ -1044,10 +1020,10 @@ const PRO_PACKS = [
       {
         nombre: 'Oleada Ofensiva 4v2 + 2 Exteriores (Ocupación de Área)',
         tipos: ['Finalización', 'Táctico'],
-        dur: 18, espacio: '40 × 45 m', jugadoras: 9, exi: 8, dif: 7,
+        dur: 18, espacio: '40 × 45 m', jugadoras: 9, exigencia: 8, dificultad: 7,
         trabajo: '4 series × 3′30″ (1′ rec.)',
         material: 'Portería reglamentaria, 10 balones, petos',
-        descripcion: 'Ataque continuo de 4 jugadoras interiores (2 medias puntas + 2 delanteras) apoyadas por 2 jugadoras exteriores en pasillos laterales contra 2 centrales + portera.\n\nDinámica:\n• El balón inicia en mediocentro, abre a banda y las 4 atacantes atacan el área ocupando primer palo, segundo palo, punto de penalti y rechace en frontal.\n• Si las defensas recuperan, buscan pase largo a la jugadora de mediocampo para reiniciar.',
+        descripcion: 'Ataque continuo de 4 jugadoras interiores apoyadas por 2 exteriores en banda contra 2 centrales + portera, ocupando primer palo, segundo palo, punto de penalti y rechace en frontal.',
         consignas: [
           'Prohibido que dos rematadoras ataquen el mismo espacio dentro del área.',
           'Extremo que centra: levantar la cabeza antes del último toque.',
@@ -1055,126 +1031,64 @@ const PRO_PACKS = [
           'Una jugadora siempre vigila el rechace en el borde del área (frontal).'
         ],
         campo: 'medio',
-        frames: [
-          { items: [
-            {k:'r1',t:'k',s:'1',x:34,y:97},{k:'r4',t:'b',s:'4',x:26,y:82},{k:'r5',t:'b',s:'5',x:42,y:82},
-            {k:'a8',t:'a',s:'8',x:34,y:56},{k:'a10',t:'a',s:'10',x:28,y:66},{k:'a9',t:'a',s:'9',x:38,y:68},
-            {k:'a7',t:'n',s:'7',x:58,y:64},{k:'a11',t:'n',s:'11',x:10,y:64},
-            {k:'bal',t:'o',x:34,y:58},{k:'p1',t:'p',x:34,y:58,x2:58,y2:80},{k:'m1',t:'m',x:58,y:64,x2:60,y2:84}
-          ]},
-          { items: [
-            {k:'r1',t:'k',s:'1',x:36,y:97},{k:'r4',t:'b',s:'4',x:30,y:86},{k:'r5',t:'b',s:'5',x:44,y:86},
-            {k:'a8',t:'a',s:'8',x:36,y:74},{k:'a10',t:'a',s:'10',x:24,y:84},{k:'a9',t:'a',s:'9',x:42,y:88},
-            {k:'a7',t:'n',s:'7',x:60,y:84},{k:'a11',t:'n',s:'11',x:18,y:84},
-            {k:'bal',t:'o',x:58,y:84},{k:'p2',t:'p',x:58,y:84,x2:35,y2:86}
-          ]},
-          { items: [
-            {k:'r1',t:'k',s:'1',x:32,y:97},{k:'r4',t:'b',s:'4',x:30,y:88},{k:'r5',t:'b',s:'5',x:42,y:88},
-            {k:'a8',t:'a',s:'8',x:36,y:76},{k:'a10',t:'a',s:'10',x:34,y:86},{k:'a9',t:'a',s:'9',x:44,y:90},
-            {k:'a7',t:'n',s:'7',x:58,y:86},{k:'a11',t:'n',s:'11',x:22,y:88},
-            {k:'bal',t:'o',x:34,y:96},{k:'p3',t:'p',x:34,y:86,x2:34,y2:97,c:'#d61f1f'}
-          ]}
-        ]
-      }
-    ]
-  },
-  {
-    id: 'pack_presion',
-    titulo: '3. Presión Tras Pérdida y Transiciones',
-    desc: 'Activación inmediata al perder el balón, basculación en bloque y contraataque vertical.',
-    tareas: [
-      {
-        nombre: 'Partido Condicionado 6v6 + 2 Comodines (Presión 5 Segundos)',
-        tipos: ['Transiciones', 'Presión'],
-        dur: 22, espacio: '48 × 38 m', jugadoras: 14, exi: 9, dif: 8,
-        trabajo: '3 series × 6 min (1′30″ rec.)',
-        material: '2 porterías reglamentarias con porteras, 14 petos, balones',
-        descripcion: 'Partido en espacio reducido dividido en 3 carriles verticales. Si el equipo que pierde el balón logra recuperarlo antes de 5 segundos en campo rival y marca, el gol vale doble.\n\nRegla táctica:\n• Para que el gol sea válido, todo el equipo atacante debe haber superado la línea divisoria del campo (bloque corto).',
-        consignas: [
-          'La jugadora más cercana al balón acosa al instante; las dos siguientes cierran líneas de pase.',
-          'Bascular todo el bloque hacia el carril del balón dejando libre el lado alejado.',
-          'Tras recuperar, el primer pase debe buscar salir de la zona de densidad.',
-          'Mantener menos de 25 metros entre la línea defensiva y las delanteras.'
+        pizarra: [
+          {k:'r1',t:'k',s:'1',x:34,y:102},{k:'r4',t:'b',s:'4',x:28,y:90},{k:'r5',t:'b',s:'5',x:40,y:90},
+          {k:'a8',t:'a',s:'8',x:34,y:66},{k:'a10',t:'a',s:'10',x:28,y:76},{k:'a9',t:'a',s:'9',x:40,y:76},
+          {k:'a7',t:'n',s:'7',x:58,y:74},{k:'a11',t:'n',s:'11',x:10,y:74},
+          {k:'bal',t:'o',x:34,y:68}
         ],
-        campo: 'completo',
-        frames: [
-          { items: [
-            {k:'a4',t:'a',s:'4',x:24,y:34},{k:'a5',t:'a',s:'5',x:44,y:34},{k:'a6',t:'a',s:'6',x:34,y:44},
-            {k:'a8',t:'a',s:'8',x:20,y:52},{k:'a10',t:'a',s:'10',x:48,y:52},{k:'a9',t:'a',s:'9',x:34,y:62},
-            {k:'r4',t:'b',s:'4',x:24,y:74},{k:'r5',t:'b',s:'5',x:44,y:74},{k:'r6',t:'b',s:'6',x:34,y:66},
-            {k:'r8',t:'b',s:'8',x:22,y:56},{k:'r10',t:'b',s:'10',x:46,y:56},{k:'r9',t:'b',s:'9',x:34,y:48},
-            {k:'c1',t:'n',s:'C',x:8,y:52},{k:'c2',t:'n',s:'C',x:60,y:52},{k:'bal',t:'o',x:48,y:54}
-          ]},
-          { items: [
-            {k:'a4',t:'a',s:'4',x:30,y:42},{k:'a5',t:'a',s:'5',x:48,y:42},{k:'a6',t:'a',s:'6',x:42,y:52},
-            {k:'a8',t:'a',s:'8',x:34,y:60},{k:'a10',t:'a',s:'10',x:52,y:62},{k:'a9',t:'a',s:'9',x:44,y:70},
-            {k:'r4',t:'b',s:'4',x:28,y:76},{k:'r5',t:'b',s:'5',x:48,y:76},{k:'r6',t:'b',s:'6',x:40,y:68},
-            {k:'r8',t:'b',s:'8',x:30,y:62},{k:'r10',t:'b',s:'10',x:50,y:64},{k:'r9',t:'b',s:'9',x:38,y:50},
-            {k:'c1',t:'n',s:'C',x:8,y:52},{k:'c2',t:'n',s:'C',x:60,y:52},{k:'bal',t:'o',x:50,y:64},{k:'p1',t:'p',x:50,y:64,x2:44,y2:71}
-          ]},
-          { items: [
-            {k:'a4',t:'a',s:'4',x:26,y:44},{k:'a5',t:'a',s:'5',x:46,y:44},{k:'a6',t:'a',s:'6',x:40,y:54},
-            {k:'a8',t:'a',s:'8',x:30,y:64},{k:'a10',t:'a',s:'10',x:50,y:68},{k:'a9',t:'a',s:'9',x:38,y:78},
-            {k:'r4',t:'b',s:'4',x:28,y:80},{k:'r5',t:'b',s:'5',x:46,y:80},{k:'r6',t:'b',s:'6',x:38,y:72},
-            {k:'r8',t:'b',s:'8',x:32,y:66},{k:'r10',t:'b',s:'10',x:48,y:68},{k:'r9',t:'b',s:'9',x:36,y:54},
-            {k:'c1',t:'n',s:'C',x:8,y:52},{k:'c2',t:'n',s:'C',x:60,y:52},{k:'bal',t:'o',x:38,y:82}
-          ]}
-        ]
+        anim: {
+          steps: [
+            { ar:[{t:'p',x:34,y:68,x2:58,y2:88},{t:'m',x:58,y:74,x2:60,y2:90}], mv:{bal:[59,89],a7:[60,90],a9:[40,94],a10:[28,92],a8:[34,82]} },
+            { ar:[{t:'p',x:59,y:89,x2:30,y2:93}], mv:{bal:[30,93],a10:[30,94]} },
+            { ar:[{t:'p',x:30,y:93,x2:34,y2:102,c:'#d61f1f'}], mv:{bal:[34,102]} }
+          ]
+        }
       }
     ]
   },
   {
     id: 'pack_abp',
-    titulo: '4. Acciones a Balón Parado (ABP)',
+    titulo: '3. Acciones a Balón Parado (ABP)',
     desc: 'Jugadas ensayadas de córner ofensivo y defensa combinada de saque de esquina.',
     tareas: [
       {
         nombre: 'Córner Ofensivo: Bloqueo en Frontal y Arrastre al Primer Palo',
         tipos: ['ABP', 'Táctico'],
-        dur: 15, espacio: 'Medio campo', jugadoras: 11, exi: 4, dif: 7,
+        dur: 15, espacio: 'Medio campo', jugadoras: 11, exigencia: 4, dificultad: 7,
         trabajo: '8 repeticiones por perfil (derecho/izquierdo)',
         material: 'Portería reglamentaria, 8 balones, petos',
-        descripcion: 'Ensayo coordinado de saque de esquina cerrado:\n1. Tres rematadoras parten desde el punto de penalti.\n2. Al levantar el brazo la lanzadora, la jugadora nº 9 realiza arrastre explosivo al primer palo para liberar el espacio central.\n3. La nº 4 bloquea legalmente la marca de la nº 5, que ataca el punto de penalti con ventaja.\n4. Dos jugadoras quedan en vigilancia defensiva en mediocampo.',
+        descripcion: 'Ensayo coordinado de saque de esquina cerrado: arrastre explosivo de la delantera al primer palo, bloqueo en zona central y ataque al punto de penalti.',
         consignas: [
-          'No arrancar la carrera antes de la señal de la lanzadora para evitar estar paradas.',
+          'No arrancar la carrera antes de la señal de la lanzadora.',
           'Bloqueo limpio sin usar los brazos para evitar falta en ataque.',
           'Jugadora de frontal: perfilada para finalizar de primeras o cortar contraataque.',
           'Vigilancias defensivas: marcar siempre a las delanteras rivales descolgadas.'
         ],
         campo: 'medio',
-        frames: [
-          { items: [
-            {k:'a7',t:'a',s:'7',x:66,y:98},{k:'a9',t:'a',s:'9',x:34,y:84},{k:'a5',t:'a',s:'5',x:30,y:82},
-            {k:'a4',t:'a',s:'4',x:38,y:82},{k:'a10',t:'a',s:'10',x:24,y:84},{k:'a8',t:'a',s:'8',x:34,y:72},
-            {k:'a2',t:'a',s:'2',x:24,y:54},{k:'a3',t:'a',s:'3',x:44,y:54},
-            {k:'r1',t:'k',s:'1',x:34,y:97},{k:'r4',t:'b',s:'4',x:36,y:88},{k:'r5',t:'b',s:'5',x:30,y:88},
-            {k:'bal',t:'o',x:66,y:97},{k:'m1',t:'m',x:34,y:84,x2:44,y2:92}
-          ]},
-          { items: [
-            {k:'a7',t:'a',s:'7',x:66,y:98},{k:'a9',t:'a',s:'9',x:44,y:92},{k:'a5',t:'a',s:'5',x:34,y:88},
-            {k:'a4',t:'a',s:'4',x:38,y:86},{k:'a10',t:'a',s:'10',x:22,y:90},{k:'a8',t:'a',s:'8',x:34,y:76},
-            {k:'a2',t:'a',s:'2',x:24,y:54},{k:'a3',t:'a',s:'3',x:44,y:54},
-            {k:'r1',t:'k',s:'1',x:34,y:97},{k:'r4',t:'b',s:'4',x:40,y:90},{k:'r5',t:'b',s:'5',x:28,y:90},
-            {k:'bal',t:'o',x:44,y:91},{k:'p1',t:'p',x:66,y:98,x2:35,y2:90}
-          ]},
-          { items: [
-            {k:'a7',t:'a',s:'7',x:62,y:92},{k:'a9',t:'a',s:'9',x:44,y:93},{k:'a5',t:'a',s:'5',x:34,y:90},
-            {k:'a4',t:'a',s:'4',x:38,y:88},{k:'a10',t:'a',s:'10',x:22,y:91},{k:'a8',t:'a',s:'8',x:34,y:78},
-            {k:'a2',t:'a',s:'2',x:24,y:54},{k:'a3',t:'a',s:'3',x:44,y:54},
-            {k:'r1',t:'k',s:'1',x:33,y:97},{k:'r4',t:'b',s:'4',x:40,y:91},{k:'r5',t:'b',s:'5',x:28,y:91},
-            {k:'bal',t:'o',x:35,y:97}
-          ]}
-        ]
+        pizarra: [
+          {k:'a7',t:'a',s:'7',x:67,y:104},{k:'a9',t:'a',s:'9',x:34,y:88},{k:'a5',t:'a',s:'5',x:29,y:86},
+          {k:'a4',t:'a',s:'4',x:38,y:86},{k:'a10',t:'a',s:'10',x:24,y:88},{k:'a8',t:'a',s:'8',x:34,y:78},
+          {k:'a2',t:'a',s:'2',x:24,y:62},{k:'a3',t:'a',s:'3',x:44,y:62},
+          {k:'r1',t:'k',s:'1',x:34,y:103},{k:'r4',t:'b',s:'4',x:36,y:94},{k:'r5',t:'b',s:'5',x:30,y:94},
+          {k:'bal',t:'o',x:66,y:103}
+        ],
+        anim: {
+          steps: [
+            { ar:[{t:'m',x:34,y:88,x2:44,y2:97},{t:'m',x:29,y:86,x2:34,y2:94}], mv:{a9:[44,97],a5:[34,94],a4:[37,93]} },
+            { ar:[{t:'p',x:66,y:103,x2:35,y2:95}], mv:{bal:[35,95]} },
+            { ar:[{t:'p',x:35,y:95,x2:34,y2:103,c:'#d61f1f'}], mv:{bal:[34,103]} }
+          ]
+        }
       }
     ]
   }
 ];
-
 function proPacksModal(){
   modal('<h2>📥 Catálogo Profesional de Tareas (UEFA / RFEF)</h2>'
-  +'<p class="muted small" style="margin:0 0 12px">Cada tarea incluye descripción metodológica completa, reglas de provocación, consignas clave y pizarra animada en 3 pasos.</p>'
+  +'<p class="muted small" style="margin:0 0 12px">Cada tarea incluye descripción metodológica, consignas clave y pizarra animada paso a paso.</p>'
   +'<div style="display:flex;flex-direction:column;gap:10px">'
-  +PRO_PACKS.map(pk=>'<div class="box" style="margin:0"><div class="row" style="justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap"><div style="flex:1;min-width:220px"><b>'+esc(pk.titulo)+'</b><div class="muted small">'+esc(pk.desc)+'</div><div style="margin-top:6px;display:flex;flex-direction:column;gap:2px">'+pk.tareas.map(t=>'<span class="small">• <b>'+esc(t.nombre)+'</b> ('+t.dur+'′ · '+esc(t.espacio)+')</span>').join('')+'</div></div><button type="button" class="btn pri sm" data-impk="'+pk.id+'">＋ Importar ('+pk.tareas.length+' tareas)</button></div></div>').join('')
+  +PRO_PACKS.map(pk=>'<div class="box" style="margin:0"><div class="row" style="justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap"><div style="flex:1;min-width:220px"><b>'+esc(pk.titulo)+'</b><div class="muted small">'+esc(pk.desc)+'</div><div style="margin-top:6px;display:flex;flex-direction:column;gap:2px">'+pk.tareas.map(t=>'<span class="small">• <b>'+esc(t.nombre)+'</b> ('+t.dur+'′ · '+esc(t.espacio)+')</span>').join('')+'</div></div><button type="button" class="btn pri sm" data-impk="'+pk.id+'">＋ Importar ('+pk.tareas.length+')</button></div></div>').join('')
   +'</div><div class="row end" style="margin-top:14px"><button type="button" class="btn pri" data-impk="ALL">📥 Importar catálogo completo</button></div>',(r,close)=>{
     r.addEventListener('click',async e=>{
       const b=e.target.closest('[data-impk]');if(!b)return;
@@ -1194,6 +1108,7 @@ function proPacksModal(){
   });
 }
 document.addEventListener('click',e=>{if(e.target.closest('[data-propacks]'))proPacksModal()});
+
 function buildSmartTask(promptTxt,opts={}){
   const q=String(promptTxt||'').trim(),ql=q.toLowerCase();
   const isAbp=/c[oó]rner|falta|saque|penalti|abp|bal[oó]n parado/.test(ql);
@@ -1210,42 +1125,35 @@ function buildSmartTask(promptTxt,opts={}){
   const tipo=isAbp?'ABP':isFin?'Finalización':isPres?'Presión':isTrans?'Transiciones':isSal?'Salida de balón':isRondo?'Juego de posición':'Técnico-táctico';
   const campo=(isTrans||jug>=14)?'completo':'medio';
   const esp=opts.esp||(isRondo?(jug<=8?'16 × 14 m':'24 × 20 m'):isFin?'40 × 35 m':campo==='completo'?'55 × 42 m':'42 × 36 m');
-  const exi=isTrans||isPres?8:isAbp?4:7;
-  const dif=isSal||isRondo?8:7;
+  const exigencia=isTrans||isPres?8:isAbp?4:7;
+  const dificultad=isSal||isRondo?8:7;
   const trab=isAbp?'8 repeticiones por perfil (4′ descanso activo)':dur>=20?'3 series × 5′30″ (1′30″ rec.)':'3 series × 4′ (1′15″ rec.)';
   const mat=isAbp?'Portería reglamentaria, 8 balones, petos':isFin?'Portería reglamentaria, 10 balones, conos, petos':'12 conos, '+jug+' petos (2 colores), 6 balones';
 
-  let desc='',cons=[];
-  if(isAbp){
-    desc='Tarea estructurada de acción a balón parado basada en: '+q+'.\n\nDesarrollo metodológico:\n1. Posicionamiento inicial en zonas de remate y bloqueo.\n2. Ejecución de movimientos de arrastre al primer palo a la señal de la lanzadora.\n3. Ataque explosivo a zona de remate y ocupación de rechace en frontal.\n4. Vigilancias defensivas activas para evitar transiciones.';
-    cons=['No iniciar la carrera antes de la señal de la lanzadora.','Atacar el balón en carrera con determinación, nunca paradas.','Ocupar siempre frontal del área para segundas jugadas.','Mantener dos jugadoras en vigilancia defensiva sobre delanteras rivales.'];
-  } else if(isFin){
-    desc='Situación ofensiva orientada a la finalización: '+q+'.\n\nReglas de provocación:\n• Máximo 8-10 segundos desde que el balón cruza línea de medios hasta el remate.\n• Ocupación obligatoria de primer palo, segundo palo y punto de penalti.\n• Si la defensa recupera, dispone de pase rápido a zona de seguridad para puntuar.';
-    cons=['Levantar la cabeza antes del último pase o centro al área.','Evitar que dos rematadoras ocupen el mismo carril de remate.','Perfilarse hacia portería en el primer control orientado.','Finalizar jugada siempre para evitar contraataques rivales.'];
-  } else if(isPres||isTrans){
-    desc='Ejercicio dinámico de intensidad competitiva: '+q+'.\n\nReglas de provocación:\n• Al perder el balón, el equipo dispone de 5 segundos para recuperarlo en campo contrario (gol doble si marca tras robo rápido).\n• Obligación de mantener el bloque corto (menos de 25 metros entre líneas).';
-    cons=['La jugadora más cercana acosa al instante; las compañeras cierran líneas de pase.','Bascular en bloque hacia el carril del balón sin dejar espacios interiores.','Tras recuperar, asegurar el primer pase fuera de la zona de presión.','Comunicación constante entre línea defensiva y mediocampo.'];
-  } else {
-    desc='Tarea posicional diseñada para trabajar: '+q+'.\n\nReglas de provocación:\n• Limitación a 2 toques en zona de iniciación para fomentar velocidad de circulación.\n• Puntuación extra al conectar con jugadora libre a la espalda de la línea de presión.\n• Transición inmediata hacia mini-porterías o zonas de progresión tras recuperación.';
-    cons=['Perfilarse a tres cuartos antes de recibir para ver ambos lados del campo.','Fijar con conducción a la rival más cercana antes de soltar el pase.','Ofrecer líneas de pase diagonales constantes por delante y detrás del balón.','Reacción inmediata tras pérdida para impedir el primer pase rival.'];
-  }
+  const desc='Tarea diseñada para trabajar: '+q+'.\n\nReglas de provocación:\n• Velocidad de circulación y perfilación previa antes de recibir.\n• Puntuación extra al superar líneas rivales o finalizar en menos de 8 segundos.\n• Reacción inmediata tras pérdida para cerrar carriles interiores.';
+  const cons=['Perfilarse a tres cuartos antes de recibir el balón.','Fijar a la rival más cercana antes de soltar el pase.','Ofrecer apoyos diagonales constantes por delante y detrás del balón.','Activación inmediata tras pérdida en los primeros 3 segundos.'];
 
-  const pA=[],pB=[];
-  for(let k=0;k<Math.min(n1,7);k++)pA.push({k:'pa'+k,t:'a',s:String(k+2),x:16+((k*13)%38),y:34+((k*11)%36)});
-  for(let k=0;k<Math.min(n2,7);k++)pB.push({k:'pb'+k,t:'b',s:String(k+4),x:20+((k*12)%34),y:42+((k*13)%38)});
-  for(let k=0;k<Math.min(nC,3);k++)pA.push({k:'pc'+k,t:'n',s:'C'+(k+1),x:k===0?34:k===1?12:56,y:k===0?22:55});
+  const yMin=campo==='medio'?60:22,ySpan=campo==='medio'?36:64;
+  const piz=[];
+  for(let k=0;k<Math.min(n1,7);k++)piz.push({k:'pa'+k,t:'a',s:String(k+2),x:14+((k*13)%40),y:yMin+((k*9)%ySpan)});
+  for(let k=0;k<Math.min(n2,7);k++)piz.push({k:'pb'+k,t:'b',s:String(k+4),x:18+((k*11)%36),y:yMin+4+((k*11)%(ySpan-4))});
+  for(let k=0;k<Math.min(nC,3);k++)piz.push({k:'pc'+k,t:'n',s:'C'+(k+1),x:k===0?34:k===1?10:58,y:k===0?yMin:yMin+Math.round(ySpan/2)});
 
-  const bx1=pA[0]?pA[0].x:34,by1=pA[0]?pA[0].y+3:36;
-  const bx2=pA[1]?pA[1].x+4:42,by2=pA[1]?pA[1].y+5:52;
-  const bx3=pA[2]?pA[2].x+5:34,by3=isFin?95:74;
+  const p0=piz[0]||{x:34,y:yMin+4},p1=piz[1]||{x:46,y:yMin+14},p2=piz[2]||{x:24,y:yMin+22};
+  piz.push({k:'bal',t:'o',x:p0.x,y:p0.y+2});
 
-  const f1={items:[...pA,...pB,{k:'bal',t:'o',x:bx1,y:by1},{k:'ar1',t:'p',x:bx1,y:by1,x2:bx2,y2:by2}]};
-  const f2={items:[...pA.map((p,idx)=>({...p,x:Math.min(60,Math.max(8,p.x+(idx%2?4:-4))),y:Math.min(92,Math.max(14,p.y+5))})),...pB.map((p,idx)=>({...p,x:Math.min(60,Math.max(8,p.x+(idx%2?3:-3))),y:Math.min(92,Math.max(14,p.y+3))})),{k:'bal',t:'o',x:bx2,y:by2},{k:'ar2',t:'p',x:bx2,y:by2,x2:bx3,y2:by3}]};
-  const f3={items:[...pA.map((p,idx)=>({...p,x:Math.min(60,Math.max(8,p.x+(idx%2?-3:5))),y:Math.min(92,Math.max(14,p.y+9))})),...pB.map((p,idx)=>({...p,x:Math.min(60,Math.max(8,p.x+(idx%2?-2:4))),y:Math.min(92,Math.max(14,p.y+6))})),{k:'bal',t:'o',x:bx3,y:by3}]};
+  const anim={
+    steps:[
+      {ar:[{t:'p',x:p0.x,y:p0.y+2,x2:p1.x,y2:p1.y}],mv:{bal:[p1.x,p1.y+2],[p1.k]:[Math.min(60,p1.x+3),p1.y+2]}},
+      {ar:[{t:'p',x:p1.x,y:p1.y+2,x2:p2.x,y2:p2.y}],mv:{bal:[p2.x,p2.y+2],[p2.k]:[Math.max(8,p2.x-3),p2.y+3]}},
+      {ar:[{t:'p',x:p2.x,y:p2.y+2,x2:34,y2:yMin+ySpan}],mv:{bal:[34,yMin+ySpan]}}
+    ]
+  };
 
   const title=q.charAt(0).toUpperCase()+q.slice(1);
-  return{nombre:title,tipos:[tipo],dur,espacio:esp,jugadoras:jug,exi,dif,trabajo:trab,material:mat,descripcion:desc,consignas:cons,campo,frames:[f1,f2,f3]};
+  return{nombre:title,tipos:[tipo],dur,espacio:esp,jugadoras:jug,exigencia,dificultad,trabajo:trab,material:mat,descripcion:desc,consignas:cons,campo,pizarra:piz,anim};
 }
+
 
 
 function aiTaskModal(){
