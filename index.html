@@ -5609,13 +5609,51 @@ const libFallback=()=>fetch('biblioteca.json?v='+DATAV,{cache:'no-cache'}).then(
 fetch('biblioteca_idx.json?v='+DATAV,{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{libSet(d);render();
   const M=new Map(LIB.concat(LIBH).map(x=>[x.id,x]));
 return Promise.all([...Array(8)].map((_,k)=>fetch(`biblioteca_det_${k}.json?v=${DATAV}`,{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(D=>arr(D).forEach(x=>{const t=M.get(x.id);if(t)Object.assign(t,x)})))).then(()=>{
-  LIB.forEach(t=>{
+   LIB.forEach(t=>{
     const raw=String(t.descripcion||'').replace(/Desarrollo sincronizado con la animaci[oó]n:\s*/gi,'').replace(/•\s*(Fotograma|Posta|Fase)\s*\d+[^:]*:\s*/gi,'• ').trim();
-    if(raw.includes('Organización:'))return;
     const jug=t.jugadoras||12,esp=t.espacio||'Medio campo',tp=tiposOf(t)[0]||'Táctico';
     const obj=arr(t.objetivos).length?'\n\nObjetivos principales:\n'+arr(t.objetivos).map(o=>'• '+o).join('\n'):'';
-    t.descripcion=`Organización:\nEjercicio estructurado de ${tp.toLowerCase()} para ${jug} jugadoras en ${esp}, con reparto posicional por demarcaciones y referencias espaciales claras.\n\nDesarrollo del ejercicio:\n${raw||'Circulación dinámica y toma de decisiones ajustada a los principios tácticos de la tarea, manteniendo ritmo competitivo y continuidad en las acciones.'}${obj}\n\nReglas de provocación y puntuación:\n• Máxima velocidad de circulación y perfilación previa antes de recibir.\n• Activación inmediata en los primeros 3 segundos tras pérdida o recuperación.\n• Puntuación doble al ejecutar con éxito el principio táctico principal.`;
+    if(!raw.includes('Organización:')){
+      t.descripcion=`Organización:\nEjercicio estructurado de ${tp.toLowerCase()} para ${jug} jugadoras en ${esp}, con reparto posicional por demarcaciones y referencias espaciales claras.\n\nDesarrollo del ejercicio:\n${raw||'Circulación dinámica y toma de decisiones ajustada a los principios tácticos de la tarea, manteniendo ritmo competitivo y continuidad en las acciones.'}${obj}\n\nReglas de provocación y puntuación:\n• Máxima velocidad de circulación y perfilación previa antes de recibir.\n• Activación inmediata en los primeros 3 segundos tras pérdida o recuperación.\n• Puntuación doble al ejecutar con éxito el principio táctico principal.`;
+    }
+    if(!t.series)t.series=t.dur>=20?3:4;
+    if(!t.min)t.min=t.dur>=20?5:3.5;
+    if(!t.descanso)t.descanso=1.5;
+    if(!t.material)t.material=(t.campo==='medio'?'Portería reglamentaria, ':'')+'10 conos, '+jug+' petos (2 colores), 8 balones';
+    if(!Array.isArray(t.consignas)||t.consignas.length<3){
+      t.consignas=[
+        'Perfilación corporal previa a tres cuartos antes de recibir para dominar ambos lados.',
+        'Fijar con conducción o amago a la defensora más cercana antes de soltar el pase.',
+        'Ofrecer líneas de pase diagonales escalonadas a distinta altura por delante y detrás del balón.',
+        'Activación inmediata en los primeros 3 segundos tras pérdida para presionar o replegar en bloque.'
+      ];
+    }
+    if(!Array.isArray(t.prog)||!t.prog.length){
+      t.prog=[
+        {t:'Simplificar',d:'Ampliar las dimensiones del espacio efectivo o añadir un comodín interior de apoyo.'},
+        {t:'Complejidad',d:'Limitar a 2 toques obligatorios o reducir el tiempo máximo de ejecución.'},
+        {t:'Competitividad',d:'Establecer sistema de puntuación doble al lograr el objetivo táctico principal.'}
+      ];
+    }
+    if(!t.ficha||!t.ficha.fase){
+      const isDef=/defens|presi[oó]n|repliegue|bascul/i.test(tp+t.nombre);
+      const isFin=/finaliz|remat|gol|abp|c[oó]rner|falta/i.test(tp+t.nombre);
+      t.ficha={
+        fase:isDef?'Defensa organizada':isFin?'Finalización':'Ataque organizado',
+        principio:tp+' · Superioridad y ritmo de juego',
+        md:isFin?'MD-2 o MD-1':'MD-4 o MD-3',
+        duracion:t.series+' × '+t.min+'′ (desc. '+t.descanso+'′) = '+(t.dur||18)+'′',
+        rpe:(num(t.exigencia)>=4?'8/10':num(t.exigencia)===3?'7/10':'5/10'),
+        densidad:t.min+'′:'+t.descanso+'′',
+        errores:[
+          'Recibir parada y de espaldas sin escanear previamente el entorno.',
+          'Acumular demasiadas jugadoras en el mismo carril reduciendo ángulos de pase.',
+          'Falta de activación inmediata en los primeros segundos tras pérdida.'
+        ]
+      };
+    }
   });
+
   LIBOK=true;libDone();migrateSamples();render();
 })}).catch(libFallback);
 
