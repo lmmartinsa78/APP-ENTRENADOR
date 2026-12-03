@@ -721,23 +721,25 @@ function detectThemePro(t){
   if(/transici|contraataque|ida y vuelta|segunda jugada|robo/.test(s))return'trans';
   return'rondo';
 }
+const TIPOS_MAESTROS=['Rondos','Posesiones','Juegos de posición complejos','Finalización','Táctico','Transiciones','Partidos y enfrentamientos','Físico','Técnico','Calentamiento','Porteras'];
 function normTipoTarea(x){
   const s=String(x||'').trim().toLowerCase();
   if(!s)return'';
   if(ABP_TIPOS.some(a=>a.toLowerCase()===s)||s==='abp'||s==='balón parado (abp)')return ABP_TIPOS.find(a=>a.toLowerCase()===s)||'ABP';
-  if(/control y pase|t[eé]cnic/.test(s))return'Técnico';
-  if(/presi[oó]n|t[aá]ctic|defens|salida/.test(s))return'Táctico';
-  if(/juegos de posici[oó]n/.test(s))return'Juegos de posición complejos';
-  if(/posesi[oó]n|conservaci/.test(s))return'Posesiones';
-  if(/finaliz|remat|gol/.test(s))return'Finalización';
-  if(/enfrentamiento|partido|duelo/.test(s))return'Partidos y enfrentamientos';
-  if(/transici|contraataque/.test(s))return'Transiciones';
-  if(/f[ií]sic|circuito|fuerza|resistencia|velocidad/.test(s))return'Físico';
   if(/rondo/.test(s))return'Rondos';
+  if(/juegos de posici[oó]n complejos/.test(s))return'Juegos de posición complejos';
+  if(/posesi[oó]n|conservaci|juego de posici[oó]n|juegos de posici[oó]n/.test(s))return'Posesiones';
+  if(/finaliz|remat|gol/.test(s))return'Finalización';
+  if(/t[aá]ctic|presi[oó]n|defens|salida|evolucion/.test(s))return'Táctico';
+  if(/transici|contraataque/.test(s))return'Transiciones';
+  if(/enfrentamiento|partido|duelo|l[uú]dic/.test(s))return'Partidos y enfrentamientos';
+  if(/f[ií]sic|circuito f[ií]sico|circuitos f[ií]sicos|fuerza|resistencia|velocidad/.test(s))return'Físico';
+  if(/t[eé]cnic|control y pase|rueda|pase/.test(s))return'Técnico';
   if(/calentamiento|activaci/.test(s))return'Calentamiento';
   if(/portera/.test(s))return'Porteras';
-  return String(x).trim();
+  return'Táctico';
 }
+
 function ensureUefaPro(t){
   if(!t||t._uefaNorm)return t;
    if(Array.isArray(t.tipos))t.tipos=[...new Set(t.tipos.map(normTipoTarea).filter(Boolean))];
@@ -2620,7 +2622,8 @@ let L=src.filter(t=>(!fT.tipo||(abp?subtipoABP(t)===fT.tipo:tiposOf(t).includes(
   const fv=t=>num(t.favs)+(FV.has(t.id)?1:0);
   const S2={nom:(a,b)=>String(a.nombre).localeCompare(b.nombre),fav:(a,b)=>fv(b)-fv(a),exi_a:(a,b)=>num(a.exigencia)-num(b.exigencia),exi_d:(a,b)=>num(b.exigencia)-num(a.exigencia),dif_a:(a,b)=>num(a.dificultad)-num(b.dificultad),dif_d:(a,b)=>num(b.dificultad)-num(a.dificultad)}[fT.ord];
   L.sort(S2||((a,b)=>(a.lib?1:0)-(b.lib?1:0)||num(b.creada||b.upd)-num(a.creada||a.upd)||String(a.id).localeCompare(b.id)));
-  const shown=L.slice(0,fT.n);const tipos=[...new Set([...TIPOS,...allT().filter(t=>!isABP(t)).flatMap(tiposOf)])].filter(x=>!ABP_TIPOS.includes(x));
+  const shown=L.slice(0,fT.n);
+  const tipos=TIPOS_MAESTROS;
   const sum=[fT.esp==='medio'?'Medio campo':fT.esp==='completo'?'Campo completo':'',fT.jug?fT.jug+' jugadoras':'',fT.tipo].filter(Boolean).join(' · ')||'Sin filtros';
   const panel=`<aside class="fpanel"><div class="row" style="justify-content:space-between"><b>Filtros</b><button class="x2" data-tp="panel" aria-label="Cerrar filtros">×</button></div>
     <label class="fl">Tipo</label><select id="tt"><option value="">Todos</option>${(abp?ABP_TIPOS:tipos).map(x=>`<option${x===fT.tipo?' selected':''}>${x}</option>`).join('')}</select>
