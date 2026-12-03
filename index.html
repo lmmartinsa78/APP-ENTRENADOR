@@ -1180,7 +1180,9 @@ b.disabled=true;b.textContent='Importando…';
 let n=0;
 for(const t of list){
 if(S.tareas.some(x=>x.nombre===t.nombre))continue;
-await save('tareas',{...JSON.parse(JSON.stringify(t)),id:uid(),creado:Date.now()});
+const ex=S.tareas.find(x=>x.nombre===t.nombre);
+await save('tareas',{...JSON.parse(JSON.stringify(t)),id:ex?ex.id:uid(),uefapro:true,creado:ex?ex.creado:Date.now()});
+
 n++;
 }
 close();
@@ -1253,7 +1255,7 @@ function aiTaskModal(){
       e.preventDefault();
       const f=e.target,q=fv(f,'q');if(!q)return;
       const t=buildSmartTask(q,{dur:num(fv(f,'dur'))||18,jug:num(fv(f,'jug'))||0,esp:fv(f,'esp')});
-      const obj={...t,id:uid(),creado:Date.now()};
+      const obj={...t,id:uid(),ia:true,creado:Date.now()};
       if(await save('tareas',obj)){close();toast('¡Tarea generada con pizarra animada!');if(typeof showTask==='function')showTask(obj.id)}
     };
   });
@@ -1262,7 +1264,7 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-aitask]'))aiTas
 
   function vTareas(){
   FV=favs();const abp=fT.tab==='abp';
-  let src=fT.src==='pro'?allT().filter(t=>t.pro):fT.src==='mine'?S.tareas:fT.src==='fav'?allT().filter(t=>FV.has(t.id)):allT();
+let src=fT.src==='pro'?allT().filter(t=>t.pro):fT.src==='uefapro'?S.tareas.filter(t=>t.uefapro):fT.src==='ia'?S.tareas.filter(t=>t.ia):fT.src==='mine'?S.tareas.filter(t=>!t.uefapro&&!t.ia):fT.src==='fav'?allT().filter(t=>FV.has(t.id)):allT();
   src=src.filter(t=>abp?isABP(t):!isABP(t));
   let L=src.filter(t=>(!fT.tipo||tiposOf(t).includes(fT.tipo))&&(!fT.jug||num(t.jugadoras)===num(fT.jug))&&(!fT.esp||(fT.esp==='medio'?(t.campo==='medio'||t.campo==='sin'||/\d+x\d+/.test(t.espacio||'')):true))&&(!fT.q||(t.nombre+' '+tiposOf(t).join(' ')+' '+arr(t.objetivos).join(' ')+' '+arr(t.ofensivos).join(' ')+' '+arr(t.defensivos).join(' ')+' '+(t.descripcion||'')).toLowerCase().includes(fT.q.toLowerCase())));
   const fv=t=>num(t.favs)+(FV.has(t.id)?1:0);
@@ -1278,7 +1280,7 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-aitask]'))aiTas
     <button class="btn ghost" data-tp="clear" style="margin-top:14px;width:100%">⟲ Limpiar</button></aside>`;
    return`<div class="bar"><div><h2>Tareas</h2><span class="muted small">${allT().length} tareas: ${S.tareas.length} tuyas y ${LIB.length} de la biblioteca</span></div><div class="f"><button class="btn ghost sm" data-tp="xls">▦ Descargar tareas (Excel)</button><button class="btn" data-propacks>📥 Catálogo Pro</button><button class="btn pri" data-aitask>✨ Crear con IA</button><button class="btn pri" data-act="newT">+ Crear tarea</button></div></div>
     <div class="tabs2"><button class="${!abp?'on':''}" data-tt2="t">Tareas</button><button class="${abp?'on':''}" data-tt2="abp">ABP</button></div>
-    <div class="bar" style="margin-bottom:10px"><div class="f"><button class="btn sm${fT.panel?' on':''}" data-tp="panel">☰ Filtrar</button><span class="muted small">${esc(sum)}</span></div><div class="f srcs">${[['all','✦ Todas las tareas'],['pro','◆ Selección PRO'],['mine','👤 Creadas por mí'],['fav','★ Mis favoritas']].map(([k,l])=>`<button class="chip opt${fT.src===k?' on':''}" data-tsrc="${k}">${l}</button>`).join('')}</div></div>
+  <div class="bar" style="margin-bottom:10px"><div class="f"><button class="btn sm${fT.panel?' on':''}" data-tp="panel">☰ Filtrar</button><span class="muted small">${esc(sum)}</span></div><div class="f srcs">${[['all','✦ Todas las tareas'],['pro','◆ Selección PRO'],['uefapro','🏆 UEFAPRO'],['ia','✨ Creadas con IA'],['mine','👤 Creadas por mí'],['fav','★ Mis favoritas']].map(([k,l])=>`<button class="chip opt${fT.src===k?' on':''}" data-tsrc="${k}">${l}</button>`).join('')}</div></div>
   <div class="${fT.panel?'eqwrap':''}">${fT.panel?panel:''}<div><input id="tq" placeholder="Buscar por nombre, tipo, objetivo o contenido" value="${esc(fT.q)}" style="margin-bottom:12px">
   <p class="muted small" style="margin:0 0 10px">${L.length} resultados</p>
   ${L.length?`<div class="tgrid">${shown.map(tCard).join('')}</div>${L.length>shown.length?`<div class="row" style="justify-content:center;margin-top:18px"><button class="btn" data-act="more">Cargar más (${L.length-shown.length} restantes)</button></div>`:''}`:`<p class="empty">${allT().length?'Ninguna tarea coincide con el filtro.':'Aún no hay tareas. Crea la primera con «Crear tarea».'}</p>`}</div></div>`}
