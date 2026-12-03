@@ -1113,7 +1113,7 @@ function ask(t,yes){const T=String(t);let ok='Borrar',sub='Irá a la papelera (A
 const fv=(f,n)=>f.elements[n]?f.elements[n].value.trim():'';
 
 /* ---------- TAREAS ---------- */
-let fT={q:'',tipo:'',ord:'rec',src:'all',jug:'',esp:'',n:24,tab:'t',panel:innerWidth>900};
+let fT={q:'',tipo:'',md:'',ord:'rec',src:'all',jug:'',esp:'',n:24,tab:'t',panel:innerWidth>900};
 let FV=new Set();
 const lvl=v=>{v=num(v);return`<i class="lv"><i style="width:${v*20}%;background:${v>=5?'#dc2626':v>=4?'#ea580c':v>=3?'#f59e0b':v>=2?'#4ade80':'#16a34a'}"></i></i>`};
 function tCard(t){const tip=tiposOf(t).join(', ')||'Sin tipo',fav=FV.has(t.id);
@@ -2668,19 +2668,21 @@ document.addEventListener('click',e=>{
   FV=favs();const abp=fT.tab==='abp';
 let src=fT.src==='pro'?allT().filter(t=>t.pro):fT.src==='uefapro'?S.tareas.filter(t=>t.uefapro):fT.src==='ia'?S.tareas.filter(t=>t.ia):fT.src==='mine'?S.tareas.filter(t=>!t.uefapro&&!t.ia):fT.src==='fav'?allT().filter(t=>FV.has(t.id)):allT();
   src=src.filter(t=>abp?isABP(t):!isABP(t));
-let L=src.filter(t=>(!fT.tipo||(abp?subtipoABP(t)===fT.tipo:tiposOf(t).includes(fT.tipo)))&&(!fT.jug||num(t.jugadoras)===num(fT.jug))&&(!fT.esp||(fT.esp==='medio'?(t.campo==='medio'||t.campo==='sin'||/\d+x\d+/.test(t.espacio||'')):true))&&(!fT.q||(t.nombre+' '+tiposOf(t).join(' ')+' '+arr(t.objetivos).join(' ')+' '+arr(t.ofensivos).join(' ')+' '+arr(t.defensivos).join(' ')+' '+(t.descripcion||'')).toLowerCase().includes(fT.q.toLowerCase())));
+document.addEventListener('change',e=>{if(e.target.id==='tes'){fT.esp=e.target.value;fT.n=24;render()}if(e.target.id==='tmd'){fT.md=e.target.value;fT.n=24;render()}});
   const fv=t=>num(t.favs)+(FV.has(t.id)?1:0);
   const S2={nom:(a,b)=>String(a.nombre).localeCompare(b.nombre),fav:(a,b)=>fv(b)-fv(a),exi_a:(a,b)=>num(a.exigencia)-num(b.exigencia),exi_d:(a,b)=>num(b.exigencia)-num(a.exigencia),dif_a:(a,b)=>num(a.dificultad)-num(b.dificultad),dif_d:(a,b)=>num(b.dificultad)-num(a.dificultad)}[fT.ord];
   L.sort(S2||((a,b)=>(a.lib?1:0)-(b.lib?1:0)||num(b.creada||b.upd)-num(a.creada||a.upd)||String(a.id).localeCompare(b.id)));
   const shown=L.slice(0,fT.n);
   const tipos=TIPOS_MAESTROS;
-  const sum=[fT.esp==='medio'?'Medio campo':fT.esp==='completo'?'Campo completo':'',fT.jug?fT.jug+' jugadoras':'',fT.tipo].filter(Boolean).join(' · ')||'Sin filtros';
+  const sum=[fT.esp==='medio'?'Medio campo':fT.esp==='completo'?'Campo completo':'',fT.jug?fT.jug+' jugadoras':'',fT.tipo,fT.md].filter(Boolean).join(' · ')||'Sin filtros';
   const panel=`<aside class="fpanel"><div class="row" style="justify-content:space-between"><b>Filtros</b><button class="x2" data-tp="panel" aria-label="Cerrar filtros">×</button></div>
     <label class="fl">Tipo</label><select id="tt"><option value="">Todos</option>${(abp?ABP_TIPOS:tipos).map(x=>`<option${x===fT.tipo?' selected':''}>${x}</option>`).join('')}</select>
+    <label class="fl">Momento del microciclo (MD)</label><select id="tmd"><option value="">Todos</option>${['MD-4','MD-3','MD-2','MD-1'].map(x=>`<option${x===fT.md?' selected':''}>${x}</option>`).join('')}</select>
     <label class="fl">Espacio disponible</label><select id="tes"><option value="">Todos</option><option value="medio"${fT.esp==='medio'?' selected':''}>Medio campo</option><option value="completo"${fT.esp==='completo'?' selected':''}>Campo completo</option></select>
     <label class="fl">Ordenar por</label><select id="to">${TORD.map(([v,l])=>`<option value="${v}"${fT.ord===v?' selected':''}>${l}</option>`).join('')}</select>
     <label class="fl">Número de jugadoras</label><select id="tj"><option value="">Todos</option>${[...Array(26)].map((_,i)=>i+1).map(n=>`<option value="${n}"${String(fT.jug)===String(n)?' selected':''}>${n}</option>`).join('')}</select>
     <button class="btn ghost" data-tp="clear" style="margin-top:14px;width:100%">⟲ Limpiar</button></aside>`;
+
 return`<div class="bar"><div><h2>Tareas</h2><span class="muted small">${allT().length} tareas: ${S.tareas.length} tuyas y ${LIB.length} de la biblioteca</span></div><div class="f"><button class="btn ghost sm" data-tp="xls">▦ Descargar tareas (Excel)</button><button class="btn" data-propacks>📥 Catálogo Pro</button><button class="btn" data-impjson>📤 Importar JSON</button><button class="btn pri" data-aitask>✨ Crear con IA</button><button class="btn pri" data-act="newT">+ Crear tarea</button></div></div>
 
      <div class="tabs2"><button class="${!abp?'on':''}" data-tt2="t">Tareas</button><button class="${abp?'on':''}" data-tt2="abp">ABP</button></div>
