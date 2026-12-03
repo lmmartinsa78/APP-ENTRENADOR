@@ -699,7 +699,8 @@ function setCtx(id){CUR=id;try{localStorage.setItem('zctx',id)}catch(_){}COLS.fo
 const TIPOS=['Evoluciones','Ruedas de pase','Rondos','Circuito técnico','Posesiones','Juegos de posición complejos','Partidos reducidos','Circuitos físicos','Partido libre','Juegos de posición simple','Partidos condicionados','Finalizaciones','Hábitos defensivos','Enfrentamientos','Juegos lúdicos'];
 const TIPOS_ALL=[...TIPOS,'ABP','Calentamiento','Vuelta a la calma'];
 const tiposOf=t=>arr(t.tipos).length?arr(t.tipos):[t.tipo].filter(Boolean);
-const isABP=t=>tiposOf(t).some(x=>x==='ABP'||x==='Balón parado (ABP)');
+const ABP_TIPOS=['Córner ofensivo','Falta lateral ofensiva','Falta frontal ofensiva','Falta lateral defensiva','Falta frontal defensiva','Córner defensivo'];
+const isABP=t=>!!(t.abp||tiposOf(t).some(x=>x==='ABP'||x==='Balón parado (ABP)'||ABP_TIPOS.includes(x)));
 const POS={POR:'Porteras',DEF:'Defensas',MED:'Centrocampistas',DEL:'Delanteras'};
 const TOOLS=[['a','Peto 1'],['b','Peto 2'],['e','Peto 3'],['f','Peto 4'],['n','Comodín'],['k','Portera'],['o','Balón'],['c','Cono'],['ch','Chino'],['pi','Pica'],['va','Valla'],['ar','Aro'],['es','Escalera'],['g','Portería'],['mg','Miniportería'],['p','Pase'],['m','Movimiento'],['d','Conducción'],['l','Línea'],['z','Zona'],['zo','Zona redonda'],['tx','Texto'],['ru','✍ Recorrido con el dedo'],['ruc','✍ Conducción con el dedo'],['mv','Mover'],['rot','Girar'],['cv','Curvar'],['del','Borrar']];
 const $=s=>document.querySelector(s);
@@ -2443,8 +2444,13 @@ async function importTasksJson(file){
       if(!item||!item.nombre)continue;
       const clean=JSON.parse(JSON.stringify(item));
       delete clean.id;delete clean.lib;delete clean.favs;delete clean.uefapro;delete clean.ia;
-      if(!Array.isArray(clean.tipos)||!clean.tipos.length)clean.tipos=['ABP'];
-      if(clean.tipos.includes('ABP'))clean.tipo='ABP';
+         const txtAll=(clean.nombre+' '+(clean.descripcion||'')+' '+(clean.tipo||'')+' '+arr(clean.tipos).join(' ')).toLowerCase();
+   const subAbp=ABP_TIPOS.find(s=>txtAll.includes(s.toLowerCase()))
+     ||(/c[oó]rner/.test(txtAll)?(/defens|mixt|despej/.test(txtAll)?'Córner defensivo':'Córner ofensivo'):'')
+     ||(/falta/.test(txtAll)?(/frontal/.test(txtAll)?(/defens/.test(txtAll)?'Falta frontal defensiva':'Falta frontal ofensiva'):(/defens/.test(txtAll)?'Falta lateral defensiva':'Falta lateral ofensiva')):'');
+   if(!Array.isArray(clean.tipos)||!clean.tipos.length)clean.tipos=['ABP'];
+   if(subAbp&&!clean.tipos.includes(subAbp))clean.tipos.push(subAbp);
+   if(clean.tipos.includes('ABP')||subAbp){clean.abp=1;clean.tipo=subAbp||'ABP';}
       if(clean.anim&&Array.isArray(clean.anim.steps)){
         clean.frames=framesOf(clean).map(f=>({items:f}));
         delete clean.anim;
@@ -2479,10 +2485,10 @@ let src=fT.src==='pro'?allT().filter(t=>t.pro):fT.src==='uefapro'?S.tareas.filte
   const fv=t=>num(t.favs)+(FV.has(t.id)?1:0);
   const S2={nom:(a,b)=>String(a.nombre).localeCompare(b.nombre),fav:(a,b)=>fv(b)-fv(a),exi_a:(a,b)=>num(a.exigencia)-num(b.exigencia),exi_d:(a,b)=>num(b.exigencia)-num(a.exigencia),dif_a:(a,b)=>num(a.dificultad)-num(b.dificultad),dif_d:(a,b)=>num(b.dificultad)-num(a.dificultad)}[fT.ord];
   L.sort(S2||((a,b)=>(a.lib?1:0)-(b.lib?1:0)||num(b.creada||b.upd)-num(a.creada||a.upd)||String(a.id).localeCompare(b.id)));
-  const shown=L.slice(0,fT.n);const tipos=[...new Set([...TIPOS,...allT().filter(t=>!isABP(t)).flatMap(tiposOf)])];
+  const shown=L.slice(0,fT.n);const tipos=[...new Set([...TIPOS,...allT().filter(t=>!isABP(t)).flatMap(tiposOf)])].filter(x=>!ABP_TIPOS.includes(x));
   const sum=[fT.esp==='medio'?'Medio campo':fT.esp==='completo'?'Campo completo':'',fT.jug?fT.jug+' jugadoras':'',fT.tipo].filter(Boolean).join(' · ')||'Sin filtros';
   const panel=`<aside class="fpanel"><div class="row" style="justify-content:space-between"><b>Filtros</b><button class="x2" data-tp="panel" aria-label="Cerrar filtros">×</button></div>
-    ${abp?'':`<label class="fl">Tipo</label><select id="tt"><option value="">Todos</option>${tipos.map(x=>`<option${x===fT.tipo?' selected':''}>${x}</option>`).join('')}</select>`}
+    <label class="fl">Tipo</label><select id="tt"><option value="">Todos</option>${(abp?ABP_TIPOS:tipos).map(x=>`<option${x===fT.tipo?' selected':''}>${x}</option>`).join('')}</select>
     <label class="fl">Espacio disponible</label><select id="tes"><option value="">Todos</option><option value="medio"${fT.esp==='medio'?' selected':''}>Medio campo</option><option value="completo"${fT.esp==='completo'?' selected':''}>Campo completo</option></select>
     <label class="fl">Ordenar por</label><select id="to">${TORD.map(([v,l])=>`<option value="${v}"${fT.ord===v?' selected':''}>${l}</option>`).join('')}</select>
     <label class="fl">Número de jugadoras</label><select id="tj"><option value="">Todos</option>${[...Array(26)].map((_,i)=>i+1).map(n=>`<option value="${n}"${String(fT.jug)===String(n)?' selected':''}>${n}</option>`).join('')}</select>
