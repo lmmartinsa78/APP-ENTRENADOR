@@ -790,7 +790,7 @@ fase:'Ataque organizado',prin:'Conservación, perfilación y tercer hombre',md:'
 };
 const p=PROF[th];
 if(!raw.includes('Organización:')){
-t.descripcion=Organización:\n${p.org}\n\nDesarrollo:\n${p.dev}\n\nReglas de provocación y puntuación:\n${p.reg.map(r=>'• '+r).join('\n')};
+t.descripcion='Organización:\n'+p.org+'\n\nDesarrollo:\n'+p.dev+'\n\nReglas de provocación y puntuación:\n'+p.reg.map(r=>'• '+r).join('\n');
 }
 if(!t.series)t.series=t.dur>=20?3:4;
 if(!t.min)t.min=t.dur>=20?5:3.5;
