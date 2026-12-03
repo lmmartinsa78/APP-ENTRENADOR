@@ -2856,6 +2856,129 @@ function editS(s0,o={}){
       if(k==='pdf')sesPdfDialog(cur());
       if(k==='save'){if(!f.reportValidity())return;const c=cur();if(await save('sesiones',c)){close();toast('Sesión guardada')}}})})}
 
+function genUefaProSession(){
+  const DAYS={
+    'MD-4':{
+      titulo:'MD-4 · Fuerza, Tensión y Espacios Reducidos',
+      obj:'Activación neuromuscular, duelos 1v1-2v2 y presión tras pérdida',
+      rpe:'8/10',
+      bloques:[
+        {label:'1. Calentamiento integrado (15′)',tipos:['Calentamiento','Rondos'],min:15},
+        {label:'2. Rondo / Perfilación (15′)',tipos:['Rondos','Técnico'],min:15},
+        {label:'3. Circuito Físico / Duelos (22′)',tipos:['Físico','Partidos y enfrentamientos'],min:22},
+        {label:'4. Posesión reducida con presión (20′)',tipos:['Posesiones','Táctico'],min:20}
+      ]
+    },
+    'MD-3':{
+      titulo:'MD-3 · Resistencia, Espacios Amplios y Transiciones',
+      obj:'Juego de posición, amplitud y transiciones defensa-ataque',
+      rpe:'8/10',
+      bloques:[
+        {label:'1. Activación y movilidad (15′)',tipos:['Calentamiento','Técnico'],min:15},
+        {label:'2. Juego de posición complejo (22′)',tipos:['Juegos de posición complejos','Posesiones'],min:22},
+        {label:'3. Transiciones defensa-ataque (20′)',tipos:['Transiciones'],min:20},
+        {label:'4. Partido condicionado amplio (22′)',tipos:['Partidos y enfrentamientos','Táctico'],min:22}
+      ]
+    },
+    'MD-2':{
+      titulo:'MD-2 · Velocidad, Táctico Colectivo y Finalización',
+      obj:'Organización táctica pre-partido, velocidad gestual y ocupación de área',
+      rpe:'7/10',
+      bloques:[
+        {label:'1. Activación técnica y pase (15′)',tipos:['Calentamiento','Técnico'],min:15},
+        {label:'2. Táctico colectivo (22′)',tipos:['Táctico','Juegos de posición complejos'],min:22},
+        {label:'3. Finalización y centros (20′)',tipos:['Finalización'],min:20},
+        {label:'4. Partido condicionado táctico (18′)',tipos:['Partidos y enfrentamientos'],min:18}
+      ]
+    },
+    'MD-1':{
+      titulo:'MD-1 · Activación Pre-partido y Estrategia (ABP)',
+      obj:'Velocidad de reacción, conservación ligera y balón parado',
+      rpe:'5/10',
+      bloques:[
+        {label:'1. Activación neuromuscular (12′)',tipos:['Calentamiento'],min:12},
+        {label:'2. Rondo rápido a 1-2 toques (14′)',tipos:['Rondos','Técnico'],min:14},
+        {label:'3. Finalización rápida (14′)',tipos:['Finalización'],min:14},
+        {label:'4. Balón parado ofensivo y defensivo (20′)',tipos:['ABP'],min:20,abp:true}
+      ]
+    }
+  };
+
+  let selDay='MD-3',fecha=today(),hora='18:30',picked=[];
+  const pickFor=day=>{
+    const cfg=DAYS[day],used=new Set();
+    const pool=allT().slice().sort((a,b)=>(b.uefapro?2:b.pro?1:0)-(a.uefapro?2:a.pro?1:0)||Math.random()-.5);
+    picked=cfg.bloques.map(b=>{
+      let cand=pool.filter(t=>!used.has(t.id)&&(b.abp?isABP(t):(!isABP(t)&&tiposOf(t).some(x=>b.tipos.includes(x)))));
+      if(!cand.length)cand=pool.filter(t=>!used.has(t.id)&&(b.abp?isABP(t):!isABP(t)));
+      const t=cand[0]||null;
+      if(t)used.add(t.id);
+      return{label:b.label,t,min:b.min};
+    });
+  };
+  pickFor(selDay);
+
+  modal('<div id="guefabox"></div>',(r,close)=>{
+    const draw=()=>{
+      const cfg=DAYS[selDay];
+      const tot=picked.reduce((a,x)=>a+(x.t?x.min:0),0)+Math.max(0,picked.filter(x=>x.t).length-1)*5;
+      r.querySelector('#guefabox').innerHTML=`<h2>✨ Generador de Sesión UEFA PRO</h2>
+      <p class="muted small" style="margin:0 0 12px">Selecciona el día respecto al partido (MD) y la app estructurará automáticamente los 4 bloques con tus tareas UEFA PRO.</p>
+      <div class="row" style="gap:6px;margin-bottom:12px;flex-wrap:wrap">
+        ${Object.keys(DAYS).map(d=>`<button type="button" class="chip opt${selDay===d?' on':''}" data-gday="${d}">${d}</button>`).join('')}
+      </div>
+      <div class="form" style="margin-bottom:12px">
+        <label>Fecha<input type="date" id="gfecha" value="${esc(fecha)}"></label>
+        <label>Hora<input type="time" id="ghora" value="${esc(hora)}"></label>
+        <label class="w2">Título de la sesión<input id="gtit" value="${esc(cfg.titulo)}"></label>
+      </div>
+      <div class="box" style="margin-bottom:12px">
+        <div class="row" style="justify-content:space-between;margin-bottom:8px"><b>Estructura propuesta (${tot} min · RPE ${cfg.rpe})</b><button type="button" class="btn sm" data-greroll>↻ Cambiar tareas</button></div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          ${picked.map((x,i)=>x.t?`<div class="row" style="justify-content:space-between;border-top:1px solid var(--line);padding-top:6px;gap:8px">
+            <div style="flex:1;min-width:0"><div class="small" style="color:var(--ix);font-weight:700">${esc(x.label)}</div><b>${esc(x.t.nombre)}</b><div class="muted small">${esc(tiposOf(x.t).join(', '))} · ${x.min}′ · ${esc(x.t.espacio||'Medio campo')}</div></div>
+            <button type="button" class="ib" data-gswap="${i}" title="Cambiar esta tarea">↻</button>
+            <button type="button" class="ib" data-gsee="${x.t.id}" title="Ver ficha">👁</button>
+          </div>`:'').join('')}
+        </div>
+      </div>
+      <div class="row end" style="gap:8px">
+        <button type="button" class="btn" data-gcanc>Cancelar</button>
+        <button type="button" class="btn pri" data-gsave>💾 Guardar sesión en calendario</button>
+      </div>`;
+    };
+    draw();
+    r.addEventListener('click',async e=>{
+      const gd=e.target.closest('[data-gday]');if(gd){selDay=gd.dataset.gday;pickFor(selDay);draw();return}
+      if(e.target.closest('[data-greroll]')){pickFor(selDay);draw();return}
+      const sw=e.target.closest('[data-gswap]');if(sw){
+        const i=+sw.dataset.gswap,b=DAYS[selDay].bloques[i],used=new Set(picked.map(x=>x.t&&x.t.id).filter(Boolean));
+        const cand=allT().filter(t=>!used.has(t.id)&&(b.abp?isABP(t):(!isABP(t)&&tiposOf(t).some(x=>b.tipos.includes(x))))).sort((a,b2)=>(b2.uefapro?2:0)-(a.uefapro?2:0)||Math.random()-.5);
+        if(cand[0]){picked[i].t=cand[0];draw()}else toast('No hay más tareas de ese bloque');
+        return;
+      }
+      const see=e.target.closest('[data-gsee]');if(see){showT(see.dataset.gsee);return}
+      if(e.target.closest('[data-gcanc]')){close();return}
+      if(e.target.closest('[data-gsave]')){
+        const valid=picked.filter(x=>x.t);
+        const fVal=r.querySelector('#gfecha').value||today();
+        const hVal=r.querySelector('#ghora').value||'18:30';
+        const tVal=r.querySelector('#gtit').value.trim()||DAYS[selDay].titulo;
+        const ses={
+          id:uid(),fecha:fVal,hora:hVal,titulo:tVal,objetivo:DAYS[selDay].obj,
+          tareas:valid.map(x=>x.t.id),tdur:valid.map(x=>x.min),
+          asist:[],notas:'Sesión generada automáticamente ('+selDay+').',rpe:'',real:'',transicion:5,campo:'completo'
+        };
+        if(await save('sesiones',ses)){
+          close();
+          toast('¡Sesión '+selDay+' guardada en tu calendario!');
+          fS.src='mine';location.hash='#sesiones';render();
+        }
+      }
+    });
+  });
+}
+document.addEventListener('click',e=>{if(e.target.closest('[data-genuefa]'))genUefaProSession()});
 
 /* ---------- semana (microciclo) ---------- */
 const mondayOf=ds=>{const d=pd(ds);d.setDate(d.getDate()-((d.getDay()+6)%7));return iso(d)};
@@ -3186,7 +3309,7 @@ function vSesiones(){
   <div class="tabs2"><button class="on">Biblioteca</button></div>
   <div class="bar" style="margin-bottom:10px"><div class="f">${!mine?`<button class="btn sm${fS.panel?' on':''}" data-sp="panel">☰ Filtrar</button><span class="muted small">${L.length} sesiones</span>`:`<span class="muted small">${L.length} sesiones planificadas</span>`}</div><div class="f srcs"><button class="chip opt${!mine&&fS.src!=='pro'?' on':''}" data-ssrc="all">✦ Todas las sesiones</button><button class="chip opt${fS.src==='pro'?' on':''}" data-ssrc="pro">◆ Sesiones PRO</button><button class="chip opt${mine?' on':''}" data-ssrc="mine">👤 Mis sesiones</button></div></div>
   <div class="${panel?'eqwrap':''}">${panel}<div>${L.length?`<div class="sgrid">${shown.map(s=>sesCard(s,mine)).join('')}</div>${L.length>shown.length?`<div class="row" style="justify-content:center;margin-top:18px"><button class="btn" data-sp="more">Cargar más (${L.length-shown.length} restantes)</button></div>`:''}`:`<p class="empty">${mine?'Aún no has creado sesiones. Usa una de la biblioteca o pulsa «Crear sesión».':'Ninguna sesión coincide con el filtro.'}</p>`}</div></div>
-  <div class="abar"><button class="btn pri" data-act="newS" style="margin-left:auto">＋ Crear sesión</button></div>`}
+<div class="abar"><button class="btn ghost" data-genuefa style="margin-left:auto">✨ Generar Sesión UEFA PRO</button><button class="btn pri" data-act="newS">＋ Crear sesión</button></div>
 function sesTimes(s){const ids=arr(s.tareas),td=arr(s.tdur),tr=s.transicion!=null?num(s.transicion):5;let [h,m]=String(s.hora||'18:00').split(':').map(Number);if(isNaN(h)){h=18;m=0}let cur=h*60+(m||0);const fmt=x=>`${String(Math.floor(x/60)%24).padStart(2,'0')}:${String(x%60).padStart(2,'0')}`;
   return ids.map((id,i)=>{const t=byId('tareas',id);const d=Math.round(num(td[i])||(t?durT(t):0));const a=cur,b=cur+d;cur=b+tr;return{t,id,d,ini:fmt(a),fin:fmt(b)}})}
 function topCount(list){const c={};list.forEach(x=>{if(x)c[x]=(c[x]||0)+1});return Object.entries(c).sort((a,b)=>b[1]-a[1])}
