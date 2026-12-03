@@ -2456,7 +2456,15 @@ async function importTasksJson(file){
     for(const item of list){
       if(!item||!item.nombre)continue;
       const clean=JSON.parse(JSON.stringify(item));
-      delete clean.id;delete clean.lib;delete clean.favs;delete clean.uefapro;delete clean.ia;
+            delete clean.id;delete clean.lib;delete clean.favs;delete clean.ia;
+      if(!clean.uefapro&&!clean.pro){
+        if(window._impDest===undefined){
+          const d=prompt('¿Dónde quieres guardar estas tareas?\n1 = 👤 Creadas por mí\n2 = 🏆 UEFAPRO\n3 = ⭐ Selección Pro','1');
+          window._impDest=d==='2'?'uefapro':d==='3'?'pro':'mine';
+        }
+        if(window._impDest==='uefapro')clean.uefapro=true;
+        if(window._impDest==='pro')clean.pro=1;
+      }
          const txtAll=(clean.nombre+' '+(clean.descripcion||'')+' '+(clean.tipo||'')+' '+arr(clean.tipos).join(' ')).toLowerCase();
    const subAbp=ABP_TIPOS.find(s=>txtAll.includes(s.toLowerCase()))
      ||(/c[oó]rner/.test(txtAll)?(/defens|mixt|despej/.test(txtAll)?'Córner defensivo':'Córner ofensivo'):'')
@@ -2475,7 +2483,8 @@ async function importTasksJson(file){
       await save('tareas',{...clean,id:ex?ex.id:uid(),creado:ex?ex.creado:Date.now()});
       n++;
     }
-    toast(n?'¡'+n+' tareas actualizadas con pizarra y animación en Creadas por mí!':'No se importó ninguna tarea nueva');
+    window._impDest=undefined;
+     toast(n?'¡'+n+' tareas actualizadas con pizarra y animación en Creadas por mí!':'No se importó ninguna tarea nueva');
   }catch(err){
     console.error(err);
     toast('Error al leer el archivo JSON. Revisa que tenga formato válido.');
