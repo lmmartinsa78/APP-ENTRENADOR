@@ -5608,7 +5608,17 @@ const libSet=d=>{const A=arr(d).map(x=>({...x,lib:1}));LIB=A.filter(x=>!x.oculta
 const libFallback=()=>fetch('biblioteca.json?v='+DATAV,{cache:'no-cache'}).then(r=>r.ok?r.json():[]).then(d=>{libSet(d);LIBOK=true;libDone();migrateSamples();render()}).catch(()=>{});
 fetch('biblioteca_idx.json?v='+DATAV,{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{libSet(d);render();
   const M=new Map(LIB.concat(LIBH).map(x=>[x.id,x]));
-  return Promise.all([...Array(8)].map((_,k)=>fetch(`biblioteca_det_${k}.json?v=${DATAV}`,{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(D=>arr(D).forEach(x=>{const t=M.get(x.id);if(t)Object.assign(t,x)})))).then(()=>{LIBOK=true;libDone();migrateSamples();render()})}).catch(libFallback);
+return Promise.all([...Array(8)].map((_,k)=>fetch(`biblioteca_det_${k}.json?v=${DATAV}`,{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(D=>arr(D).forEach(x=>{const t=M.get(x.id);if(t)Object.assign(t,x)})))).then(()=>{
+  LIB.forEach(t=>{
+    const raw=String(t.descripcion||'').replace(/Desarrollo sincronizado con la animaci[oó]n:\s*/gi,'').replace(/•\s*(Fotograma|Posta|Fase)\s*\d+[^:]*:\s*/gi,'• ').trim();
+    if(raw.includes('Organización:'))return;
+    const jug=t.jugadoras||12,esp=t.espacio||'Medio campo',tp=tiposOf(t)[0]||'Táctico';
+    const obj=arr(t.objetivos).length?'\n\nObjetivos principales:\n'+arr(t.objetivos).map(o=>'• '+o).join('\n'):'';
+    t.descripcion=`Organización:\nEjercicio estructurado de ${tp.toLowerCase()} para ${jug} jugadoras en ${esp}, con reparto posicional por demarcaciones y referencias espaciales claras.\n\nDesarrollo del ejercicio:\n${raw||'Circulación dinámica y toma de decisiones ajustada a los principios tácticos de la tarea, manteniendo ritmo competitivo y continuidad en las acciones.'}${obj}\n\nReglas de provocación y puntuación:\n• Máxima velocidad de circulación y perfilación previa antes de recibir.\n• Activación inmediata en los primeros 3 segundos tras pérdida o recuperación.\n• Puntuación doble al ejecutar con éxito el principio táctico principal.`;
+  });
+  LIBOK=true;libDone();migrateSamples();render();
+})}).catch(libFallback);
+
 let loadT=0;
 render();
 new Promise(function(res){ if(window.db) res(window.db); else window._iniciarDB = res; }).then(d=>{
