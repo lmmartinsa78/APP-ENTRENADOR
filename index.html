@@ -700,7 +700,20 @@ const TIPOS=['Evoluciones','Ruedas de pase','Rondos','Circuito técnico','Posesi
 const TIPOS_ALL=[...TIPOS,'ABP','Calentamiento','Vuelta a la calma'];
 const tiposOf=t=>arr(t.tipos).length?arr(t.tipos):[t.tipo].filter(Boolean);
 const ABP_TIPOS=['Córner ofensivo','Falta lateral ofensiva','Falta frontal ofensiva','Falta lateral defensiva','Falta frontal defensiva','Córner defensivo'];
+const subtipoABP=t=>{
+  const ts=[t.tipo,...tiposOf(t)].map(x=>String(x||'').toLowerCase());
+  const txt=(String(t.nombre||'')+' '+String(t.descripcion||'')+' '+ts.join(' ')).toLowerCase();
+  const exact=ABP_TIPOS.find(s=>txt.includes(s.toLowerCase()));
+  if(exact)return exact;
+  if(/c[oó]rner|saque de esquina/.test(txt))return/defens|mixt|despej|marca/.test(txt)?'Córner defensivo':'Córner ofensivo';
+  if(/falta|tiro libre|barrera/.test(txt)){
+    const fr=/frontal|directa|borde del [aá]rea/.test(txt),df=/defens|mixt|despej/.test(txt);
+    return fr?(df?'Falta frontal defensiva':'Falta frontal ofensiva'):(df?'Falta lateral defensiva':'Falta lateral ofensiva');
+  }
+  return'Córner ofensivo';
+};
 const isABP=t=>!!(t.abp||tiposOf(t).some(x=>x==='ABP'||x==='Balón parado (ABP)'||ABP_TIPOS.includes(x)));
+
 const POS={POR:'Porteras',DEF:'Defensas',MED:'Centrocampistas',DEL:'Delanteras'};
 const TOOLS=[['a','Peto 1'],['b','Peto 2'],['e','Peto 3'],['f','Peto 4'],['n','Comodín'],['k','Portera'],['o','Balón'],['c','Cono'],['ch','Chino'],['pi','Pica'],['va','Valla'],['ar','Aro'],['es','Escalera'],['g','Portería'],['mg','Miniportería'],['p','Pase'],['m','Movimiento'],['d','Conducción'],['l','Línea'],['z','Zona'],['zo','Zona redonda'],['tx','Texto'],['ru','✍ Recorrido con el dedo'],['ruc','✍ Conducción con el dedo'],['mv','Mover'],['rot','Girar'],['cv','Curvar'],['del','Borrar']];
 const $=s=>document.querySelector(s);
@@ -2481,7 +2494,7 @@ document.addEventListener('click',e=>{
   FV=favs();const abp=fT.tab==='abp';
 let src=fT.src==='pro'?allT().filter(t=>t.pro):fT.src==='uefapro'?S.tareas.filter(t=>t.uefapro):fT.src==='ia'?S.tareas.filter(t=>t.ia):fT.src==='mine'?S.tareas.filter(t=>!t.uefapro&&!t.ia):fT.src==='fav'?allT().filter(t=>FV.has(t.id)):allT();
   src=src.filter(t=>abp?isABP(t):!isABP(t));
-  let L=src.filter(t=>(!fT.tipo||tiposOf(t).includes(fT.tipo))&&(!fT.jug||num(t.jugadoras)===num(fT.jug))&&(!fT.esp||(fT.esp==='medio'?(t.campo==='medio'||t.campo==='sin'||/\d+x\d+/.test(t.espacio||'')):true))&&(!fT.q||(t.nombre+' '+tiposOf(t).join(' ')+' '+arr(t.objetivos).join(' ')+' '+arr(t.ofensivos).join(' ')+' '+arr(t.defensivos).join(' ')+' '+(t.descripcion||'')).toLowerCase().includes(fT.q.toLowerCase())));
+let L=src.filter(t=>(!fT.tipo||(abp?subtipoABP(t)===fT.tipo:tiposOf(t).includes(fT.tipo)))&&(!fT.jug||num(t.jugadoras)===num(fT.jug))&&(!fT.esp||(fT.esp==='medio'?(t.campo==='medio'||t.campo==='sin'||/\d+x\d+/.test(t.espacio||'')):true))&&(!fT.q||(t.nombre+' '+tiposOf(t).join(' ')+' '+arr(t.objetivos).join(' ')+' '+arr(t.ofensivos).join(' ')+' '+arr(t.defensivos).join(' ')+' '+(t.descripcion||'')).toLowerCase().includes(fT.q.toLowerCase())));
   const fv=t=>num(t.favs)+(FV.has(t.id)?1:0);
   const S2={nom:(a,b)=>String(a.nombre).localeCompare(b.nombre),fav:(a,b)=>fv(b)-fv(a),exi_a:(a,b)=>num(a.exigencia)-num(b.exigencia),exi_d:(a,b)=>num(b.exigencia)-num(a.exigencia),dif_a:(a,b)=>num(a.dificultad)-num(b.dificultad),dif_d:(a,b)=>num(b.dificultad)-num(a.dificultad)}[fT.ord];
   L.sort(S2||((a,b)=>(a.lib?1:0)-(b.lib?1:0)||num(b.creada||b.upd)-num(a.creada||a.upd)||String(a.id).localeCompare(b.id)));
