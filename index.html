@@ -3529,9 +3529,32 @@ function newSeason(){const c=CFG(),ns=nextSeason(c.temporada);
     close();setCtx(id);toast(`Temporada ${d.temporada} creada${pl.length?' con '+pl.length+' jugadoras':''}`);location.hash='#inicio'}})}
 
 /* ---------- PDF DE LA SESIÓN (Resumido / Extendido / Editable) ---------- */
-function sesNamed(s,names){if(!names||!arr(s.jugs).length)return s;const ps=arr(s.jugs).map(id=>byId('jugadoras',id)).filter(Boolean).map(p=>String(p.nombre).split(' ')[0]);
-  return{...s,_names:ps}}
-function pitchN(t,s){if(!s._names)return pitch(t.pizarra,null,t.campo);let i=0;const items=arr(t.pizarra).map(o=>o.t==='a'&&i<s._names.length?{...o,s:s._names[i++]}:o);return pitch(items,null,t.campo)}
+function sesNamed(s,names){
+  if(!names)return s;
+  const eq=arr(s.equipos);
+  if(eq.length){
+    const byTeam={};
+    eq.forEach((g,idx)=>{const k=['a','b','e','f'][idx];if(k)byTeam[k]=arr(g.ids).map(id=>(byId('jugadoras',id)||{}).nombre||'').filter(Boolean).map(n=>n.split(' ')[0])});
+    return{...s,_byTeam:byTeam};
+  }
+  if(!arr(s.jugs).length)return s;
+  const ps=arr(s.jugs).map(id=>byId('jugadoras',id)).filter(Boolean).map(p=>String(p.nombre).split(' ')[0]);
+  return{...s,_names:ps};
+}
+function pitchN(t,s){
+  if(!s._names&&!s._byTeam)return pitch(t.pizarra,null,t.campo);
+  if(s._byTeam){
+    const cnt={a:0,b:0,e:0,f:0};
+    const items=arr(t.pizarra).map(o=>{
+      const list=s._byTeam[o.t];
+      if(list&&cnt[o.t]<list.length)return{...o,s:list[cnt[o.t]++]};
+      return o;
+    });
+    return pitch(items,null,t.campo);
+  }
+  let i=0;const items=arr(t.pizarra).map(o=>o.t==='a'&&i<s._names.length?{...o,s:s._names[i++]}:o);return pitch(items,null,t.campo);
+}
+
 function sesHead(s){const c=CFG(),i=sesInfo(s),T=sesTimes(s),tot=T.length?T.reduce((a,x)=>a+x.d,0)+(T.length-1)*(s.transicion!=null?num(s.transicion):5):0;
   return`<header><img src="${c.escudo||ESC}" alt=""><div style="flex:1"><div class="m">${esc(c.nombre)} · ${esc(c.categoria)} · Temporada ${esc(c.temporada)}</div><h1>${esc(s.titulo||'Sesión')}</h1><div class="m">${s.fecha?fmtL(s.fecha):''}${s.hora?' · '+esc(s.hora):''} · ${s.campo==='medio'?'Medio campo':'Campo completo'}</div></div></header>
   <div class="kp"><div><span>Duración</span><b>${tot} min</b></div><div><span>Tareas</span><b>${i.ts.length}</b></div><div><span>Jugadoras</span><b>${arr(s.jugs).length||num(s.jug)||S.jugadoras.length}</b></div><div><span>Dificultad media</span><b>${String(i.dif).replace('.',',')} / 5</b></div><div><span>Exigencia media</span><b>${String(i.exi).replace('.',',')} / 5</b></div></div>
@@ -3554,7 +3577,7 @@ async function sesDoc(s){let html=sesExtHTML(s,true);const T=sesTimes(s).filter(
   for(let i=0;i<T.length;i++){const png=await svgPng(pitchN(T[i].t,s));html=html.replace(`<img data-pz="${i}"`,`<img src="${png}"`)}
   html=html.replace('<html lang="es">','<html lang="es" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word">');
   return new Blob(['﻿'+html],{type:'application/msword'})}
-function sesPdfDialog(s){let typ='res',names=false;const hasJ=arr(s.jugs).length>0;
+function sesPdfDialog(s){let typ='res',names=false;const hasJ=arr(s.jugs).length>0||arr(s.equipos).length>0;
   const th=k=>`<svg viewBox="0 0 120 112"><rect x="2" y="2" width="116" height="108" rx="9" fill="#d1d5db"/><rect x="9" y="9" width="92" height="6" rx="3" fill="#f3f4f6"/><circle cx="109" cy="12" r="3.5" fill="#f3f4f6"/>${k==='res'?[0,1].map(r=>[0,1].map(c=>`<rect x="${9+c*52}" y="${22+r*44}" width="${c?32:30}" height="13" fill="#f3f4f6"/><rect x="${c?45:41}" y="${22+r*44}" width="${c?14:16}" height="13" fill="#f3f4f6" transform="translate(${c*52},0)"/><rect x="${9+c*52}" y="${37+r*44}" width="48" height="13" fill="#f3f4f6"/>`).join('')).join(''):`<rect x="9" y="22" width="56" height="38" fill="#f3f4f6"/><rect x="68" y="22" width="43" height="38" fill="#f3f4f6"/><rect x="9" y="63" width="102" height="40" fill="#f3f4f6"/>${k==='edi'?'<path d="M96 70h8v8M93 81l9-9" stroke="#374151" stroke-width="2" fill="none"/><rect x="91" y="68" width="14" height="14" rx="2" fill="none" stroke="#374151" stroke-width="1.6"/>':''}`}</svg>`;
   modal(`<div class="spdh"><h2>Descargar PDF de la sesión</h2></div><p class="muted" style="text-align:center;margin-top:18px">¿Qué tipo de PDF quieres descargar?</p>
   <div class="pdfopts spo">${[['res','Resumido'],['ext','Extendido'],['edi','Editable'],['cam','Para el campo']].map(([k,l])=>`<button type="button" class="pdfo${k===typ?' on':''}" data-pt="${k}"${k==='edi'?' title="PDF con los textos editables: cámbialos con cualquier lector de PDF antes de imprimir"':''}>${th(k)}${k==='edi'?'<i class="pinfo">i</i>':''}<b>${l}</b></button>`).join('')}</div>
@@ -3658,7 +3681,10 @@ function summaryHTML(s,M,land){const ts=M.T.map(x=>x.t);const objs=topCount(ts.f
     ${as.length?`<div style="columns:2;margin-top:12px;font-size:11.5px;line-height:1.7">${[...S.jugadoras].sort(pSort).map(p=>`<div>${as.includes(p.id)?'<span style="color:#22c55e">●</span>':'<span style="color:#ef4444">●</span>'} ${esc(p.nombre)}${aus[p.id]?` <span style="color:#9ca3af">(${esc(aus[p.id])})</span>`:''}</div>`).join('')}</div>`:'<p class="lbl" style="color:#6b7280;margin-top:14px">No hay asistencia registrada para esta sesión</p>'}</div>`;
   const kps=`<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px"><div class="kp"><span>Tareas</span><b>${ts.length}</b></div><div class="kp"><span>Duración</span><b>${M.tot} min</b></div><div class="kp"><span>Jugadoras</span><b>${players}</b></div><div class="kp"><span>Espacio disponible</span><b>${s.campo==='medio'?'Medio campo':'Campo completo'}</b></div><div class="kp"><span>Dificultad media</span><b>${String(st.dif).replace(',','.')}${dots(st.dif)}</b></div><div class="kp"><span>Exigencia media</span><b>${String(st.exi)}${dots(st.exi)}</b></div></div>`;
   const tri=`<div style="display:grid;grid-template-columns:1fr 1fr ${land?'.66fr':'.8fr'};gap:16px"><div class="card"><h3>Contenidos más trabajados</h3>${bars(cons)}</div><div class="card"><h3>Objetivos más trabajados</h3>${bars(objs)}</div><div class="card"><h3>Materiales</h3>${matsOf(M.T).map(([i,n,c])=>`<div class="mat">${i} ${n}<b>${c}</b></div>`).join('')}</div></div>`;
-  const asg=`<div class="card" style="flex:1"><h3>Asignación de jugadores por tarea</h3><div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">${M.T.map((x,i)=>`<div class="asg"><h4>Tarea ${i+1}</h4>${teamsOf(x.t).slice(0,4).map(([col,n])=>`<div><i style="background:${col}"></i>—<em>0/${n}</em></div>`).join('')}</div>`).join('')}</div></div>`;
+    const asg=arr(s.equipos).length
+    ?`<div class="card" style="flex:1"><h3>Asignación de jugadoras por petos</h3><div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">${s.equipos.map(g=>{const nms=arr(g.ids).map(id=>(byId('jugadoras',id)||{}).nombre).filter(Boolean);return`<div class="asg"><h4><i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${esc(g.color)};margin-right:6px"></i>${esc(g.nombre)} (${nms.length})</h4><p style="margin:4px 0 0;font-size:11.5px;color:#111827;line-height:1.45">${nms.map(esc).join(', ')||'—'}</p></div>`}).join('')}</div></div>`
+    :`<div class="card" style="flex:1"><h3>Asignación de jugadores por tarea</h3><div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">${M.T.map((x,i)=>`<div class="asg"><h4>Tarea ${i+1}</h4>${teamsOf(x.t).slice(0,4).map(([col,n])=>`<div><i style="background:${col}"></i>—<em>0/${n}</em></div>`).join('')}</div>`).join('')}</div></div>`;
+
   return land?`<div style="position:absolute;top:136px;left:24px;right:24px;bottom:56px;display:grid;grid-template-columns:730px 1fr;gap:20px"><div style="display:flex;flex-direction:column;gap:16px">${tri}${asg}</div><div style="display:flex;flex-direction:column;gap:16px">${kps}${asis}</div></div>`
    :`<div style="position:absolute;top:110px;left:20px;right:20px;bottom:54px;display:flex;flex-direction:column;gap:14px">${tri}${kps}${asis}</div>`}
 function sesResPages(s){const M=sesMeta(s);const T=M.T;const groups=[];for(let i=0;i<Math.max(1,T.length);i+=4)groups.push(T.slice(i,i+4));const n=groups.length+1;
@@ -4198,12 +4224,12 @@ function themePanel(){const t=themeGet();return`<div class="panel" style="margin
 document.addEventListener('click',e=>{const b=e.target.closest('[data-theme]');if(!b)return;try{localStorage.setItem('ztheme',b.dataset.theme)}catch(_){}themeApply();render()});
 
 /* ---------- MODO CAMPO: LA SESIÓN TAREA A TAREA ---------- */
-   function makeTeamsModal(s){
+function makeTeamsModal(s){
   const hasAs=arr(s.asist).length>0;
   const baseP=(hasAs?S.jugadoras.filter(p=>arr(s.asist).includes(p.id)):S.jugadoras.filter(p=>(p.estado||'disponible')==='disponible')).sort(pSort);
   if(baseP.length<2){toast('Necesitas al menos 2 jugadoras disponibles o asistentes');return}
-  let nTeams=2,teams=[];
-  const cols=[['Peto Verde','#16a34a'],['Peto Naranja','#ea580c'],['Peto Azul','#2563eb'],['Peto Amarillo','#ca8a04']];
+  const cols=[['Peto Azul',PC.p1||'#2563eb'],['Peto Rojo',PC.p2||'#c8102e'],['Peto Morado',PC.p3||'#7c3aed'],['Peto Rosa',PC.p4||'#ec4899']];
+  let nTeams=arr(s.equipos).length>=2?arr(s.equipos).length:2,teams=[];
   const shuffle=a=>{const r=a.slice();for(let i=r.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[r[i],r[j]]=[r[j],r[i]]}return r};
   const build=()=>{
     teams=Array.from({length:nTeams},()=>[]);
@@ -4212,47 +4238,51 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-theme]');i
     const other=shuffle(baseP.filter(p=>!order.includes(p.pos||'MED')));
     const all=[...buckets.flat(),...other];
     let idx=0,dir=1;
-    all.forEach(p=>{
-      teams[idx].push(p);
-      idx+=dir;
-      if(idx>=nTeams){idx=nTeams-1;dir=-1}
-      else if(idx<0){idx=0;dir=1}
-    });
+    all.forEach(p=>{teams[idx].push(p);idx+=dir;if(idx>=nTeams){idx=nTeams-1;dir=-1}else if(idx<0){idx=0;dir=1}});
   };
-  build();
-  modal(`<div id="mktbox"></div>`,(r)=>{
+  if(arr(s.equipos).length>=2){
+    teams=s.equipos.map(g=>arr(g.ids).map(id=>byId('jugadoras',id)).filter(Boolean));
+  }else build();
+
+  modal('<div id="mktbox"></div>',(r,close)=>{
     const draw=()=>{
       const box=r.querySelector('#mktbox');
-      box.innerHTML=`<h2>⚖️ Equipos equilibrados</h2>
-      <p class="muted small" style="margin:0 0 10px">${baseP.length} jugadoras (${hasAs?'asistentes de la sesión':'plantilla disponible'}). Toca una jugadora para moverla al siguiente equipo.</p>
-      <div class="row" style="gap:6px;margin-bottom:12px;flex-wrap:wrap">
-        ${[2,3,4].map(n=>`<button type="button" class="btn sm${nTeams===n?' pri':''}" data-tn="${n}">${n} equipos</button>`).join('')}
-        <button type="button" class="btn sm" data-tsh style="margin-left:auto">🔀 Mezclar</button>
-        <button type="button" class="btn sm" data-tcp>📋 Copiar</button>
-      </div>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px">
-        ${teams.map((tm,ti)=>{const[nm,cl]=cols[ti]||['Equipo '+(ti+1),'#475569'];
-          return`<div style="border:1px solid var(--line);border-top:4px solid ${cl};border-radius:10px;padding:10px;background:var(--card)">
-            <div class="row" style="justify-content:space-between;margin-bottom:6px"><b style="color:${cl}">${nm}</b><span class="muted small">${tm.length} jug.</span></div>
-            <div style="display:flex;flex-direction:column;gap:4px">
-              ${tm.map(p=>`<button type="button" data-tmv="${ti}|${p.id}" style="text-align:left;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:7px;padding:5px 8px;font-size:13px;cursor:pointer;display:flex;justify-content:space-between;align-items:center"><span><b>${esc(p.nombre)}</b></span><span class="muted small">${esc(p.pos||'MED')}</span></button>`).join('')}
-            </div>
-          </div>`}).join('')}
-      </div>`;
+      const btns=[2,3,4].map(n=>'<button type="button" class="btn sm'+(nTeams===n?' pri':'')+'" data-tn="'+n+'">'+n+' equipos</button>').join('');
+      const cards=teams.map((tm,ti)=>{
+        const[nm,cl]=cols[ti]||['Equipo '+(ti+1),'#475569'];
+        const pls=tm.map(p=>'<button type="button" data-tmv="'+ti+'|'+p.id+'" style="text-align:left;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:7px;padding:5px 8px;font-size:13px;cursor:pointer;display:flex;justify-content:space-between;align-items:center"><span><b>'+esc(p.nombre)+'</b></span><span class="muted small">'+esc(p.pos||'MED')+'</span></button>').join('');
+        return'<div style="border:1px solid var(--line);border-top:4px solid '+cl+';border-radius:10px;padding:10px;background:var(--card)"><div class="row" style="justify-content:space-between;margin-bottom:6px"><b style="color:'+cl+'">'+nm+'</b><span class="muted small">'+tm.length+' jug.</span></div><div style="display:flex;flex-direction:column;gap:4px">'+pls+'</div></div>';
+      }).join('');
+      box.innerHTML='<h2>⚖️ Equipos equilibrados y petos</h2>'
+        +'<p class="muted small" style="margin:0 0 10px">'+baseP.length+' jugadoras ('+(hasAs?'asistentes de la sesión':'plantilla disponible')+'). Toca una jugadora para cambiarla de peto y pulsa Guardar para llevarlo al PDF.</p>'
+        +'<div class="row" style="gap:6px;margin-bottom:12px;flex-wrap:wrap">'+btns
+        +'<button type="button" class="btn sm" data-tsh style="margin-left:auto">🔀 Mezclar</button>'
+        +'<button type="button" class="btn sm" data-tcp>📋 Copiar</button>'
+        +'<button type="button" class="btn sm pri" data-tsave>💾 Guardar en sesión</button></div>'
+        +'<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px">'+cards+'</div>';
     };
     draw();
-    r.addEventListener('click',e=>{
+    r.addEventListener('click',async e=>{
       const tn=e.target.closest('[data-tn]');if(tn){nTeams=+tn.dataset.tn;build();draw();return}
       if(e.target.closest('[data-tsh]')){build();draw();return}
       const mv=e.target.closest('[data-tmv]');if(mv){const[ti,pid]=mv.dataset.tmv.split('|');const from=+ti,to=(from+1)%nTeams;const i=teams[from].findIndex(x=>x.id===pid);if(i>=0){const[p]=teams[from].splice(i,1);teams[to].push(p);draw()}return}
       if(e.target.closest('[data-tcp]')){
-        const txt=teams.map((tm,ti)=>`*${(cols[ti]||['Equipo '+(ti+1)])[0]} (${tm.length}):*\n`+tm.map(p=>`• ${p.nombre} (${p.pos||'MED'})`).join('\n')).join('\n\n');
-        copy(txt,'Equipos copiados al portapapeles','Copia los equipos');
+        const txt=teams.map((tm,ti)=>'*'+(cols[ti]||['Equipo '+(ti+1)])[0]+' ('+tm.length+'):*\n'+tm.map(p=>'• '+p.nombre+' ('+(p.pos||'MED')+')').join('\n')).join('\n\n');
+        copy(txt,'Equipos copiados al portapapeles','Copia los equipos');return;
+      }
+      if(e.target.closest('[data-tsave]')){
+        const curS=byId('sesiones',s.id)||s;
+        const eqData=teams.map((tm,ti)=>{const[nm,cl]=cols[ti]||['Equipo '+(ti+1),'#475569'];return{nombre:nm,color:cl,ids:tm.map(p=>p.id)}});
+        if(await save('sesiones',{...JSON.parse(JSON.stringify(curS)),equipos:eqData})){
+          toast('¡Equipos y petos guardados en la sesión y listos para el PDF!');
+          close();
+        }
       }
     });
   });
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-mkteams]');if(b){const s=byId('sesiones',b.dataset.mkteams);if(s)makeTeamsModal(s)}});
+
 
 function makeTeamsModal(s){
   const hasAs=arr(s.asist).length>0;
