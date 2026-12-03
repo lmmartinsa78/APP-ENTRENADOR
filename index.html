@@ -962,35 +962,38 @@ const PRO_PACKS = [
           'Comodín interior: aparecer a la espalda de los dos primeros acosadores.',
           'Reacción inmediata tras pérdida: cerrar líneas de pase interiores en 3 segundos.'
         ],
-        campo: 'half',
+        campo: 'medio',
         frames: [
-          [
-            {k:'z1',t:'z',x:12,y:14,w:44,h:76,c:'#16a34a'},
-            {k:'c1',t:'p',c:'#f59e0b',n:'C1',x:34,y:16},{k:'c2',t:'p',c:'#f59e0b',n:'C2',x:34,y:88},{k:'ci',t:'p',c:'#f59e0b',n:'CI',x:34,y:52},
-            {k:'a4',t:'p',c:'#16a34a',n:'4',x:16,y:34},{k:'a5',t:'p',c:'#16a34a',n:'5',x:52,y:34},
-            {k:'a8',t:'p',c:'#16a34a',n:'8',x:16,y:70},{k:'a10',t:'p',c:'#16a34a',n:'10',x:52,y:70},
-            {k:'r9',t:'p',c:'#dc2626',n:'9',x:28,y:28},{k:'r7',t:'p',c:'#dc2626',n:'7',x:44,y:42},
-            {k:'r11',t:'p',c:'#dc2626',n:'11',x:24,y:60},{k:'r6',t:'p',c:'#dc2626',n:'6',x:42,y:72},
-            {k:'bal',t:'b',x:34,y:20},{k:'ar1',t:'a',x1:34,y1:20,x2:17,y2:33,c:'#111'}
-          ],
-          [
-            {k:'z1',t:'z',x:12,y:14,w:44,h:76,c:'#16a34a'},
-            {k:'c1',t:'p',c:'#f59e0b',n:'C1',x:34,y:16},{k:'c2',t:'p',c:'#f59e0b',n:'C2',x:34,y:88},{k:'ci',t:'p',c:'#f59e0b',n:'CI',x:38,y:55},
-            {k:'a4',t:'p',c:'#16a34a',n:'4',x:14,y:38},{k:'a5',t:'p',c:'#16a34a',n:'5',x:54,y:38},
-            {k:'a8',t:'p',c:'#16a34a',n:'8',x:18,y:68},{k:'a10',t:'p',c:'#16a34a',n:'10',x:50,y:68},
-            {k:'r9',t:'p',c:'#dc2626',n:'9',x:20,y:35},{k:'r7',t:'p',c:'#dc2626',n:'7',x:42,y:46},
-            {k:'r11',t:'p',c:'#dc2626',n:'11',x:26,y:62},{k:'r6',t:'p',c:'#dc2626',n:'6',x:44,y:74},
-            {k:'bal',t:'b',x:16,y:38},{k:'ar2',t:'a',x1:16,y1:38,x2:36,y2:54,c:'#111'}
-          ],
-          [
-            {k:'z1',t:'z',x:12,y:14,w:44,h:76,c:'#16a34a'},
-            {k:'c1',t:'p',c:'#f59e0b',n:'C1',x:34,y:16},{k:'c2',t:'p',c:'#f59e0b',n:'C2',x:34,y:88},{k:'ci',t:'p',c:'#f59e0b',n:'CI',x:38,y:55},
-            {k:'a4',t:'p',c:'#16a34a',n:'4',x:14,y:42},{k:'a5',t:'p',c:'#16a34a',n:'5',x:54,y:42},
-            {k:'a8',t:'p',c:'#16a34a',n:'8',x:16,y:74},{k:'a10',t:'p',c:'#16a34a',n:'10',x:52,y:74},
-            {k:'r9',t:'p',c:'#dc2626',n:'9',x:26,y:40},{k:'r7',t:'p',c:'#dc2626',n:'7',x:42,y:52},
-            {k:'r11',t:'p',c:'#dc2626',n:'11',x:28,y:68},{k:'r6',t:'p',c:'#dc2626',n:'6',x:44,y:78},
-            {k:'bal',t:'b',x:34,y:84},{k:'ar3',t:'a',x1:38,y1:55,x2:34,y2:83,c:'#111'}
-          ]
+          { items: [
+            {k:'z1',t:'z',x:12,y:14,x2:56,y2:90,c:'rgba(255,255,255,.06)',dash:1},
+            {k:'mg1',t:'mg',x:10,y:52,r:90},{k:'mg2',t:'mg',x:58,y:52,r:-90},
+            {k:'c1',t:'n',s:'C1',x:34,y:16},{k:'c2',t:'n',s:'C2',x:34,y:88},{k:'ci',t:'n',s:'CI',x:34,y:52},
+            {k:'a4',t:'a',s:'4',x:16,y:34},{k:'a5',t:'a',s:'5',x:52,y:34},
+            {k:'a8',t:'a',s:'8',x:16,y:70},{k:'a10',t:'a',s:'10',x:52,y:70},
+            {k:'r9',t:'b',s:'9',x:28,y:28},{k:'r7',t:'b',s:'7',x:44,y:42},
+            {k:'r11',t:'b',s:'11',x:24,y:60},{k:'r6',t:'b',s:'6',x:42,y:72},
+            {k:'bal',t:'o',x:34,y:19},{k:'p1',t:'p',x:34,y:19,x2:17,y2:33}
+          ]},
+          { items: [
+            {k:'z1',t:'z',x:12,y:14,x2:56,y2:90,c:'rgba(255,255,255,.06)',dash:1},
+            {k:'mg1',t:'mg',x:10,y:52,r:90},{k:'mg2',t:'mg',x:58,y:52,r:-90},
+            {k:'c1',t:'n',s:'C1',x:34,y:16},{k:'c2',t:'n',s:'C2',x:34,y:88},{k:'ci',t:'n',s:'CI',x:38,y:55},
+            {k:'a4',t:'a',s:'4',x:14,y:38},{k:'a5',t:'a',s:'5',x:54,y:38},
+            {k:'a8',t:'a',s:'8',x:18,y:68},{k:'a10',t:'a',s:'10',x:50,y:68},
+            {k:'r9',t:'b',s:'9',x:20,y:35},{k:'r7',t:'b',s:'7',x:42,y:46},
+            {k:'r11',t:'b',s:'11',x:26,y:62},{k:'r6',t:'b',s:'6',x:44,y:74},
+            {k:'bal',t:'o',x:16,y:38},{k:'p2',t:'p',x:16,y:38,x2:37,y2:54},{k:'m1',t:'m',x:34,y:52,x2:38,y2:55}
+          ]},
+          { items: [
+            {k:'z1',t:'z',x:12,y:14,x2:56,y2:90,c:'rgba(255,255,255,.06)',dash:1},
+            {k:'mg1',t:'mg',x:10,y:52,r:90},{k:'mg2',t:'mg',x:58,y:52,r:-90},
+            {k:'c1',t:'n',s:'C1',x:34,y:16},{k:'c2',t:'n',s:'C2',x:34,y:88},{k:'ci',t:'n',s:'CI',x:38,y:55},
+            {k:'a4',t:'a',s:'4',x:14,y:42},{k:'a5',t:'a',s:'5',x:54,y:42},
+            {k:'a8',t:'a',s:'8',x:16,y:74},{k:'a10',t:'a',s:'10',x:52,y:74},
+            {k:'r9',t:'b',s:'9',x:26,y:40},{k:'r7',t:'b',s:'7',x:42,y:52},
+            {k:'r11',t:'b',s:'11',x:28,y:68},{k:'r6',t:'b',s:'6',x:44,y:78},
+            {k:'bal',t:'o',x:34,y:85},{k:'p3',t:'p',x:38,y:55,x2:34,y2:84}
+          ]}
         ]
       },
       {
@@ -1006,29 +1009,29 @@ const PRO_PACKS = [
           'Si el pase por fuera está tapado, buscar hombre libre por dentro de cara.',
           'Portera: ofrecer siempre apoyo por detrás de la línea de balón.'
         ],
-        campo: 'half',
+        campo: 'medio',
         frames: [
-          [
-            {k:'g1',t:'g',x:12,y:42,w:6,r:90},{k:'g2',t:'g',x:56,y:42,w:6,r:90},
-            {k:'a1',t:'p',c:'#1d4ed8',n:'1',x:34,y:95},{k:'a4',t:'p',c:'#16a34a',n:'4',x:20,y:82},{k:'a5',t:'p',c:'#16a34a',n:'5',x:48,y:82},
-            {k:'a6',t:'p',c:'#16a34a',n:'6',x:34,y:74},{k:'a2',t:'p',c:'#16a34a',n:'2',x:58,y:66},{k:'a3',t:'p',c:'#16a34a',n:'3',x:10,y:66},
-            {k:'r9',t:'p',c:'#dc2626',n:'9',x:34,y:66},{k:'r10',t:'p',c:'#dc2626',n:'10',x:34,y:56},{k:'r7',t:'p',c:'#dc2626',n:'7',x:50,y:58},{k:'r11',t:'p',c:'#dc2626',n:'11',x:18,y:58},
-            {k:'bal',t:'b',x:34,y:92},{k:'ar1',t:'a',x1:34,y1:92,x2:50,y2:80,c:'#111'}
-          ],
-          [
-            {k:'g1',t:'g',x:12,y:42,w:6,r:90},{k:'g2',t:'g',x:56,y:42,w:6,r:90},
-            {k:'a1',t:'p',c:'#1d4ed8',n:'1',x:34,y:95},{k:'a4',t:'p',c:'#16a34a',n:'4',x:16,y:80},{k:'a5',t:'p',c:'#16a34a',n:'5',x:52,y:80},
-            {k:'a6',t:'p',c:'#16a34a',n:'6',x:34,y:82},{k:'a2',t:'p',c:'#16a34a',n:'2',x:60,y:52},{k:'a3',t:'p',c:'#16a34a',n:'3',x:8,y:52},
-            {k:'r9',t:'p',c:'#dc2626',n:'9',x:44,y:74},{k:'r10',t:'p',c:'#dc2626',n:'10',x:34,y:62},{k:'r7',t:'p',c:'#dc2626',n:'7',x:54,y:54},{k:'r11',t:'p',c:'#dc2626',n:'11',x:20,y:54},
-            {k:'bal',t:'b',x:50,y:78},{k:'ar2',t:'a',x1:50,y1:78,x2:59,y2:46,c:'#111'}
-          ],
-          [
-            {k:'g1',t:'g',x:12,y:42,w:6,r:90},{k:'g2',t:'g',x:56,y:42,w:6,r:90},
-            {k:'a1',t:'p',c:'#1d4ed8',n:'1',x:34,y:95},{k:'a4',t:'p',c:'#16a34a',n:'4',x:16,y:78},{k:'a5',t:'p',c:'#16a34a',n:'5',x:52,y:78},
-            {k:'a6',t:'p',c:'#16a34a',n:'6',x:34,y:76},{k:'a2',t:'p',c:'#16a34a',n:'2',x:58,y:44},{k:'a3',t:'p',c:'#16a34a',n:'3',x:8,y:48},
-            {k:'r9',t:'p',c:'#dc2626',n:'9',x:46,y:72},{k:'r10',t:'p',c:'#dc2626',n:'10',x:38,y:60},{k:'r7',t:'p',c:'#dc2626',n:'7',x:54,y:49},{k:'r11',t:'p',c:'#dc2626',n:'11',x:22,y:52},
-            {k:'bal',t:'b',x:57,y:43}
-          ]
+          { items: [
+            {k:'mg1',t:'mg',x:12,y:42},{k:'mg2',t:'mg',x:56,y:42},
+            {k:'a1',t:'k',s:'1',x:34,y:96},{k:'a4',t:'a',s:'4',x:20,y:82},{k:'a5',t:'a',s:'5',x:48,y:82},
+            {k:'a6',t:'a',s:'6',x:34,y:74},{k:'a2',t:'a',s:'2',x:58,y:66},{k:'a3',t:'a',s:'3',x:10,y:66},
+            {k:'r9',t:'b',s:'9',x:34,y:66},{k:'r10',t:'b',s:'10',x:34,y:56},{k:'r7',t:'b',s:'7',x:50,y:58},{k:'r11',t:'b',s:'11',x:18,y:58},
+            {k:'bal',t:'o',x:34,y:93},{k:'p1',t:'p',x:34,y:93,x2:50,y2:80},{k:'m1',t:'m',x:34,y:74,x2:34,y2:82}
+          ]},
+          { items: [
+            {k:'mg1',t:'mg',x:12,y:42},{k:'mg2',t:'mg',x:56,y:42},
+            {k:'a1',t:'k',s:'1',x:34,y:96},{k:'a4',t:'a',s:'4',x:16,y:80},{k:'a5',t:'a',s:'5',x:52,y:80},
+            {k:'a6',t:'a',s:'6',x:34,y:82},{k:'a2',t:'a',s:'2',x:60,y:52},{k:'a3',t:'a',s:'3',x:8,y:52},
+            {k:'r9',t:'b',s:'9',x:44,y:74},{k:'r10',t:'b',s:'10',x:34,y:62},{k:'r7',t:'b',s:'7',x:54,y:54},{k:'r11',t:'b',s:'11',x:20,y:54},
+            {k:'bal',t:'o',x:50,y:78},{k:'p2',t:'p',x:50,y:78,x2:58,y2:46}
+          ]},
+          { items: [
+            {k:'mg1',t:'mg',x:12,y:42},{k:'mg2',t:'mg',x:56,y:42},
+            {k:'a1',t:'k',s:'1',x:34,y:96},{k:'a4',t:'a',s:'4',x:16,y:78},{k:'a5',t:'a',s:'5',x:52,y:78},
+            {k:'a6',t:'a',s:'6',x:34,y:76},{k:'a2',t:'a',s:'2',x:58,y:44},{k:'a3',t:'a',s:'3',x:8,y:48},
+            {k:'r9',t:'b',s:'9',x:46,y:72},{k:'r10',t:'b',s:'10',x:38,y:60},{k:'r7',t:'b',s:'7',x:54,y:49},{k:'r11',t:'b',s:'11',x:22,y:52},
+            {k:'bal',t:'o',x:57,y:43}
+          ]}
         ]
       }
     ]
@@ -1051,26 +1054,26 @@ const PRO_PACKS = [
           'Llegar en carrera al remate, nunca esperar el balón paradas en el área.',
           'Una jugadora siempre vigila el rechace en el borde del área (frontal).'
         ],
-        campo: 'half',
+        campo: 'medio',
         frames: [
-          [
-            {k:'r1',t:'p',c:'#1d4ed8',n:'1',x:34,y:96},{k:'r4',t:'p',c:'#dc2626',n:'4',x:26,y:82},{k:'r5',t:'p',c:'#dc2626',n:'5',x:42,y:82},
-            {k:'a8',t:'p',c:'#16a34a',n:'8',x:34,y:56},{k:'a10',t:'p',c:'#16a34a',n:'10',x:28,y:66},{k:'a9',t:'p',c:'#16a34a',n:'9',x:38,y:68},
-            {k:'a7',t:'p',c:'#16a34a',n:'7',x:58,y:64},{k:'a11',t:'p',c:'#16a34a',n:'11',x:10,y:64},
-            {k:'bal',t:'b',x:34,y:58},{k:'ar1',t:'a',x1:34,y1:58,x2:58,y2:80,c:'#111'}
-          ],
-          [
-            {k:'r1',t:'p',c:'#1d4ed8',n:'1',x:36,y:96},{k:'r4',t:'p',c:'#dc2626',n:'4',x:30,y:86},{k:'r5',t:'p',c:'#dc2626',n:'5',x:44,y:86},
-            {k:'a8',t:'p',c:'#16a34a',n:'8',x:36,y:74},{k:'a10',t:'p',c:'#16a34a',n:'10',x:24,y:84},{k:'a9',t:'p',c:'#16a34a',n:'9',x:42,y:88},
-            {k:'a7',t:'p',c:'#16a34a',n:'7',x:60,y:84},{k:'a11',t:'p',c:'#16a34a',n:'11',x:18,y:84},
-            {k:'bal',t:'b',x:58,y:84},{k:'ar2',t:'a',x1:58,y1:84,x2:35,y2:86,c:'#111'}
-          ],
-          [
-            {k:'r1',t:'p',c:'#1d4ed8',n:'1',x:32,y:96},{k:'r4',t:'p',c:'#dc2626',n:'4',x:30,y:88},{k:'r5',t:'p',c:'#dc2626',n:'5',x:42,y:88},
-            {k:'a8',t:'p',c:'#16a34a',n:'8',x:36,y:76},{k:'a10',t:'p',c:'#16a34a',n:'10',x:34,y:86},{k:'a9',t:'p',c:'#16a34a',n:'9',x:44,y:90},
-            {k:'a7',t:'p',c:'#16a34a',n:'7',x:58,y:86},{k:'a11',t:'p',c:'#16a34a',n:'11',x:22,y:88},
-            {k:'bal',t:'b',x:34,y:95},{k:'ar3',t:'a',x1:34,y1:86,x2:34,y2:96,c:'#dc2626'}
-          ]
+          { items: [
+            {k:'r1',t:'k',s:'1',x:34,y:97},{k:'r4',t:'b',s:'4',x:26,y:82},{k:'r5',t:'b',s:'5',x:42,y:82},
+            {k:'a8',t:'a',s:'8',x:34,y:56},{k:'a10',t:'a',s:'10',x:28,y:66},{k:'a9',t:'a',s:'9',x:38,y:68},
+            {k:'a7',t:'n',s:'7',x:58,y:64},{k:'a11',t:'n',s:'11',x:10,y:64},
+            {k:'bal',t:'o',x:34,y:58},{k:'p1',t:'p',x:34,y:58,x2:58,y2:80},{k:'m1',t:'m',x:58,y:64,x2:60,y2:84}
+          ]},
+          { items: [
+            {k:'r1',t:'k',s:'1',x:36,y:97},{k:'r4',t:'b',s:'4',x:30,y:86},{k:'r5',t:'b',s:'5',x:44,y:86},
+            {k:'a8',t:'a',s:'8',x:36,y:74},{k:'a10',t:'a',s:'10',x:24,y:84},{k:'a9',t:'a',s:'9',x:42,y:88},
+            {k:'a7',t:'n',s:'7',x:60,y:84},{k:'a11',t:'n',s:'11',x:18,y:84},
+            {k:'bal',t:'o',x:58,y:84},{k:'p2',t:'p',x:58,y:84,x2:35,y2:86}
+          ]},
+          { items: [
+            {k:'r1',t:'k',s:'1',x:32,y:97},{k:'r4',t:'b',s:'4',x:30,y:88},{k:'r5',t:'b',s:'5',x:42,y:88},
+            {k:'a8',t:'a',s:'8',x:36,y:76},{k:'a10',t:'a',s:'10',x:34,y:86},{k:'a9',t:'a',s:'9',x:44,y:90},
+            {k:'a7',t:'n',s:'7',x:58,y:86},{k:'a11',t:'n',s:'11',x:22,y:88},
+            {k:'bal',t:'o',x:34,y:96},{k:'p3',t:'p',x:34,y:86,x2:34,y2:97,c:'#d61f1f'}
+          ]}
         ]
       }
     ]
@@ -1093,29 +1096,29 @@ const PRO_PACKS = [
           'Tras recuperar, el primer pase debe buscar salir de la zona de densidad.',
           'Mantener menos de 25 metros entre la línea defensiva y las delanteras.'
         ],
-        campo: 'full',
+        campo: 'completo',
         frames: [
-          [
-            {k:'a4',t:'p',c:'#16a34a',n:'4',x:24,y:34},{k:'a5',t:'p',c:'#16a34a',n:'5',x:44,y:34},{k:'a6',t:'p',c:'#16a34a',n:'6',x:34,y:44},
-            {k:'a8',t:'p',c:'#16a34a',n:'8',x:20,y:52},{k:'a10',t:'p',c:'#16a34a',n:'10',x:48,y:52},{k:'a9',t:'p',c:'#16a34a',n:'9',x:34,y:62},
-            {k:'r4',t:'p',c:'#dc2626',n:'4',x:24,y:74},{k:'r5',t:'p',c:'#dc2626',n:'5',x:44,y:74},{k:'r6',t:'p',c:'#dc2626',n:'6',x:34,y:66},
-            {k:'r8',t:'p',c:'#dc2626',n:'8',x:22,y:56},{k:'r10',t:'p',c:'#dc2626',n:'10',x:46,y:56},{k:'r9',t:'p',c:'#dc2626',n:'9',x:34,y:48},
-            {k:'c1',t:'p',c:'#f59e0b',n:'C',x:8,y:52},{k:'c2',t:'p',c:'#f59e0b',n:'C',x:60,y:52},{k:'bal',t:'b',x:48,y:54}
-          ],
-          [
-            {k:'a4',t:'p',c:'#16a34a',n:'4',x:30,y:42},{k:'a5',t:'p',c:'#16a34a',n:'5',x:48,y:42},{k:'a6',t:'p',c:'#16a34a',n:'6',x:42,y:52},
-            {k:'a8',t:'p',c:'#16a34a',n:'8',x:34,y:60},{k:'a10',t:'p',c:'#16a34a',n:'10',x:52,y:62},{k:'a9',t:'p',c:'#16a34a',n:'9',x:44,y:70},
-            {k:'r4',t:'p',c:'#dc2626',n:'4',x:28,y:76},{k:'r5',t:'p',c:'#dc2626',n:'5',x:48,y:76},{k:'r6',t:'p',c:'#dc2626',n:'6',x:40,y:68},
-            {k:'r8',t:'p',c:'#dc2626',n:'8',x:30,y:62},{k:'r10',t:'p',c:'#dc2626',n:'10',x:50,y:64},{k:'r9',t:'p',c:'#dc2626',n:'9',x:38,y:50},
-            {k:'c1',t:'p',c:'#f59e0b',n:'C',x:8,y:52},{k:'c2',t:'p',c:'#f59e0b',n:'C',x:60,y:52},{k:'bal',t:'b',x:50,y:64},{k:'ar1',t:'a',x1:50,y1:64,x2:44,y2:71,c:'#111'}
-          ],
-          [
-            {k:'a4',t:'p',c:'#16a34a',n:'4',x:26,y:44},{k:'a5',t:'p',c:'#16a34a',n:'5',x:46,y:44},{k:'a6',t:'p',c:'#16a34a',n:'6',x:40,y:54},
-            {k:'a8',t:'p',c:'#16a34a',n:'8',x:30,y:64},{k:'a10',t:'p',c:'#16a34a',n:'10',x:50,y:68},{k:'a9',t:'p',c:'#16a34a',n:'9',x:38,y:78},
-            {k:'r4',t:'p',c:'#dc2626',n:'4',x:28,y:80},{k:'r5',t:'p',c:'#dc2626',n:'5',x:46,y:80},{k:'r6',t:'p',c:'#dc2626',n:'6',x:38,y:72},
-            {k:'r8',t:'p',c:'#dc2626',n:'8',x:32,y:66},{k:'r10',t:'p',c:'#dc2626',n:'10',x:48,y:68},{k:'r9',t:'p',c:'#dc2626',n:'9',x:36,y:54},
-            {k:'c1',t:'p',c:'#f59e0b',n:'C',x:8,y:52},{k:'c2',t:'p',c:'#f59e0b',n:'C',x:60,y:52},{k:'bal',t:'b',x:38,y:82}
-          ]
+          { items: [
+            {k:'a4',t:'a',s:'4',x:24,y:34},{k:'a5',t:'a',s:'5',x:44,y:34},{k:'a6',t:'a',s:'6',x:34,y:44},
+            {k:'a8',t:'a',s:'8',x:20,y:52},{k:'a10',t:'a',s:'10',x:48,y:52},{k:'a9',t:'a',s:'9',x:34,y:62},
+            {k:'r4',t:'b',s:'4',x:24,y:74},{k:'r5',t:'b',s:'5',x:44,y:74},{k:'r6',t:'b',s:'6',x:34,y:66},
+            {k:'r8',t:'b',s:'8',x:22,y:56},{k:'r10',t:'b',s:'10',x:46,y:56},{k:'r9',t:'b',s:'9',x:34,y:48},
+            {k:'c1',t:'n',s:'C',x:8,y:52},{k:'c2',t:'n',s:'C',x:60,y:52},{k:'bal',t:'o',x:48,y:54}
+          ]},
+          { items: [
+            {k:'a4',t:'a',s:'4',x:30,y:42},{k:'a5',t:'a',s:'5',x:48,y:42},{k:'a6',t:'a',s:'6',x:42,y:52},
+            {k:'a8',t:'a',s:'8',x:34,y:60},{k:'a10',t:'a',s:'10',x:52,y:62},{k:'a9',t:'a',s:'9',x:44,y:70},
+            {k:'r4',t:'b',s:'4',x:28,y:76},{k:'r5',t:'b',s:'5',x:48,y:76},{k:'r6',t:'b',s:'6',x:40,y:68},
+            {k:'r8',t:'b',s:'8',x:30,y:62},{k:'r10',t:'b',s:'10',x:50,y:64},{k:'r9',t:'b',s:'9',x:38,y:50},
+            {k:'c1',t:'n',s:'C',x:8,y:52},{k:'c2',t:'n',s:'C',x:60,y:52},{k:'bal',t:'o',x:50,y:64},{k:'p1',t:'p',x:50,y:64,x2:44,y2:71}
+          ]},
+          { items: [
+            {k:'a4',t:'a',s:'4',x:26,y:44},{k:'a5',t:'a',s:'5',x:46,y:44},{k:'a6',t:'a',s:'6',x:40,y:54},
+            {k:'a8',t:'a',s:'8',x:30,y:64},{k:'a10',t:'a',s:'10',x:50,y:68},{k:'a9',t:'a',s:'9',x:38,y:78},
+            {k:'r4',t:'b',s:'4',x:28,y:80},{k:'r5',t:'b',s:'5',x:46,y:80},{k:'r6',t:'b',s:'6',x:38,y:72},
+            {k:'r8',t:'b',s:'8',x:32,y:66},{k:'r10',t:'b',s:'10',x:48,y:68},{k:'r9',t:'b',s:'9',x:36,y:54},
+            {k:'c1',t:'n',s:'C',x:8,y:52},{k:'c2',t:'n',s:'C',x:60,y:52},{k:'bal',t:'o',x:38,y:82}
+          ]}
         ]
       }
     ]
@@ -1138,29 +1141,29 @@ const PRO_PACKS = [
           'Jugadora de frontal: perfilada para finalizar de primeras o cortar contraataque.',
           'Vigilancias defensivas: marcar siempre a las delanteras rivales descolgadas.'
         ],
-        campo: 'half',
+        campo: 'medio',
         frames: [
-          [
-            {k:'a7',t:'p',c:'#16a34a',n:'7',x:66,y:98},{k:'a9',t:'p',c:'#16a34a',n:'9',x:34,y:84},{k:'a5',t:'p',c:'#16a34a',n:'5',x:30,y:82},
-            {k:'a4',t:'p',c:'#16a34a',n:'4',x:38,y:82},{k:'a10',t:'p',c:'#16a34a',n:'10',x:24,y:84},{k:'a8',t:'p',c:'#16a34a',n:'8',x:34,y:72},
-            {k:'a2',t:'p',c:'#16a34a',n:'2',x:24,y:54},{k:'a3',t:'p',c:'#16a34a',n:'3',x:44,y:54},
-            {k:'r1',t:'p',c:'#1d4ed8',n:'1',x:34,y:97},{k:'r4',t:'p',c:'#dc2626',n:'4',x:36,y:88},{k:'r5',t:'p',c:'#dc2626',n:'5',x:30,y:88},
-            {k:'bal',t:'b',x:66,y:97},{k:'ar1',t:'d',x1:34,y1:84,x2:44,y2:92,c:'#f59e0b'}
-          ],
-          [
-            {k:'a7',t:'p',c:'#16a34a',n:'7',x:66,y:98},{k:'a9',t:'p',c:'#16a34a',n:'9',x:44,y:92},{k:'a5',t:'p',c:'#16a34a',n:'5',x:34,y:88},
-            {k:'a4',t:'p',c:'#16a34a',n:'4',x:38,y:86},{k:'a10',t:'p',c:'#16a34a',n:'10',x:22,y:90},{k:'a8',t:'p',c:'#16a34a',n:'8',x:34,y:76},
-            {k:'a2',t:'p',c:'#16a34a',n:'2',x:24,y:54},{k:'a3',t:'p',c:'#16a34a',n:'3',x:44,y:54},
-            {k:'r1',t:'p',c:'#1d4ed8',n:'1',x:34,y:97},{k:'r4',t:'p',c:'#dc2626',n:'4',x:40,y:90},{k:'r5',t:'p',c:'#dc2626',n:'5',x:28,y:90},
-            {k:'bal',t:'b',x:44,y:91},{k:'ar2',t:'a',x1:66,y1:98,x2:35,y2:90,c:'#111'}
-          ],
-          [
-            {k:'a7',t:'p',c:'#16a34a',n:'7',x:62,y:92},{k:'a9',t:'p',c:'#16a34a',n:'9',x:44,y:93},{k:'a5',t:'p',c:'#16a34a',n:'5',x:34,y:90},
-            {k:'a4',t:'p',c:'#16a34a',n:'4',x:38,y:88},{k:'a10',t:'p',c:'#16a34a',n:'10',x:22,y:91},{k:'a8',t:'p',c:'#16a34a',n:'8',x:34,y:78},
-            {k:'a2',t:'p',c:'#16a34a',n:'2',x:24,y:54},{k:'a3',t:'p',c:'#16a34a',n:'3',x:44,y:54},
-            {k:'r1',t:'p',c:'#1d4ed8',n:'1',x:33,y:97},{k:'r4',t:'p',c:'#dc2626',n:'4',x:40,y:91},{k:'r5',t:'p',c:'#dc2626',n:'5',x:28,y:91},
-            {k:'bal',t:'b',x:35,y:96}
-          ]
+          { items: [
+            {k:'a7',t:'a',s:'7',x:66,y:98},{k:'a9',t:'a',s:'9',x:34,y:84},{k:'a5',t:'a',s:'5',x:30,y:82},
+            {k:'a4',t:'a',s:'4',x:38,y:82},{k:'a10',t:'a',s:'10',x:24,y:84},{k:'a8',t:'a',s:'8',x:34,y:72},
+            {k:'a2',t:'a',s:'2',x:24,y:54},{k:'a3',t:'a',s:'3',x:44,y:54},
+            {k:'r1',t:'k',s:'1',x:34,y:97},{k:'r4',t:'b',s:'4',x:36,y:88},{k:'r5',t:'b',s:'5',x:30,y:88},
+            {k:'bal',t:'o',x:66,y:97},{k:'m1',t:'m',x:34,y:84,x2:44,y2:92}
+          ]},
+          { items: [
+            {k:'a7',t:'a',s:'7',x:66,y:98},{k:'a9',t:'a',s:'9',x:44,y:92},{k:'a5',t:'a',s:'5',x:34,y:88},
+            {k:'a4',t:'a',s:'4',x:38,y:86},{k:'a10',t:'a',s:'10',x:22,y:90},{k:'a8',t:'a',s:'8',x:34,y:76},
+            {k:'a2',t:'a',s:'2',x:24,y:54},{k:'a3',t:'a',s:'3',x:44,y:54},
+            {k:'r1',t:'k',s:'1',x:34,y:97},{k:'r4',t:'b',s:'4',x:40,y:90},{k:'r5',t:'b',s:'5',x:28,y:90},
+            {k:'bal',t:'o',x:44,y:91},{k:'p1',t:'p',x:66,y:98,x2:35,y2:90}
+          ]},
+          { items: [
+            {k:'a7',t:'a',s:'7',x:62,y:92},{k:'a9',t:'a',s:'9',x:44,y:93},{k:'a5',t:'a',s:'5',x:34,y:90},
+            {k:'a4',t:'a',s:'4',x:38,y:88},{k:'a10',t:'a',s:'10',x:22,y:91},{k:'a8',t:'a',s:'8',x:34,y:78},
+            {k:'a2',t:'a',s:'2',x:24,y:54},{k:'a3',t:'a',s:'3',x:44,y:54},
+            {k:'r1',t:'k',s:'1',x:33,y:97},{k:'r4',t:'b',s:'4',x:40,y:91},{k:'r5',t:'b',s:'5',x:28,y:91},
+            {k:'bal',t:'o',x:35,y:97}
+          ]}
         ]
       }
     ]
@@ -1191,41 +1194,7 @@ function proPacksModal(){
   });
 }
 document.addEventListener('click',e=>{if(e.target.closest('[data-propacks]'))proPacksModal()});
-
-
-function proPacksModal(){
-  modal(`<h2>📥 Catálogo Profesional de Tareas (UEFA / RFEF)</h2>
-  <p class="muted small" style="margin:0 0 12px">Cada tarea incluye descripción metodológica completa, reglas de provocación, consignas clave y pizarra animada en 3 pasos.</p>
-  <div style="display:flex;flex-direction:column;gap:10px">
-    ${PRO_PACKS.map(pk=>`<div class="box" style="margin:0">
-      <div class="row" style="justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap">
-        <div style="flex:1;min-width:220px"><b>${esc(pk.titulo)}</b><div class="muted small">${esc(pk.desc)}</div>
-        <div style="margin-top:6px;display:flex;flex-direction:column;gap:2px">${pk.tareas.map(t=>`<span class="small">• <b>${esc(t.nombre)}</b> (${t.dur}′ · ${esc(t.espacio)})</span>`).join('')}</div></div>
-        <button type="button" class="btn pri sm" data-impk="${pk.id}">＋ Importar (${pk.tareas.length} tareas)</button>
-      </div>
-    </div>`).join('')}
-  </div>
-  <div class="row end" style="margin-top:14px"><button type="button" class="btn pri" data-impk="ALL">📥 Importar catálogo completo (${PRO_PACKS.reduce((a,b)=>a+b.tareas.length,0)} tareas)</button></div>`,(r,close)=>{
-    r.addEventListener('click',async e=>{
-const b=e.target.closest('[data-impk]');if(!b)return;
-const pid=b.dataset.impk;
-const list=pid==='ALL'?PRO_PACKS.flatMap(p=>p.tareas):(PRO_PACKS.find(p=>p.id===pid)||{}).tareas||[];
-if(!list.length)return;
-b.disabled=true;b.textContent='Importando…';
-let n=0;
-for(const t of list){
-  const ex=S.tareas.find(x=>x.nombre===t.nombre);
-  await save('tareas',{...JSON.parse(JSON.stringify(t)),id:ex?ex.id:uid(),uefapro:true,creado:ex?ex.creado:Date.now()});
-  n++;
-}
-close();
-toast(n?'¡'+n+' tareas profesionales añadidas a tu biblioteca!':'Estas tareas ya estaban en tu biblioteca');
-});
-});
-}
-document.addEventListener('click',e=>{if(e.target.closest('[data-propacks]'))proPacksModal()});
-
-   function buildSmartTask(promptTxt,opts={}){
+function buildSmartTask(promptTxt,opts={}){
   const q=String(promptTxt||'').trim(),ql=q.toLowerCase();
   const isAbp=/c[oó]rner|falta|saque|penalti|abp|bal[oó]n parado/.test(ql);
   const isFin=/finaliz|remat|gol|centr|oleada|tiro|porter[ií]a/.test(ql);
@@ -1239,8 +1208,8 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-propacks]'))pro
   const jug=Math.min(22,Math.max(4,opts.jug||(n1+n2+nC)));
   const dur=opts.dur||(isAbp?15:isFin?18:20);
   const tipo=isAbp?'ABP':isFin?'Finalización':isPres?'Presión':isTrans?'Transiciones':isSal?'Salida de balón':isRondo?'Juego de posición':'Técnico-táctico';
-  const campo=(isTrans||jug>=14)?'full':'half';
-  const esp=opts.esp||(isRondo?(jug<=8?'16 × 14 m':'24 × 20 m'):isFin?'40 × 35 m':campo==='full'?'55 × 42 m':'42 × 36 m');
+  const campo=(isTrans||jug>=14)?'completo':'medio';
+  const esp=opts.esp||(isRondo?(jug<=8?'16 × 14 m':'24 × 20 m'):isFin?'40 × 35 m':campo==='completo'?'55 × 42 m':'42 × 36 m');
   const exi=isTrans||isPres?8:isAbp?4:7;
   const dif=isSal||isRondo?8:7;
   const trab=isAbp?'8 repeticiones por perfil (4′ descanso activo)':dur>=20?'3 series × 5′30″ (1′30″ rec.)':'3 series × 4′ (1′15″ rec.)';
@@ -1262,17 +1231,22 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-propacks]'))pro
   }
 
   const pA=[],pB=[];
-  for(let k=0;k<Math.min(n1,7);k++)pA.push({t:'p',c:'#16a34a',n:String(k+2),x:16+((k*13)%38),y:34+((k*11)%36)});
-  for(let k=0;k<Math.min(n2,7);k++)pB.push({t:'p',c:'#dc2626',n:String(k+4),x:20+((k*12)%34),y:42+((k*13)%38)});
-  for(let k=0;k<Math.min(nC,3);k++)pA.push({t:'p',c:'#f59e0b',n:'C'+(k+1),x:k===0?34:k===1?12:56,y:k===0?22:55});
+  for(let k=0;k<Math.min(n1,7);k++)pA.push({k:'pa'+k,t:'a',s:String(k+2),x:16+((k*13)%38),y:34+((k*11)%36)});
+  for(let k=0;k<Math.min(n2,7);k++)pB.push({k:'pb'+k,t:'b',s:String(k+4),x:20+((k*12)%34),y:42+((k*13)%38)});
+  for(let k=0;k<Math.min(nC,3);k++)pA.push({k:'pc'+k,t:'n',s:'C'+(k+1),x:k===0?34:k===1?12:56,y:k===0?22:55});
 
-  const f1={items:[...pA,...pB,{t:'b',x:pA[0]?pA[0].x:34,y:pA[0]?pA[0].y+3:36}]};
-  const f2={items:[...pA.map((p,idx)=>({...p,x:Math.min(60,Math.max(8,p.x+(idx%2?4:-4))),y:Math.min(92,Math.max(14,p.y+5))})),...pB.map((p,idx)=>({...p,x:Math.min(60,Math.max(8,p.x+(idx%2?3:-3))),y:Math.min(92,Math.max(14,p.y+3))})),{t:'b',x:pA[1]?pA[1].x+4:42,y:pA[1]?pA[1].y+5:52}]};
-  const f3={items:[...pA.map((p,idx)=>({...p,x:Math.min(60,Math.max(8,p.x+(idx%2?-3:5))),y:Math.min(92,Math.max(14,p.y+9))})),...pB.map((p,idx)=>({...p,x:Math.min(60,Math.max(8,p.x+(idx%2?-2:4))),y:Math.min(92,Math.max(14,p.y+6))})),{t:'b',x:pA[2]?pA[2].x+5:34,y:isFin?92:74}]};
+  const bx1=pA[0]?pA[0].x:34,by1=pA[0]?pA[0].y+3:36;
+  const bx2=pA[1]?pA[1].x+4:42,by2=pA[1]?pA[1].y+5:52;
+  const bx3=pA[2]?pA[2].x+5:34,by3=isFin?95:74;
+
+  const f1={items:[...pA,...pB,{k:'bal',t:'o',x:bx1,y:by1},{k:'ar1',t:'p',x:bx1,y:by1,x2:bx2,y2:by2}]};
+  const f2={items:[...pA.map((p,idx)=>({...p,x:Math.min(60,Math.max(8,p.x+(idx%2?4:-4))),y:Math.min(92,Math.max(14,p.y+5))})),...pB.map((p,idx)=>({...p,x:Math.min(60,Math.max(8,p.x+(idx%2?3:-3))),y:Math.min(92,Math.max(14,p.y+3))})),{k:'bal',t:'o',x:bx2,y:by2},{k:'ar2',t:'p',x:bx2,y:by2,x2:bx3,y2:by3}]};
+  const f3={items:[...pA.map((p,idx)=>({...p,x:Math.min(60,Math.max(8,p.x+(idx%2?-3:5))),y:Math.min(92,Math.max(14,p.y+9))})),...pB.map((p,idx)=>({...p,x:Math.min(60,Math.max(8,p.x+(idx%2?-2:4))),y:Math.min(92,Math.max(14,p.y+6))})),{k:'bal',t:'o',x:bx3,y:by3}]};
 
   const title=q.charAt(0).toUpperCase()+q.slice(1);
   return{nombre:title,tipos:[tipo],dur,espacio:esp,jugadoras:jug,exi,dif,trabajo:trab,material:mat,descripcion:desc,consignas:cons,campo,frames:[f1,f2,f3]};
 }
+
 
 function aiTaskModal(){
   modal('<h2>✨ Generador Inteligente de Tareas</h2>'
