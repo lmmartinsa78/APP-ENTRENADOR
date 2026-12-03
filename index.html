@@ -1184,7 +1184,7 @@ await save('tareas',{...JSON.parse(JSON.stringify(t)),id:uid(),creado:Date.now()
 n++;
 }
 close();
-toast(n?¡${n} tareas profesionales añadidas a tu biblioteca!:'Estas tareas ya estaban en tu biblioteca');
+toast(n?'¡'+n+' tareas profesionales añadidas a tu biblioteca!':'Estas tareas ya estaban en tu biblioteca');
 });
 });
 }
