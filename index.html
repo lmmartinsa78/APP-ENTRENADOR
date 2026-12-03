@@ -1179,11 +1179,11 @@ if(!list.length)return;
 b.disabled=true;b.textContent='Importando…';
 let n=0;
 for(const t of list){
-if(S.tareas.some(x=>x.nombre===t.nombre))continue;
-const ex=S.tareas.find(x=>x.nombre===t.nombre);
-await save('tareas',{...JSON.parse(JSON.stringify(t)),id:ex?ex.id:uid(),uefapro:true,creado:ex?ex.creado:Date.now()});
+  const ex=S.tareas.find(x=>x.nombre===t.nombre);
+  await save('tareas',{...JSON.parse(JSON.stringify(t)),id:ex?ex.id:uid(),uefapro:true,creado:ex?ex.creado:Date.now()});
+  n++;
+}
 
-n++;
 }
 close();
 toast(n?'¡'+n+' tareas profesionales añadidas a tu biblioteca!':'Estas tareas ya estaban en tu biblioteca');
