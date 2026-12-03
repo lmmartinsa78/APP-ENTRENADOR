@@ -4258,7 +4258,8 @@ function makeTeamsModal(s){
   const hasAs=arr(s.asist).length>0;
   const baseP=(hasAs?S.jugadoras.filter(p=>arr(s.asist).includes(p.id)):S.jugadoras.filter(p=>(p.estado||'disponible')==='disponible')).sort(pSort);
   if(baseP.length<2){toast('Necesitas al menos 2 jugadoras disponibles o asistentes');return}
-  const cols=[['Peto Azul',PC.p1||'#2563eb'],['Peto Rojo',PC.p2||'#c8102e'],['Peto Morado',PC.p3||'#7c3aed'],['Peto Rosa',PC.p4||'#ec4899']];
+  const cols=[['Peto Verde','#16a34a'],['Peto Naranja','#ea580c'],['Peto Azul','#2563eb'],['Peto Amarillo','#ca8a04']];
+
   let nTeams=arr(s.equipos).length>=2?arr(s.equipos).length:2,teams=[];
   const shuffle=a=>{const r=a.slice();for(let i=r.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[r[i],r[j]]=[r[j],r[i]]}return r};
   const build=()=>{
@@ -6054,6 +6055,11 @@ function iniciarSesion() {
     err.style.display = "block";
   });
 }
+   if(Array.isArray(window.PRO_PACKS)){
+  const sP=new Set();
+  for(let i=PRO_PACKS.length-1;i>=0;i--){if(sP.has(PRO_PACKS[i].id))PRO_PACKS.splice(i,1);else sP.add(PRO_PACKS[i].id)}
+}
+
 </script>
 </body>
 </html>
