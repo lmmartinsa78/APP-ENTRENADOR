@@ -5699,7 +5699,19 @@ function migrateSamples(){if(MIGR||!db||!LIB.length||!LIBOK||mode!=='db')return;
   Object.entries(M).forEach(([k,b])=>{const t=R.tareas.find(x=>x.id===k),L=LIB.find(x=>x.id===b);if(t&&L&&/^Tarea de ejemplo|fotograma a fotograma/.test(String(t.descripcion||''))&&!(String(t.descripcion||'').includes('Cómo se desarrolla'))){const{lib,id,favs,...d}=JSON.parse(JSON.stringify(L));save('tareas',{...d,id:k,creada:t.creada||1})}});
   MIGR=true}
 let LIBOK=false,libDone;const libFull=new Promise(r=>libDone=r);
-const libSet=d=>{const A=arr(d).map(x=>({...x,lib:1}));LIB=A.filter(x=>!x.oculta);LIBH=A.filter(x=>x.oculta)};
+const libSet=d=>{
+  const seen=new Set();
+  const A=arr(d).map(x=>({...x,lib:1}));
+  LIB=A.filter(x=>{
+    if(x.oculta)return false;
+    const key=String(x.nombre||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');
+    if(!key||key.length<6||seen.has(key))return false;
+    if(!Array.isArray(x.pizarra)||x.pizarra.length<4)return false;
+    seen.add(key);
+    return true;
+  });
+  LIBH=A.filter(x=>!LIB.includes(x));
+};
 const libFallback=()=>fetch('biblioteca.json?v='+DATAV,{cache:'no-cache'}).then(r=>r.ok?r.json():[]).then(d=>{libSet(d);LIBOK=true;libDone();migrateSamples();render()}).catch(()=>{});
 fetch('biblioteca_idx.json?v='+DATAV,{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{libSet(d);render();
   const M=new Map(LIB.concat(LIBH).map(x=>[x.id,x]));
