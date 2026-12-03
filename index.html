@@ -694,7 +694,7 @@ const R={};COLS.forEach(c=>R[c]=[]);
 let CUR=(()=>{try{return localStorage.getItem('zctx')||'main'}catch(_){return'main'}})();
 const cfgId=()=>CUR==='main'?'equipo':CUR;
 function scope(c){S[c]=SCOPED.includes(c)?R[c].filter(x=>(x.ctx||'main')===CUR):R[c].slice()}
-function ctxList(){const L=[{id:'main',...(R.config.find(x=>x.id==='equipo')||{})}].concat(R.config.filter(x=>String(x.id).startsWith('ctx_')));return L.map(d=>({id:d.id,nombre:d.nombre||DEF.nombre,categoria:d.categoria||DEF.categoria,temporada:d.temporada||DEF.temporada,escudo:d.escudo||'',creado:d.creado||0}))}
+function ctxList(){const L=[{...(R.config.find(x=>x.id==='equipo')||{}),id:'main'}].concat(R.config.filter(x=>String(x.id).startsWith('ctx_')));return L.map(d=>({id:d.id,nombre:d.nombre||DEF.nombre,categoria:d.categoria||DEF.categoria,temporada:d.temporada||DEF.temporada,escudo:d.escudo||'',creado:d.creado||0}))}
 function setCtx(id){CUR=id;try{localStorage.setItem('zctx',id)}catch(_){}COLS.forEach(scope);AJ=null;if(typeof applyCfg==='function')applyCfg();render()}
 const TIPOS=['Evoluciones','Ruedas de pase','Rondos','Circuito técnico','Posesiones','Juegos de posición complejos','Partidos reducidos','Circuitos físicos','Partido libre','Juegos de posición simple','Partidos condicionados','Finalizaciones','Hábitos defensivos','Enfrentamientos','Juegos lúdicos'];
 const TIPOS_ALL=[...TIPOS,'ABP','Calentamiento','Vuelta a la calma'];
