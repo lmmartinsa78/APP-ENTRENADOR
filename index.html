@@ -1089,7 +1089,61 @@ const PRO_PACKS = [
       }
     ]
   },
-  {
+    {
+    id: 'pack_presion',
+    titulo: '3. Presión Tras Pérdida y Transiciones',
+    desc: 'Activación inmediata al perder el balón, basculación en bloque y contraataque vertical.',
+    tareas: [
+      {
+        nombre: 'Partido Condicionado 6v6 + 2 Comodines (Presión 5 Segundos)',
+        tipos: ['Transiciones', 'Presión'],
+        dur: 22, series: 3, min: 6, descanso: 1.5, espacio: '55x42m', jugadoras: 14, exigencia: 4, dificultad: 3,
+        material: '2 porterías reglamentarias con porteras, 14 petos, balones',
+        descripcion: 'Partido en espacio reducido dividido en 3 carriles verticales para entrenar la activación tras pérdida.\nOrganización: 2 equipos de 6 jugadoras (azules y rojas) + 2 comodines exteriores en bandas (amarillas) en zona central de 55×42 m.\nDesarrollo: Si el equipo que pierde el balón logra recuperarlo en menos de 5 segundos en campo rival y finaliza, el gol vale doble.\nReglas: Todo el equipo atacante debe superar la línea divisoria del campo para validar el gol (bloque corto).',
+        consignas: [
+          'La jugadora más cercana al balón acosa al instante; las dos siguientes cierran líneas de pase.',
+          'Bascular todo el bloque hacia el carril del balón dejando libre el lado alejado.',
+          'Tras recuperar, el primer pase debe buscar salir de la zona de densidad.',
+          'Mantener menos de 25 metros entre la línea defensiva y las delanteras.'
+        ],
+        prog: [
+          {t:'Simplificar',d:'Añadir un tercer comodín interior para facilitar la conservación.'},
+          {t:'Complejidad',d:'Limitar a 2 toques obligatorios tras recuperar el balón.'},
+          {t:'Competitividad',d:'Robo antes de 5 segundos con tiro a puerta suma 2 puntos.'}
+        ],
+        ficha: {
+          fase:'Transición ataque-defensa', principio:'Presión tras pérdida', md:'MD-3',
+          duracion:'3 × 6′ (desc. 1.5′) = 21′', rpe:'8/10', densidad:'6′:1.5′',
+          errores:[
+            'Solo presiona la jugadora más cercana mientras el resto retrocede.',
+            'Dejar abiertos los carriles interiores por falta de basculación.',
+            'Perder el balón recién recuperado por precipitación en el primer pase.'
+          ]
+        },
+        campo: 'completo',
+        pizarra: [
+          {t:'z',x:25,y:13,x2:80,y2:55,k:'x0'},{t:'l',x:52.5,y:13,x2:52.5,y2:55,k:'x1'},
+          {t:'g',x:25,y:34,r:90,k:'g1'},{t:'g',x:80,y:34,r:-90,k:'g2'},
+          {t:'n',x:52.5,y:11,k:'p_c1',s:'1'},{t:'n',x:52.5,y:57,k:'p_c2',s:'2'},
+          {t:'a',x:34,y:24,k:'p_a1',s:'1'},{t:'a',x:34,y:44,k:'p_a2',s:'2'},{t:'a',x:44,y:34,k:'p_a3',s:'3'},
+          {t:'a',x:52,y:22,k:'p_a4',s:'4'},{t:'a',x:52,y:46,k:'p_a5',s:'5'},{t:'a',x:62,y:34,k:'p_a6',s:'6'},
+          {t:'b',x:71,y:24,k:'p_b1',s:'1'},{t:'b',x:71,y:44,k:'p_b2',s:'2'},{t:'b',x:64,y:26,k:'p_b3',s:'3'},
+          {t:'b',x:57,y:24,k:'p_b4',s:'4'},{t:'b',x:57,y:42,k:'p_b5',s:'5'},{t:'b',x:48,y:34,k:'p_b6',s:'6'},
+          {t:'o',x:53.2,y:22.8,k:'ball'}
+        ],
+        anim: {
+          steps: [
+            {ar:[{t:'p',x:53.2,y:22.8,x2:61,y2:33},{t:'m',x:57,y:24,x2:61,y2:31}],mv:{ball:[60.5,32.5],p_b4:[61,31],p_b3:[63,29],p_b6:[55,34]}},
+            {ar:[{t:'p',x:60.5,y:32.5,x2:48.5,y2:34.5},{t:'m',x:48,y:34,x2:38,y2:30}],mv:{ball:[39,30.5],p_b6:[38,30],p_b5:[46,42]}},
+            {ar:[{t:'p',x:39,y:30.5,x2:26,y2:33.5}],mv:{ball:[26,33.5]}},
+            {ar:[],mv:{p_a4:[52,22],p_a6:[62,34],p_b3:[64,26],p_b4:[57,24],p_b5:[57,42],p_b6:[48,34],ball:[53.2,22.8]}}
+          ]
+        }
+      }
+    ]
+  },
+
+   {
     id: 'pack_abp',
     titulo: '3. Acciones a Balón Parado (ABP)',
     desc: 'Jugadas ensayadas de córner ofensivo y defensa combinada de saque de esquina.',
