@@ -1189,6 +1189,77 @@ toast(n?'¡'+n+' tareas profesionales añadidas a tu biblioteca!':'Estas tareas 
 });
 }
 document.addEventListener('click',e=>{if(e.target.closest('[data-propacks]'))proPacksModal()});
+   function buildSmartTask(promptTxt,opts={}){
+  const q=String(promptTxt||'').trim(),ql=q.toLowerCase();
+  const isAbp=/c[oó]rner|falta|saque|penalti|abp|bal[oó]n parado/.test(ql);
+  const isFin=/finaliz|remat|gol|centr|oleada|tiro|porter[ií]a/.test(ql);
+  const isPres=/presi[oó]n|tras p[eé]rdida|repliegue|bascul|defens/.test(ql);
+  const isTrans=/transici|contraataque|ida y vuelta/.test(ql);
+  const isRondo=/rondo|posesi[oó]n|conservaci|comod[ií]n|3er hombre|tercer hombre/.test(ql);
+  const isSal=/salida|inicio|lavolpiana|construcci/.test(ql);
+
+  const mVs=ql.match(/(\d+)\s*(?:v|vs|contra)\s*(\d+)(?:\s*\+\s*(\d+))?/);
+  const n1=mVs?+mVs[1]:4,n2=mVs?+mVs[2]:4,nC=mVs&&mVs[3]?+mVs[3]:(isRondo?2:0);
+  const jug=Math.min(22,Math.max(4,opts.jug||(n1+n2+nC)));
+  const dur=opts.dur||(isAbp?15:isFin?18:20);
+  const tipo=isAbp?'ABP':isFin?'Finalización':isPres?'Presión':isTrans?'Transiciones':isSal?'Salida de balón':isRondo?'Juego de posición':'Técnico-táctico';
+  const campo=(isTrans||jug>=14)?'full':'half';
+  const esp=opts.esp||(isRondo?(jug<=8?'16 × 14 m':'24 × 20 m'):isFin?'40 × 35 m':campo==='full'?'55 × 42 m':'42 × 36 m');
+  const exi=isTrans||isPres?8:isAbp?4:7;
+  const dif=isSal||isRondo?8:7;
+  const trab=isAbp?'8 repeticiones por perfil (4′ descanso activo)':dur>=20?'3 series × 5′30″ (1′30″ rec.)':'3 series × 4′ (1′15″ rec.)';
+  const mat=isAbp?'Portería reglamentaria, 8 balones, petos':isFin?'Portería reglamentaria, 10 balones, conos, petos':'12 conos, '+jug+' petos (2 colores), 6 balones';
+
+  let desc='',cons=[];
+  if(isAbp){
+    desc='Tarea estructurada de acción a balón parado basada en: '+q+'.\n\nDesarrollo metodológico:\n1. Posicionamiento inicial en zonas de remate y bloqueo.\n2. Ejecución de movimientos de arrastre al primer palo a la señal de la lanzadora.\n3. Ataque explosivo a zona de remate y ocupación de rechace en frontal.\n4. Vigilancias defensivas activas para evitar transiciones.';
+    cons=['No iniciar la carrera antes de la señal de la lanzadora.','Atacar el balón en carrera con determinación, nunca paradas.','Ocupar siempre frontal del área para segundas jugadas.','Mantener dos jugadoras en vigilancia defensiva sobre delanteras rivales.'];
+  } else if(isFin){
+    desc='Situación ofensiva orientada a la finalización: '+q+'.\n\nReglas de provocación:\n• Máximo 8-10 segundos desde que el balón cruza línea de medios hasta el remate.\n• Ocupación obligatoria de primer palo, segundo palo y punto de penalti.\n• Si la defensa recupera, dispone de pase rápido a zona de seguridad para puntuar.';
+    cons=['Levantar la cabeza antes del último pase o centro al área.','Evitar que dos rematadoras ocupen el mismo carril de remate.','Perfilarse hacia portería en el primer control orientado.','Finalizar jugada siempre para evitar contraataques rivales.'];
+  } else if(isPres||isTrans){
+    desc='Ejercicio dinámico de intensidad competitiva: '+q+'.\n\nReglas de provocación:\n• Al perder el balón, el equipo dispone de 5 segundos para recuperarlo en campo contrario (gol doble si marca tras robo rápido).\n• Obligación de mantener el bloque corto (menos de 25 metros entre líneas).';
+    cons=['La jugadora más cercana acosa al instante; las compañeras cierran líneas de pase.','Bascular en bloque hacia el carril del balón sin dejar espacios interiores.','Tras recuperar, asegurar el primer pase fuera de la zona de presión.','Comunicación constante entre línea defensiva y mediocampo.'];
+  } else {
+    desc='Tarea posicional diseñada para trabajar: '+q+'.\n\nReglas de provocación:\n• Limitación a 2 toques en zona de iniciación para fomentar velocidad de circulación.\n• Puntuación extra al conectar con jugadora libre a la espalda de la línea de presión.\n• Transición inmediata hacia mini-porterías o zonas de progresión tras recuperación.';
+    cons=['Perfilarse a tres cuartos antes de recibir para ver ambos lados del campo.','Fijar con conducción a la rival más cercana antes de soltar el pase.','Ofrecer líneas de pase diagonales constantes por delante y detrás del balón.','Reacción inmediata tras pérdida para impedir el primer pase rival.'];
+  }
+
+  const pA=[],pB=[];
+  for(let k=0;k<Math.min(n1,7);k++)pA.push({t:'p',c:'#16a34a',n:String(k+2),x:16+((k*13)%38),y:34+((k*11)%36)});
+  for(let k=0;k<Math.min(n2,7);k++)pB.push({t:'p',c:'#dc2626',n:String(k+4),x:20+((k*12)%34),y:42+((k*13)%38)});
+  for(let k=0;k<Math.min(nC,3);k++)pA.push({t:'p',c:'#f59e0b',n:'C'+(k+1),x:k===0?34:k===1?12:56,y:k===0?22:55});
+
+  const f1={items:[...pA,...pB,{t:'b',x:pA[0]?pA[0].x:34,y:pA[0]?pA[0].y+3:36}]};
+  const f2={items:[...pA.map((p,idx)=>({...p,x:Math.min(60,Math.max(8,p.x+(idx%2?4:-4))),y:Math.min(92,Math.max(14,p.y+5))})),...pB.map((p,idx)=>({...p,x:Math.min(60,Math.max(8,p.x+(idx%2?3:-3))),y:Math.min(92,Math.max(14,p.y+3))})),{t:'b',x:pA[1]?pA[1].x+4:42,y:pA[1]?pA[1].y+5:52}]};
+  const f3={items:[...pA.map((p,idx)=>({...p,x:Math.min(60,Math.max(8,p.x+(idx%2?-3:5))),y:Math.min(92,Math.max(14,p.y+9))})),...pB.map((p,idx)=>({...p,x:Math.min(60,Math.max(8,p.x+(idx%2?-2:4))),y:Math.min(92,Math.max(14,p.y+6))})),{t:'b',x:pA[2]?pA[2].x+5:34,y:isFin?92:74}]};
+
+  const title=q.charAt(0).toUpperCase()+q.slice(1);
+  return{nombre:title,tipos:[tipo],dur,espacio:esp,jugadoras:jug,exi,dif,trabajo:trab,material:mat,descripcion:desc,consignas:cons,campo,frames:[f1,f2,f3]};
+}
+
+function aiTaskModal(){
+  modal('<h2>✨ Generador Inteligente de Tareas</h2>'
+  +'<p class="muted small" style="margin:0 0 10px">Describe el objetivo o estructura (ej.: <i>"Rondo 5v2 + 2 comodines para salida de balón a 2 toques"</i> o <i>"Oleada 3v2 de finalización tras centro lateral"</i>) y se generará la ficha completa con pizarra animada.</p>'
+  +'<form class="form" id="aitf">'
+  +'<label class="full">¿Qué quieres entrenar hoy?<textarea name="q" required rows="3" placeholder="Escribe aquí la idea del ejercicio, situación numérica (ej. 4v4+2) y objetivo táctico..."></textarea></label>'
+  +'<label>Duración (min)<input name="dur" type="number" min="5" max="60" value="18"></label>'
+  +'<label>Nº Jugadoras<input name="jug" type="number" min="2" max="24" placeholder="Automático"></label>'
+  +'<label>Espacio<input name="esp" placeholder="Ej. 30 × 25 m"></label>'
+  +'<div class="row end full" style="gap:8px"><button type="button" class="btn" data-aic>Cancelar</button><button type="submit" class="btn pri">✨ Generar y guardar tarea</button></div>'
+  +'</form>',(r,close)=>{
+    r.querySelector('[data-aic]').onclick=close;
+    r.querySelector('#aitf').onsubmit=async e=>{
+      e.preventDefault();
+      const f=e.target,q=fv(f,'q');if(!q)return;
+      const t=buildSmartTask(q,{dur:num(fv(f,'dur'))||18,jug:num(fv(f,'jug'))||0,esp:fv(f,'esp')});
+      const obj={...t,id:uid(),creado:Date.now()};
+      if(await save('tareas',obj)){close();toast('¡Tarea generada con pizarra animada!');if(typeof showTask==='function')showTask(obj.id)}
+    };
+  });
+}
+document.addEventListener('click',e=>{if(e.target.closest('[data-aitask]'))aiTaskModal()});
+
   function vTareas(){
   FV=favs();const abp=fT.tab==='abp';
   let src=fT.src==='pro'?allT().filter(t=>t.pro):fT.src==='mine'?S.tareas:fT.src==='fav'?allT().filter(t=>FV.has(t.id)):allT();
