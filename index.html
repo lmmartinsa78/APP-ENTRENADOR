@@ -2367,6 +2367,70 @@ function aiTaskModal(){
 }
 document.addEventListener('click',e=>{if(e.target.closest('[data-aitask]'))aiTaskModal()});
 
+function buildAbpDiagram(nombre){
+  const q=String(nombre||'').toLowerCase();
+  const isDef=/defens|mixt|zonal|despej|marca/.test(q);
+  const isFalta=/falta|tiro libre|barrera/.test(q);
+  const isBanda=/banda|saque/.test(q);
+  let piz=[],steps=[];
+  if(isDef){
+    piz=[
+      {t:'k',x:52.5,y:3.7,k:'p_gk'},{t:'b',x:58,y:6.5,k:'p_z1',s:'4'},{t:'b',x:52.5,y:6.5,k:'p_z2',s:'5'},{t:'b',x:47,y:6.5,k:'p_z3',s:'6'},
+      {t:'b',x:61,y:12,k:'p_m1',s:'2'},{t:'b',x:55,y:13,k:'p_m2',s:'3'},{t:'b',x:49,y:13,k:'p_m3',s:'8'},{t:'b',x:52.5,y:36,k:'p_dc',s:'9'},
+      {t:'a',x:103.5,y:1.5,k:'p_lz',s:'7'},{t:'a',x:60,y:14,k:'p_a1',s:'9'},{t:'a',x:54,y:15,k:'p_a2',s:'4'},{t:'a',x:48,y:15,k:'p_a3',s:'5'},
+      {t:'o',x:102.5,y:2.2,k:'ball'}
+    ];
+    steps=[
+      {ar:[{t:'p',x:102.5,y:2.2,x2:58,y2:8}],mv:{ball:[58,8],p_z1:[58,8],p_a1:[58,10]}},
+      {ar:[{t:'p',x:58,y:8,x2:53,y2:35.5}],mv:{ball:[53,35.5],p_dc:[53,36]}},
+      {ar:[{t:'d',x:53,y:35.5,x2:52.5,y2:48}],mv:{ball:[52.5,48],p_dc:[52.5,47]}},
+      {ar:[],mv:{p_z1:[58,6.5],p_dc:[52.5,36],ball:[102.5,2.2]}}
+    ];
+  }else if(isFalta){
+    piz=[
+      {t:'a',x:22,y:16,k:'p_lz',s:'10'},{t:'a',x:44,y:21,k:'p_a1',s:'9'},{t:'a',x:50,y:21,k:'p_a2',s:'4'},
+      {t:'a',x:57,y:21,k:'p_a3',s:'5'},{t:'a',x:63,y:21,k:'p_a4',s:'7'},{t:'a',x:52.5,y:29,k:'p_fr',s:'8'},
+      {t:'a',x:38,y:44,k:'p_v1',s:'2'},{t:'a',x:67,y:44,k:'p_v2',s:'3'},
+      {t:'k',x:52.5,y:3.7,k:'p_gk'},{t:'b',x:46,y:15,k:'p_b1',s:'4'},{t:'b',x:55,y:15,k:'p_b2',s:'5'},
+      {t:'o',x:23.2,y:15.5,k:'ball'}
+    ];
+    steps=[
+      {ar:[{t:'m',x:44,y:21,x2:46,y2:10},{t:'m',x:57,y:21,x2:61,y2:11}],mv:{p_a1:[46,10],p_a3:[61,11],p_b1:[45,11]}},
+      {ar:[{t:'p',x:23.2,y:15.5,x2:60.5,y2:11}],mv:{ball:[60.5,11]}},
+      {ar:[{t:'p',x:60.5,y:11,x2:53.5,y2:2}],mv:{ball:[53.5,2]}},
+      {ar:[],mv:{p_a1:[44,21],p_a3:[57,21],p_b1:[46,15],ball:[23.2,15.5]}}
+    ];
+  }else if(isBanda){
+    piz=[
+      {t:'a',x:104.5,y:24,k:'p_lz',s:'2'},{t:'a',x:88,y:20,k:'p_a1',s:'7'},{t:'a',x:86,y:30,k:'p_a2',s:'8'},
+      {t:'a',x:62,y:16,k:'p_a3',s:'9'},{t:'a',x:54,y:18,k:'p_a4',s:'10'},
+      {t:'k',x:52.5,y:3.7,k:'p_gk'},{t:'b',x:84,y:19,k:'p_b1',s:'3'},{t:'b',x:82,y:28,k:'p_b2',s:'6'},{t:'b',x:58,y:14,k:'p_b3',s:'4'},
+      {t:'o',x:103.5,y:24,k:'ball'}
+    ];
+    steps=[
+      {ar:[{t:'m',x:88,y:20,x2:92,y2:12},{t:'p',x:103.5,y:24,x2:87,y2:29}],mv:{ball:[87,29],p_a1:[92,12],p_b1:[89,14]}},
+      {ar:[{t:'p',x:87,y:29,x2:91.5,y2:12.5}],mv:{ball:[91.5,12.5],p_a3:[56,11]}},
+      {ar:[{t:'p',x:91.5,y:12.5,x2:56.5,y2:11}],mv:{ball:[56.5,11]}},
+      {ar:[],mv:{p_a1:[88,20],p_a3:[62,16],p_b1:[84,19],ball:[103.5,24]}}
+    ];
+  }else{
+    piz=[
+      {t:'a',x:103.5,y:1.5,k:'p_lz',s:'7'},{t:'a',x:56,y:18,k:'p_a1',s:'9'},{t:'a',x:47,y:20,k:'p_a2',s:'5'},
+      {t:'a',x:54,y:22,k:'p_a3',s:'4'},{t:'a',x:41,y:18,k:'p_a4',s:'10'},{t:'a',x:52.5,y:28,k:'p_fr',s:'8'},
+      {t:'a',x:36,y:44,k:'p_v1',s:'2'},{t:'a',x:68,y:44,k:'p_v2',s:'3'},
+      {t:'k',x:52.5,y:3.7,k:'p_gk'},{t:'b',x:57,y:10,k:'p_b1',s:'4'},{t:'b',x:48,y:11,k:'p_b2',s:'5'},
+      {t:'o',x:102.5,y:2.2,k:'ball'}
+    ];
+    steps=[
+      {ar:[{t:'m',x:56,y:18,x2:64,y2:8},{t:'m',x:47,y:20,x2:52.5,y2:12}],mv:{p_a1:[64,8],p_a2:[52.5,12],p_a3:[55,13]}},
+      {ar:[{t:'p',x:102.5,y:2.2,x2:53.5,y2:11.5}],mv:{ball:[53.5,11.5]}},
+      {ar:[{t:'p',x:53.5,y:11.5,x2:51.5,y2:1.5}],mv:{ball:[51.5,1.5]}},
+      {ar:[],mv:{p_a1:[56,18],p_a2:[47,20],p_a3:[54,22],ball:[102.5,2.2]}}
+    ];
+  }
+  return{pizarra:piz,frames:framesOf({pizarra:piz,anim:{steps}}).map(f=>({items:f}))};
+}
+
 async function importTasksJson(file){
   if(!file)return;
   try{
@@ -2379,20 +2443,26 @@ async function importTasksJson(file){
       if(!item||!item.nombre)continue;
       const clean=JSON.parse(JSON.stringify(item));
       delete clean.id;delete clean.lib;delete clean.favs;delete clean.uefapro;delete clean.ia;
+      if(!Array.isArray(clean.tipos)||!clean.tipos.length)clean.tipos=['ABP'];
+      if(clean.tipos.includes('ABP'))clean.tipo='ABP';
       if(clean.anim&&Array.isArray(clean.anim.steps)){
         clean.frames=framesOf(clean).map(f=>({items:f}));
         delete clean.anim;
+      }else if(!Array.isArray(clean.pizarra)||!clean.pizarra.length){
+        const gen=buildAbpDiagram(clean.nombre+' '+(clean.descripcion||''));
+        clean.pizarra=gen.pizarra;clean.frames=gen.frames;clean.campo='medio';
       }
-      if(!Array.isArray(clean.tipos)||!clean.tipos.length)clean.tipos=['ABP'];
-      await save('tareas',{...clean,id:uid(),creado:Date.now()});
+      const ex=S.tareas.find(x=>x.nombre===clean.nombre&&!x.uefapro&&!x.ia);
+      await save('tareas',{...clean,id:ex?ex.id:uid(),creado:ex?ex.creado:Date.now()});
       n++;
     }
-    toast(n?'¡'+n+' tareas importadas correctamente!':'No se importó ninguna tarea nueva');
+    toast(n?'¡'+n+' tareas actualizadas con pizarra y animación en Creadas por mí!':'No se importó ninguna tarea nueva');
   }catch(err){
     console.error(err);
     toast('Error al leer el archivo JSON. Revisa que tenga formato válido.');
   }
 }
+
 document.addEventListener('click',e=>{
   if(!e.target.closest('[data-impjson]'))return;
   const inp=document.createElement('input');
