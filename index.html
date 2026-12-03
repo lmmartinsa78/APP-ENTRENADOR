@@ -2378,7 +2378,7 @@ async function importTasksJson(file){
     for(const item of list){
       if(!item||!item.nombre)continue;
       const clean=JSON.parse(JSON.stringify(item));
-      delete clean.id;delete clean.lib;delete clean.favs;
+      delete clean.id;delete clean.lib;delete clean.favs;delete clean.uefapro;delete clean.ia;
       if(clean.anim&&Array.isArray(clean.anim.steps)){
         clean.frames=framesOf(clean).map(f=>({items:f}));
         delete clean.anim;
