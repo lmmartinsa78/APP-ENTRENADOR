@@ -712,6 +712,57 @@ const subtipoABP=t=>{
   }
   return'Córner ofensivo';
 };
+   function ensureUefaPro(t){
+  if(!t||t._uefaNorm)return t;
+  const jug=t.jugadoras||12,esp=t.espacio||(t.campo==='medio'?'Medio campo':'45x35m'),tp=tiposOf(t)[0]||'Táctico';
+  const raw=String(t.descripcion||'')
+    .replace(/Desarrollo sincronizado con la animaci[oó]n:\s*/gi,'')
+    .replace(/•\s*(Fotograma|Posta|Fase)\s*\d+[^:]*:\s*/gi,'• ')
+    .trim();
+  const obj=arr(t.objetivos).length?'\n\nObjetivos tácticos:\n'+arr(t.objetivos).map(o=>'• '+o).join('\n'):'';
+  if(!raw.includes('Organización:')){
+    t.descripcion=`Organización:\nEjercicio estructurado de ${tp.toLowerCase()} para ${jug} jugadoras en ${esp}, con reparto posicional por demarcaciones y zonas de referencia delimitadas en el campo.\n\nDesarrollo:\n${raw||'Circulación dinámica y toma de decisiones ajustada a los principios tácticos de la tarea, manteniendo ritmo competitivo, amplitud y continuidad en las acciones.'}${obj}\n\nReglas de provocación y puntuación:\n• Máxima velocidad de circulación y perfilación previa antes de recibir.\n• Activación inmediata en los primeros 3 segundos tras pérdida o recuperación.\n• Puntuación doble al cumplir el principio táctico principal de la tarea.`;
+  }
+  if(!t.series)t.series=t.dur>=20?3:4;
+  if(!t.min)t.min=t.dur>=20?5:3.5;
+  if(!t.descanso)t.descanso=1.5;
+  if(!t.material)t.material=(t.campo==='medio'?'Portería reglamentaria, ':'')+'Conos x8, Aro, Balón, Colores de petos 2';
+  if(!Array.isArray(t.consignas)||t.consignas.length<3){
+    t.consignas=[
+      'Orientar el cuerpo antes de recibir para dominar visualmente ambos costados del juego.',
+      'Fijar con conducción o amago a la defensora más cercana antes de soltar el pase.',
+      'Ofrecer líneas de pase diagonales escalonadas a distinta altura por delante y detrás del balón.',
+      'Tras pérdida, reacción inmediata de las jugadoras más próximas para presionar o replegar en bloque.'
+    ];
+  }
+  if(!Array.isArray(t.prog)||t.prog.length<3){
+    t.prog=[
+      {t:'Simplificar',d:'Ampliar las dimensiones del espacio efectivo o añadir un comodín interior de apoyo.'},
+      {t:'Complejidad',d:'Limitar a 2 toques obligatorios o exigir pase al primer toque en zonas interiores.'},
+      {t:'Competitividad',d:'Establecer puntuación doble al enlazar el principio táctico principal sin perder posesión.'}
+    ];
+  }
+  const isDef=/defens|presi[oó]n|repliegue|bascul/i.test(tp+t.nombre);
+  const isFin=/finaliz|remat|gol|abp|c[oó]rner|falta/i.test(tp+t.nombre);
+  t.ficha=Object.assign({
+    fase:isDef?'Defensa organizada':isFin?'Finalización':'Ataque organizado',
+    principio:tp+' · Perfilación, amplitud y tercer hombre',
+    md:isFin?'MD-2 o MD-1':'MD-4 o MD-3',
+    duracion:t.series+' × '+t.min+'′ (desc. '+t.descanso+'′) = '+(t.dur||18)+'′',
+    rpe:(num(t.exigencia)>=4?'8/10':num(t.exigencia)===3?'7/10':'6/10'),
+    densidad:t.min+'′:'+t.descanso+'′'
+  },t.ficha||{});
+  if(!Array.isArray(t.ficha.errores)||t.ficha.errores.length<3){
+    t.ficha.errores=[
+      'Recibir parada de espaldas sin escanear previamente el espacio libre.',
+      'Acumular demasiadas jugadoras en el mismo carril reduciendo ángulos de pase.',
+      'Pases flojos o telegrafiados que permiten anticipar a las defensoras.'
+    ];
+  }
+  t._uefaNorm=1;
+  return t;
+}
+
 const isABP=t=>!!(t.abp||tiposOf(t).some(x=>x==='ABP'||x==='Balón parado (ABP)'||ABP_TIPOS.includes(x)));
 
 const POS={POR:'Porteras',DEF:'Defensas',MED:'Centrocampistas',DEL:'Delanteras'};
@@ -728,7 +779,7 @@ const num=v=>{const n=parseFloat(v);return isNaN(n)?0:n};
 let LIB=[],LIBH=[];
 const favs=()=>new Set(arr((S.config.find(x=>x.id==='fav')||{}).ids));
 async function toggleFav(id){const f=favs();f.has(id)?f.delete(id):f.add(id);await save('config',{id:'fav',ids:[...f]});if(!db)render()}
-const allT=()=>S.tareas.concat(LIB);
+const allT=()=>[...S.tareas,...LIB].map(ensureUefaPro);
 const byId=(c,id)=>S[c].find(x=>x.id===id)||(c==='tareas'?(LIB.find(x=>x.id===id)||LIBH.find(x=>x.id===id)):undefined);
 const arr=v=>Array.isArray(v)?v:[];
 const durT=t=>{const s=num(t.series)||1;return s*num(t.min)+(s-1)*num(t.descanso)};
