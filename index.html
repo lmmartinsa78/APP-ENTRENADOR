@@ -5870,7 +5870,7 @@ function render(){applyCfg();if(typeof trashPurge==='function')setTimeout(()=>tr
   if(aid){const el=document.getElementById(aid);if(el){el.focus();try{el.setSelectionRange(pos,pos)}catch(_){}}}}
 addEventListener('hashchange',()=>{render();scrollTo(0,0)});
 document.addEventListener('input',e=>{if(e.target.id==='tq'){fT.q=e.target.value;fT.n=24;render()}});
-document.addEventListener('change',e=>{if(e.target.id==='tt'){fT.tipo=e.target.value;fT.n=24;render()}if(e.target.id==='to'){fT.ord=e.target.value;fT.n=24;render()}if(e.target.id==='ts2'){fT.src=e.target.value;fT.n=24;render()}if(e.target.id==='tj'){fT.jug=e.target.value;fT.n=24;render()}});
+document.addEventListener('change',e=>{if(e.target.id==='tt'){fT.tipo=e.target.value;fT.n=24;render()}if(e.target.id==='tmd'){fT.md=e.target.value;fT.n=24;render()}if(e.target.id==='to'){fT.ord=e.target.value;fT.n=24;render()}if(e.target.id==='ts2'){fT.src=e.target.value;fT.n=24;render()}if(e.target.id==='tj'){fT.jug=e.target.value;fT.n=24;render()}});
 async function copy(txt,msg,title='Copia el texto'){try{await navigator.clipboard.writeText(txt);toast(msg)}catch(_){modal(`<h2>${esc(title)}</h2><p class="muted small">Selecciona todo el texto y cópialo.</p><textarea style="min-height:260px">${esc(txt)}</textarea>`)}}
 async function csvOut(rows,name){const txt='\ufeff'+rows.map(r=>r.map(v=>{v=String(v??'');return/[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(';')).join('\r\n');const ok=await download(name,txt);if(ok)toast('Tabla descargada: ábrela con Excel');if(ok===null)copy(rows.map(r=>r.join('\t')).join('\n'),'Tabla copiada: pégala en Excel','Copia la tabla')}
 document.addEventListener('click',e=>{
