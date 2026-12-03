@@ -712,57 +712,101 @@ const subtipoABP=t=>{
   }
   return'Córner ofensivo';
 };
-   function ensureUefaPro(t){
+function detectThemePro(t){
+  const s=(String(t.nombre||'')+' '+tiposOf(t).join(' ')+' '+String(t.descripcion||'')).toLowerCase();
+  if(/f[ií]sico|circuito|velocidad|resistencia|fuerza|pliometr|sprint|intermitente/.test(s))return'fisico';
+  if(/finaliz|remat|gol|centr|oleada|tiro|pared|porter[ií]a/.test(s))return'fin';
+  if(/presi[oó]n|pressing|repliegue|bascul|defens|inferioridad|cobertura/.test(s))return'pres';
+  if(/salida|inicio|lavolpiana|construcci|saque de puerta/.test(s))return'sal';
+  if(/transici|contraataque|ida y vuelta|segunda jugada|robo/.test(s))return'trans';
+  return'rondo';
+}
+
+function ensureUefaPro(t){
   if(!t||t._uefaNorm)return t;
   const jug=t.jugadoras||12,esp=t.espacio||(t.campo==='medio'?'Medio campo':'45x35m'),tp=tiposOf(t)[0]||'Táctico';
+  const th=detectThemePro(t);
   const raw=String(t.descripcion||'')
     .replace(/Desarrollo sincronizado con la animaci[oó]n:\s*/gi,'')
     .replace(/•\s*(Fotograma|Posta|Fase)\s*\d+[^:]*:\s*/gi,'• ')
     .trim();
-  const obj=arr(t.objetivos).length?'\n\nObjetivos tácticos:\n'+arr(t.objetivos).map(o=>'• '+o).join('\n'):'';
-  if(!raw.includes('Organización:')){
-    t.descripcion=`Organización:\nEjercicio estructurado de ${tp.toLowerCase()} para ${jug} jugadoras en ${esp}, con reparto posicional por demarcaciones y zonas de referencia delimitadas en el campo.\n\nDesarrollo:\n${raw||'Circulación dinámica y toma de decisiones ajustada a los principios tácticos de la tarea, manteniendo ritmo competitivo, amplitud y continuidad en las acciones.'}${obj}\n\nReglas de provocación y puntuación:\n• Máxima velocidad de circulación y perfilación previa antes de recibir.\n• Activación inmediata en los primeros 3 segundos tras pérdida o recuperación.\n• Puntuación doble al cumplir el principio táctico principal de la tarea.`;
-  }
-  if(!t.series)t.series=t.dur>=20?3:4;
-  if(!t.min)t.min=t.dur>=20?5:3.5;
-  if(!t.descanso)t.descanso=1.5;
-  if(!t.material)t.material=(t.campo==='medio'?'Portería reglamentaria, ':'')+'Conos x8, Aro, Balón, Colores de petos 2';
-  if(!Array.isArray(t.consignas)||t.consignas.length<3){
-    t.consignas=[
-      'Orientar el cuerpo antes de recibir para dominar visualmente ambos costados del juego.',
-      'Fijar con conducción o amago a la defensora más cercana antes de soltar el pase.',
-      'Ofrecer líneas de pase diagonales escalonadas a distinta altura por delante y detrás del balón.',
-      'Tras pérdida, reacción inmediata de las jugadoras más próximas para presionar o replegar en bloque.'
-    ];
-  }
-  if(!Array.isArray(t.prog)||t.prog.length<3){
-    t.prog=[
-      {t:'Simplificar',d:'Ampliar las dimensiones del espacio efectivo o añadir un comodín interior de apoyo.'},
-      {t:'Complejidad',d:'Limitar a 2 toques obligatorios o exigir pase al primer toque en zonas interiores.'},
-      {t:'Competitividad',d:'Establecer puntuación doble al enlazar el principio táctico principal sin perder posesión.'}
-    ];
-  }
-  const isDef=/defens|presi[oó]n|repliegue|bascul/i.test(tp+t.nombre);
-  const isFin=/finaliz|remat|gol|abp|c[oó]rner|falta/i.test(tp+t.nombre);
-  t.ficha=Object.assign({
-    fase:isDef?'Defensa organizada':isFin?'Finalización':'Ataque organizado',
-    principio:tp+' · Perfilación, amplitud y tercer hombre',
-    md:isFin?'MD-2 o MD-1':'MD-4 o MD-3',
-    duracion:t.series+' × '+t.min+'′ (desc. '+t.descanso+'′) = '+(t.dur||18)+'′',
-    rpe:(num(t.exigencia)>=4?'8/10':num(t.exigencia)===3?'7/10':'6/10'),
-    densidad:t.min+'′:'+t.descanso+'′'
-  },t.ficha||{});
-  if(!Array.isArray(t.ficha.errores)||t.ficha.errores.length<3){
-    t.ficha.errores=[
-      'Recibir parada de espaldas sin escanear previamente el espacio libre.',
-      'Acumular demasiadas jugadoras en el mismo carril reduciendo ángulos de pase.',
-      'Pases flojos o telegrafiados que permiten anticipar a las defensoras.'
-    ];
-  }
-  t._uefaNorm=1;
-  return t;
-}
+  const baseTxt=raw.length>45?raw:'';
 
+  const PROF={
+    fisico:{
+      org:`Circuito físico-técnico integrado para ${jug} jugadoras en ${esp}, distribuido en postas de aceleración, coordinación con conos/vallas, apoyo de pared y finalización bajo fatiga neuromuscular.`,
+      dev:baseTxt||'Las jugadoras inician con cambios de ritmo y frecuencia máxima de apoyos en las postas sin balón, enlazan inmediatamente con una pared rápida en zona de creación y finalizan a portería en menos de 8 segundos.',
+      reg:['Máxima explosividad en los primeros 5 metros tras superar cada posta o giro.','Ejecutar la pared al primer toque sin frenar la carrera de ruptura.','Recuperación incompleta entre repeticiones para estimular la resistencia a la velocidad.'],
+      cons:['Mantener el centro de gravedad bajo en los cambios de dirección y frenadas.','Perfilar el cuerpo antes de recibir el pase de devolución para armar rápido el disparo.','No dosificar el esfuerzo en las postas previas al remate.','Activación inmediata tras finalizar para recoger balón y rotar de posta.'],
+      prog:[{t:'Simplificar',d:'Ampliar 15 segundos el tiempo de descanso entre repeticiones o finalizar sin oposición.'},{t:'Complejidad',d:'Añadir una defensora que sale a encimar en la frontal tras la pared.'},{t:'Competitividad',d:'Competición por equipos: gol tras completar el circuito en menos de 8 segundos vale doble.'}],
+      err:['Frenar antes de dar el pase de pared perdiendo inercia ofensiva.','Descuidar la precisión técnica del remate por precipitación bajo fatiga.'],
+      fase:'Preparación física integrada',prin:'Velocidad gestual, agilidad y remate',md:'MD-4 o MD-3',rpe:'8/10'
+    },
+    fin:{
+      org:`Tarea específica de finalización y ocupación de área para ${jug} jugadoras en ${esp}, con jugadoras de creación en carril central, extremos en amplitud y rematadoras frente a línea defensiva y portera.`,
+      dev:baseTxt||'Circulación rápida por dentro para atraer a la defensa rival y liberar el carril exterior. La extremo gana línea de fondo y envía centro tenso al área mientras las rematadoras atacan primer palo, punto de penalti y segundo palo.',
+      reg:['Máximo 2 toques en zona de creación para acelerar la llegada a banda.','Prohibido que dos rematadoras ocupen la misma zona dentro del área pequeña.','Gol tras centro lateral al primer toque suma doble puntuación.'],
+      cons:['Levantar la cabeza antes de ejecutar el último pase o centro al área.','Temporizar la entrada al área para llegar en carrera y no esperar estáticas.','Perfilar el primer control hacia portería para finalizar rápido en frontal.','Vigilar siempre el rechace en el borde del área para segunda jugada.'],
+      prog:[{t:'Simplificar',d:'Reducir una defensora en el área o permitir control y tiro en dos toques.'},{t:'Complejidad',d:'Limitar a 6 segundos la finalización desde la apertura a banda.'},{t:'Competitividad',d:'Gol tras pared en frontal o centro raso al primer palo vale 2 puntos.'}],
+      err:['Llegar demasiado pronto al área quedando paradas bajo marca.','Conducir en exceso en frontal sin buscar pared o disparo rápido.'],
+      fase:'Finalización',prin:'Amplitud, centro lateral y ocupación de área',md:'MD-2 o MD-1',rpe:'7/10'
+    },
+    pres:{
+      org:`Estructura táctica de presión alta y basculación defensiva para ${jug} jugadoras en ${esp}, con bloques organizados por líneas y referencias espaciales para orientar la salida rival.`,
+      dev:baseTxt||'Cuando el equipo poseedor inicia en campo propio, la delantera salta en arco cerrando el cambio de orientación hacia el lado débil mientras las extremos y mediocentros basculan en bloque para robar en el carril lateral.',
+      reg:['Saltar a apretar durante el viaje del balón, nunca antes de que salga del pie.','Mantener menos de 12 metros de distancia entre línea defensiva y línea de medios.','Robo en campo rival y gol en menos de 6 segundos vale doble puntuación.'],
+      cons:['La jugadora más cercana acosa al balón; las compañeras cierran líneas de pase interiores.','Orientar el cuerpo para dividir el campo en dos y encerrar al rival en banda.','Bascular todo el bloque hacia el costado del balón dejando libre el carril alejado.','Si el rival supera la primera línea, repliegue intensivo hacia el eje central.'],
+      prog:[{t:'Simplificar',d:'Obligar al equipo rival a iniciar siempre en corto desde su área.'},{t:'Complejidad',d:'Permitir pase largo del rival sobre jugadora descolgada en mediocampo.'},{t:'Competitividad',d:'Recuperar antes del cuarto pase rival suma 2 puntos.'}],
+      err:['Saltar a presionar de forma individual dejando libre a la pivote central.','Dejar abierto el pasillo interior entre central y lateral.'],
+      fase:'Defensa organizada',prin:'Pressing alto orientado y basculación',md:'MD-3',rpe:'8/10'
+    },
+    sal:{
+      org:`Juego de posición en inicio de juego para ${jug} jugadoras en ${esp}, con portera, línea defensiva y mediocentros frente a presión alta rival y miniporterías de progresión en mediocampo.`,
+      dev:baseTxt||'El equipo poseedor inicia desde portería buscando atraer a las primeras acosadoras en un costado mediante pases cortos perfilados para liberar al tercer hombre por dentro o cambiar de orientación hacia la lateral del lado libre.',
+      reg:['Máximo 3 toques en zona de iniciación para dar ritmo a la circulación.','Superar las miniporterías en conducción controlada o pase tenso suma 1 punto.','Si el equipo defensor roba, dispone de 6 segundos para finalizar en portería grande.'],
+      cons:['No soltar el pase hasta fijar con conducción a la defensora más cercana.','Amplitud máxima de centrales y altura escalonada de laterales para abrir carriles interiores.','Mediocentros a distinta altura: una ofrece apoyo de cara y otra rompe a la espalda.','La portera ofrece siempre apoyo diagonal por detrás de la línea del balón.'],
+      prog:[{t:'Simplificar',d:'Añadir un comodín interior de apoyo en zona de creación.'},{t:'Complejidad',d:'Limitar a 2 toques obligatorios en toda la fase de iniciación.'},{t:'Competitividad',d:'Progresar por el lado opuesto al inicio tras pasar por dentro vale 2 puntos.'}],
+      err:['Centrales demasiado juntas reduciendo los ángulos de pase de la portera.','Precipitar el envío largo sin haber atraído previamente al bloque rival.'],
+      fase:'Ataque organizado',prin:'Inicio de juego y salida de balón',md:'MD-3 o MD-2',rpe:'6/10'
+    },
+    trans:{
+      org:`Tarea de transiciones rápidas defensa-ataque y ataque-defensa para ${jug} jugadoras en ${esp}, con dos porterías y reglas de velocidad vertical tras robo o pérdida.`,
+      dev:baseTxt||'Tras recuperar el balón en zona media, el equipo debe conectar un primer pase vertical o diagonal fuera de la zona de presión y desplegarse en velocidad por los tres carriles para finalizar antes del repliegue rival.',
+      reg:['Máximo 7 segundos y 4 pases para finalizar jugada tras cada recuperación.','Al perder el balón, activación inmediata de 4 segundos para impedir el primer pase rival.','Gol conseguido antes de que repliegue el equipo rival suma 2 puntos.'],
+      cons:['Mirar primero lejos nada más recuperar para detectar espacios a la espalda rival.','Ocupar simultáneamente los tres carriles (centro y dos bandas) sin cruzarse.','Fijar con conducción a la última defensora antes de filtrar el pase de gol.','En transición defensiva, correr hacia el eje central protegiendo la frontal.'],
+      prog:[{t:'Simplificar',d:'Añadir un comodín ofensivo que siempre juega con el equipo que recupera.'},{t:'Complejidad',d:'Reducir a 5 segundos el tiempo máximo de contraataque.'},{t:'Competitividad',d:'Gol en contraataque directo sin que el balón vuelva atrás = 2 puntos.'}],
+      err:['Conducir hacia zonas pobladas en lugar de atacar el espacio libre.','Quedarse paradas tras perder la posesión sin activar el repliegue.'],
+      fase:'Transición defensa-ataque',prin:'Ritmo de transición y amplitud en carrera',md:'MD-3',rpe:'8/10'
+    },
+    rondo:{
+      org:`Juego de posición y conservación en espacio delimitado de ${esp} para ${jug} jugadoras, distribuido en apoyos exteriores, jugadoras interiores a distinta altura y bloque defensor presionante.`,
+      dev:baseTxt||'El equipo poseedor circula el balón a alta velocidad para juntar a las defensoras en un sector y filtrar pase interior o cambio de orientación hacia el lado libre. Tras pérdida, presión inmediata de las jugadoras más próximas.',
+      reg:['Máximo 2 toques en todo el espacio para favorecer la circulación al primer toque.','Conectar de lado a lado pasando por la jugadora interior suma 1 punto.','Cada 10 pases consecutivos sin perder la posesión equivale a 1 gol.'],
+cons:['Perfilación corporal previa a tres cuartos antes de recibir para ver ambos costados.','Ofrecer apoyos diagonales constantes evitando colocarse en línea detrás de una rival.','Pase tenso y raso al pie alejado de la defensora que salta a acosar.','Reacción inmediata en los primeros 3 segundos tras pérdida para recuperar el balón.'],
+prog:[{t:'Simplificar',d:'Ampliar dimensiones 3 metros o permitir 3 toques libres.'},{t:'Complejidad',d:'Obligar a jugar al primer toque tras pase filtrado interior.'},{t:'Competitividad',d:'Si el equipo defensor roba y conecta dos pases fuera, cambia de rol al instante.'}],
+err:['Recibir parada de espaldas sin escanear previamente el espacio libre.','Acumularse alrededor del balón reduciendo el espacio efectivo de pase.'],
+fase:'Ataque organizado',prin:'Conservación, perfilación y tercer hombre',md:'MD-4 o MD-1',rpe:'7/10'
+}
+};
+const p=PROF[th];
+if(!raw.includes('Organización:')){
+t.descripcion=Organización:\n${p.org}\n\nDesarrollo:\n${p.dev}\n\nReglas de provocación y puntuación:\n${p.reg.map(r=>'• '+r).join('\n')};
+}
+if(!t.series)t.series=t.dur>=20?3:4;
+if(!t.min)t.min=t.dur>=20?5:3.5;
+if(!t.descanso)t.descanso=1.5;
+if(!t.material)t.material=(t.campo==='medio'?'Portería reglamentaria, ':'')+'Conos x8, Aro, Balón, Colores de petos 2';
+if(!Array.isArray(t.consignas)||t.consignas.length<3)t.consignas=p.cons;
+if(!Array.isArray(t.prog)||t.prog.length<3)t.prog=p.prog;
+t.ficha=Object.assign({
+fase:p.fase,principio:p.prin,md:p.md,
+duracion:t.series+' × '+t.min+'′ (desc. '+t.descanso+'′) = '+(t.dur||18)+'′',
+rpe:p.rpe,densidad:t.min+'′:'+t.descanso+'′'
+},t.ficha||{});
+if(!Array.isArray(t.ficha.errores)||t.ficha.errores.length<2)t.ficha.errores=p.err;
+t._uefaNorm=1;
+return t;
+}
 const isABP=t=>!!(t.abp||tiposOf(t).some(x=>x==='ABP'||x==='Balón parado (ABP)'||ABP_TIPOS.includes(x)));
 
 const POS={POR:'Porteras',DEF:'Defensas',MED:'Centrocampistas',DEL:'Delanteras'};
@@ -5704,7 +5748,7 @@ return Promise.all([...Array(8)].map((_,k)=>fetch(`biblioteca_det_${k}.json?v=${
       };
     }
   });
-  const upgradeAnimPro=t=>{
+const upgradeAnimPro=t=>{
     const hasLongFrames=Array.isArray(t.frames)&&t.frames.length>=5;
     const hasLongSteps=t.anim&&Array.isArray(t.anim.steps)&&t.anim.steps.length>=4;
     if(hasLongFrames||hasLongSteps)return;
@@ -5716,48 +5760,50 @@ return Promise.all([...Array(8)].map((_,k)=>fetch(`biblioteca_det_${k}.json?v=${
     const def=pz.filter(o=>o.t==='b');
     const gk=pz.find(o=>o.t==='k');
     if(!ball||atk.length<2)return;
+    const th=detectThemePro(t);
     const near=(pt,list)=>list.slice().sort((u,v)=>Math.hypot(u.x-pt.x,u.y-pt.y)-Math.hypot(v.x-pt.x,v.y-pt.y));
-    const ordAtk=near(ball,atk);
-    const p1=ordAtk[0],p2=ordAtk[1],p3=ordAtk[2]||ordAtk[0];
+    const ord=near(ball,atk);
+    const p1=ord[0],p2=ord[1],p3=ord[2]||ord[1];
     const d1=def.length?near(p2,def)[0]:null;
     const d2=def.length>1?near(p3,def)[1]||near(p3,def)[0]:null;
     const isMedio=t.campo==='medio'||!!gk;
-    const dest3=isMedio&&gk?{x:Math.min(78,Math.max(27,p3.x+(p3.x<52.5?5:-5))),y:Math.max(12,Math.min(22,p3.y-5))}:{x:Math.min(82,Math.max(23,p3.x+(p3.x<52.5?6:-6))),y:Math.min(54,Math.max(14,p3.y+(p3.y<34?5:-5)))};
+
+    let dest={x:Math.min(82,Math.max(23,p3.x+(p3.x<52.5?6:-6))),y:isMedio?Math.max(11,Math.min(20,p3.y-5)):Math.min(54,Math.max(14,p3.y+(p3.y<34?5:-5)))};
+    if(th==='fin'&&isMedio)dest={x:p3.x<52.5?47:58,y:9.5};
+    if(th==='fisico'&&isMedio)dest={x:52.5,y:16.5};
     if(!pz.some(o=>o.t==='ar')){
-      pz.push({t:'zo',x:dest3.x-3.5,y:dest3.y-3,x2:dest3.x+3.5,y2:dest3.y+3,c:'rgba(59,130,246,0.20)'});
-      pz.push({t:'ar',x:dest3.x,y:dest3.y,c:'#3b82f6'});
+      pz.push({t:'zo',x:dest.x-3.5,y:dest.y-3,x2:dest.x+3.5,y2:dest.y+3,c:'rgba(59,130,246,0.22)'});
+      pz.push({t:'ar',x:dest.x,y:dest.y,c:'#3b82f6'});
     }
-    const steps=[
-      {
-        ar:[{t:'p',x:ball.x,y:ball.y,x2:p2.x,y2:p2.y},{t:'m',x:p3.x,y:p3.y,x2:dest3.x,y2:dest3.y}],
-        mv:{[ball.k]:[p2.x,p2.y],[p3.k]:[dest3.x,dest3.y],...(d1?{[d1.k]:[(d1.x+p2.x)/2,(d1.y+p2.y)/2]}:{})}
-      },
-      {
-        ar:[{t:'p',x:p2.x,y:p2.y,x2:dest3.x,y2:dest3.y}],
-        mv:{[ball.k]:[dest3.x,dest3.y],...(d2?{[d2.k]:[(d2.x+dest3.x)/2,(d2.y+dest3.y)/2]}:{})}
-      }
-    ];
+
+    const steps=[];
+    if(th==='fisico'){
+      const mid={x:(p1.x+p2.x)/2,y:Math.max(18,(p1.y+p2.y)/2-4)};
+      steps.push({ar:[{t:'d',x:ball.x,y:ball.y,x2:mid.x,y2:mid.y}],mv:{[p1.k]:[mid.x,mid.y],[ball.k]:[mid.x,mid.y]}});
+      steps.push({ar:[{t:'p',x:mid.x,y:mid.y,x2:p2.x,y2:p2.y},{t:'m',x:mid.x,y:mid.y,x2:dest.x,y2:dest.y}],mv:{[ball.k]:[p2.x,p2.y],[p1.k]:[dest.x,dest.y]}});
+      steps.push({ar:[{t:'p',x:p2.x,y:p2.y,x2:dest.x,y2:dest.y}],mv:{[ball.k]:[dest.x,dest.y]}});
+    }else if(th==='fin'&&isMedio){
+      const wing={x:p2.x<52.5?18:87,y:12};
+      steps.push({ar:[{t:'p',x:ball.x,y:ball.y,x2:p2.x,y2:p2.y},{t:'m',x:p2.x,y:p2.y,x2:wing.x,y2:wing.y},{t:'m',x:p3.x,y:p3.y,x2:dest.x,y2:dest.y}],mv:{[ball.k]:[wing.x,wing.y],[p2.k]:[wing.x,wing.y],[p3.k]:[dest.x,dest.y],...(d1?{[d1.k]:[wing.x+(wing.x<50?6:-6),13]}:{})}});
+      steps.push({ar:[{t:'p',x:wing.x,y:wing.y,x2:dest.x,y2:dest.y}],mv:{[ball.k]:[dest.x,dest.y],...(d2?{[d2.k]:[dest.x,dest.y-2]}:{})}});
+    }else{
+      steps.push({ar:[{t:'p',x:ball.x,y:ball.y,x2:p2.x,y2:p2.y},{t:'m',x:p3.x,y:p3.y,x2:dest.x,y2:dest.y}],mv:{[ball.k]:[p2.x,p2.y],[p3.k]:[dest.x,dest.y],...(d1?{[d1.k]:[(d1.x+p2.x)/2,(d1.y+p2.y)/2]}:{})}});
+      steps.push({ar:[{t:'p',x:p2.x,y:p2.y,x2:dest.x,y2:dest.y}],mv:{[ball.k]:[dest.x,dest.y],...(d2?{[d2.k]:[(d2.x+dest.x)/2,(d2.y+dest.y)/2]}:{})}});
+    }
+
     if(isMedio&&gk){
-      const shotX=gk.x+(dest3.x<gk.x?1.5:-1.5);
-      steps.push({
-        ar:[{t:'p',x:dest3.x,y:dest3.y,x2:shotX,y2:1.5,c:'#d61f1f'}],
-        mv:{[ball.k]:[shotX,1.5],[gk.k]:[shotX,3.2]}
-      });
-    }else if(ordAtk[3]){
-      const p4=ordAtk[3];
-      steps.push({
-        ar:[{t:'p',x:dest3.x,y:dest3.y,x2:p4.x,y2:p4.y}],
-        mv:{[ball.k]:[p4.x,p4.y]}
-      });
+      const sx=gk.x+(dest.x<gk.x?1.5:-1.5);
+      steps.push({ar:[{t:'p',x:dest.x,y:dest.y,x2:sx,y2:1.5,c:'#d61f1f'}],mv:{[ball.k]:[sx,1.5],[gk.k]:[sx,3.2]}});
+    }else if(ord[3]){
+      steps.push({ar:[{t:'p',x:dest.x,y:dest.y,x2:ord[3].x,y2:ord[3].y}],mv:{[ball.k]:[ord[3].x,ord[3].y]}});
     }
-    const resetMv={[ball.k]:[ball.x,ball.y],[p3.k]:[p3.x,p3.y]};
-    if(d1)resetMv[d1.k]=[d1.x,d1.y];
-    if(d2)resetMv[d2.k]=[d2.x,d2.y];
-    if(gk)resetMv[gk.k]=[gk.x,gk.y];
-    steps.push({ar:[],mv:resetMv});
-    t.pizarra=pz;
-    t.anim={steps};
-    delete t.frames;
+
+    const rst={[ball.k]:[ball.x,ball.y],[p1.k]:[p1.x,p1.y],[p2.k]:[p2.x,p2.y],[p3.k]:[p3.x,p3.y]};
+    if(d1)rst[d1.k]=[d1.x,d1.y];
+    if(d2)rst[d2.k]=[d2.x,d2.y];
+    if(gk)rst[gk.k]=[gk.x,gk.y];
+    steps.push({ar:[],mv:rst});
+    t.pizarra=pz;t.anim={steps};delete t.frames;
   };
   LIB.forEach(upgradeAnimPro);
   S.tareas.forEach(upgradeAnimPro);
