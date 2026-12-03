@@ -2808,7 +2808,7 @@ function editS(s0,o={}){
     <label>Espacio<select name="campo"><option value="completo"${s.campo!=='medio'?' selected':''}>Campo completo</option><option value="medio"${s.campo==='medio'?' selected':''}>Medio campo</option></select></label>
     <label>Transición entre tareas (min)<input name="transicion" type="number" min="0" max="15" value="${s.transicion!=null?s.transicion:5}"></label></form>
     <div id="sbplan"></div>
-    <div class="sbt"><div class="row" style="justify-content:space-between"><b>Tareas de la sesión</b><span class="muted small">Arrastra para ordenar</span></div><ol class="sbo" id="sbo"></ol></div>
+    <div class="sbt"><div class="row" style="justify-content:space-between;gap:8px"><b>Tareas de la sesión</b><button type="button" class="btn sm ghost" data-sb="initblk">⚡ + Calentamiento y Rondo</button><span class="muted small">Arrastra para ordenar</span></div><ol class="sbo" id="sbo"></ol></div>
     <div class="sbsum" id="sbsum"></div>
     <details class="sbx"><summary>Asistencia, duración real, RPE y notas</summary><div class="form" style="margin-top:10px">
       <div class="full"><div class="row" style="margin:0 0 6px"><button type="button" class="btn sm" id="sball">Todas</button><button type="button" class="btn sm" id="sbnone">Ninguna</button></div><div class="chk">${[...S.jugadoras].sort(pSort).map(p=>`<label><input type="checkbox" value="${p.id}"${arr(s.asist).includes(p.id)?' checked':''}>${esc(p.dorsal?p.dorsal+' · ':'')}${esc(p.nombre)}</label>`).join('')||'<span class="muted small">Añade jugadoras en Equipos.</span>'}</div></div>
@@ -2818,7 +2818,7 @@ function editS(s0,o={}){
   <div class="sbr"><div class="row" style="gap:8px"><input id="sbq" placeholder="Buscar tareas…" style="flex:1"><select id="sbtp" style="width:auto"><option value="">Todos los tipos</option>${[...TIPOS,'ABP'].map(t=>`<option>${esc(t)}</option>`).join('')}</select></div>
     <div class="row" style="margin:8px 0;gap:6px"><button type="button" class="chip opt" id="sbpro">◆ Solo PRO</button><button type="button" class="chip opt" id="sbsug">🎯 Objetivo del mes</button><span class="muted small" id="sbcnt" style="margin-left:auto"></span></div>
     <div class="sbl2" id="sblist"></div></div></div>
-  <div class="pfoot">${s0?'<button type="button" class="btn dan sm" data-sb="del">Eliminar</button><button type="button" class="btn sm" data-sb="dup">Duplicar</button>':''}<button type="button" class="btn sm" data-sb="pdf">⤓ PDF</button><span style="flex:1"></span><button type="button" class="btn sm" data-sb="cancel">Cancelar</button><button type="button" class="btn pri" data-sb="save">Guardar sesión</button></div>`,(r,close)=>{r.parentElement.classList.add('drawer','xl','sbm');
+    <div class="pfoot">${s0?'<button type="button" class="btn dan sm" data-sb="del">Eliminar</button><button type="button" class="btn sm" data-sb="dup">Duplicar</button><button type="button" class="btn sm" data-sb="toctx">📲 A otro equipo</button>':''}<button type="button" class="btn sm" data-sb="pdf">⤓ PDF</button><span style="flex:1"></span><button type="button" class="btn sm" data-sb="cancel">Cancelar</button><button type="button" class="btn pri" data-sb="save">Guardar sesión</button></div>
     const f=r.querySelector('#sbf');const tr=()=>num(f.elements.transicion.value);
     const cur=()=>({...s,fecha:fv(f,'fecha'),hora:fv(f,'hora'),titulo:fv(f,'titulo')||'Sesión',objetivo:fv(f,'objetivo'),campo:f.elements.campo.value,transicion:tr(),tareas:tl.map(x=>x.id),tdur:tl.map(x=>x.min||0),
       asist:[...r.querySelectorAll('.chk input:checked')].map(c=>c.value),real:r.querySelector('#sbreal').value,rpe:r.querySelector('#sbrpe').value,notas:r.querySelector('#sbnot').value});
@@ -2856,6 +2856,34 @@ function editS(s0,o={}){
       if(k==='cancel')close();
       if(k==='del')ask('¿Eliminar esta sesión?',async()=>{close();await del('sesiones',s.id);toast('Sesión eliminada')});
       if(k==='dup'){const c=cur();close();editS(null,{titulo:c.titulo+' (copia)',objetivo:c.objetivo,hora:c.hora,tareas:c.tareas})}
+            if(k==='initblk'){
+        const used=new Set(tl.map(x=>x.id));
+        const pool=allT().slice().sort((a,b)=>(b.uefapro?2:b.pro?1:0)-(a.uefapro?2:a.pro?1:0)||Math.random()-.5);
+        const warm=pool.find(t=>!used.has(t.id)&&!isABP(t)&&tiposOf(t).includes('Calentamiento'));
+        if(warm)used.add(warm.id);
+        const rondo=pool.find(t=>!used.has(t.id)&&!isABP(t)&&tiposOf(t).includes('Rondos'));
+        const add=[];
+        if(warm)add.push({id:warm.id,min:Math.round(durT(warm))||12});
+        if(rondo)add.push({id:rondo.id,min:Math.round(durT(rondo))||14});
+        if(add.length){tl.unshift(...add);drawList();toast('Bloque inicial añadido (Calentamiento + Rondo)')}
+        else toast('No hay más tareas de Calentamiento o Rondo disponibles');
+        return;
+      }
+      if(k==='toctx'){
+        const otros=ctxList().filter(x=>x.id!==CUR);
+        if(!otros.length){toast('Solo tienes un equipo creado. Añade otro en el selector superior.');return}
+        const c=cur();
+        const btns=otros.map(x=>'<button type="button" class="btn" style="text-align:left" data-mvctx="'+esc(x.id)+'"><b>'+esc(x.nombre)+'</b> · <span class="muted small">'+esc(x.categoria)+' ('+esc(x.temporada)+')</span></button>').join('');
+        modal('<h2>📲 Copiar sesión a otro equipo</h2><p class="muted small">Elige a qué equipo quieres enviar «'+esc(c.titulo)+'»:</p><div class="chk" style="grid-template-columns:1fr">'+btns+'</div>',(r2,c2)=>{
+          r2.querySelectorAll('[data-mvctx]').forEach(btn=>btn.onclick=async()=>{
+            const dest=btn.dataset.mvctx;
+            const copia={...JSON.parse(JSON.stringify(c)),id:uid(),ctx:dest,asist:[],les:[],aus:{},equipos:[],jugs:[],rpe:'',real:'',rpej:{},minj:{},well:{}};
+            if(dest==='main')delete copia.ctx;
+            if(await save('sesiones',copia)){c2();toast('¡Sesión copiada al equipo seleccionado!')}
+          });
+        });
+        return;
+      }
       if(k==='pdf')sesPdfDialog(cur());
       if(k==='save'){if(!f.reportValidity())return;const c=cur();if(await save('sesiones',c)){close();toast('Sesión guardada')}}})})}
 
