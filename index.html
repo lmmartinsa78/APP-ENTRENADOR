@@ -721,9 +721,27 @@ function detectThemePro(t){
   if(/transici|contraataque|ida y vuelta|segunda jugada|robo/.test(s))return'trans';
   return'rondo';
 }
-
+function normTipoTarea(x){
+  const s=String(x||'').trim().toLowerCase();
+  if(!s)return'';
+  if(ABP_TIPOS.some(a=>a.toLowerCase()===s)||s==='abp'||s==='balón parado (abp)')return ABP_TIPOS.find(a=>a.toLowerCase()===s)||'ABP';
+  if(/control y pase|t[eé]cnic/.test(s))return'Técnico';
+  if(/presi[oó]n|t[aá]ctic|defens|salida/.test(s))return'Táctico';
+  if(/juegos de posici[oó]n/.test(s))return'Juegos de posición complejos';
+  if(/posesi[oó]n|conservaci/.test(s))return'Posesiones';
+  if(/finaliz|remat|gol/.test(s))return'Finalización';
+  if(/enfrentamiento|partido|duelo/.test(s))return'Partidos y enfrentamientos';
+  if(/transici|contraataque/.test(s))return'Transiciones';
+  if(/f[ií]sic|circuito|fuerza|resistencia|velocidad/.test(s))return'Físico';
+  if(/rondo/.test(s))return'Rondos';
+  if(/calentamiento|activaci/.test(s))return'Calentamiento';
+  if(/portera/.test(s))return'Porteras';
+  return String(x).trim();
+}
 function ensureUefaPro(t){
   if(!t||t._uefaNorm)return t;
+   if(Array.isArray(t.tipos))t.tipos=[...new Set(t.tipos.map(normTipoTarea).filter(Boolean))];
+   if(t.tipo)t.tipo=normTipoTarea(t.tipo);
   const jug=t.jugadoras||12,esp=t.espacio||(t.campo==='medio'?'Medio campo':'45x35m'),tp=tiposOf(t)[0]||'Táctico';
   const th=detectThemePro(t);
   const raw=String(t.descripcion||'')
