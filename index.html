@@ -2367,6 +2367,40 @@ function aiTaskModal(){
 }
 document.addEventListener('click',e=>{if(e.target.closest('[data-aitask]'))aiTaskModal()});
 
+async function importTasksJson(file){
+  if(!file)return;
+  try{
+    const txt=await file.text();
+    const raw=JSON.parse(txt);
+    const list=Array.isArray(raw)?raw:(Array.isArray(raw.tareas)?raw.tareas:[raw]);
+    if(!list.length){toast('El archivo JSON no contiene tareas válidas');return}
+    let n=0;
+    for(const item of list){
+      if(!item||!item.nombre)continue;
+      const clean=JSON.parse(JSON.stringify(item));
+      delete clean.id;delete clean.lib;delete clean.favs;
+      if(clean.anim&&Array.isArray(clean.anim.steps)){
+        clean.frames=framesOf(clean).map(f=>({items:f}));
+        delete clean.anim;
+      }
+      if(!Array.isArray(clean.tipos)||!clean.tipos.length)clean.tipos=['ABP'];
+      await save('tareas',{...clean,id:uid(),creado:Date.now()});
+      n++;
+    }
+    toast(n?'¡'+n+' tareas importadas correctamente!':'No se importó ninguna tarea nueva');
+  }catch(err){
+    console.error(err);
+    toast('Error al leer el archivo JSON. Revisa que tenga formato válido.');
+  }
+}
+document.addEventListener('click',e=>{
+  if(!e.target.closest('[data-impjson]'))return;
+  const inp=document.createElement('input');
+  inp.type='file';inp.accept='.json,application/json';
+  inp.onchange=()=>{if(inp.files&&inp.files[0])importTasksJson(inp.files[0])};
+  inp.click();
+});
+   
   function vTareas(){
   FV=favs();const abp=fT.tab==='abp';
 let src=fT.src==='pro'?allT().filter(t=>t.pro):fT.src==='uefapro'?S.tareas.filter(t=>t.uefapro):fT.src==='ia'?S.tareas.filter(t=>t.ia):fT.src==='mine'?S.tareas.filter(t=>!t.uefapro&&!t.ia):fT.src==='fav'?allT().filter(t=>FV.has(t.id)):allT();
@@ -2383,8 +2417,9 @@ let src=fT.src==='pro'?allT().filter(t=>t.pro):fT.src==='uefapro'?S.tareas.filte
     <label class="fl">Ordenar por</label><select id="to">${TORD.map(([v,l])=>`<option value="${v}"${fT.ord===v?' selected':''}>${l}</option>`).join('')}</select>
     <label class="fl">Número de jugadoras</label><select id="tj"><option value="">Todos</option>${[...Array(26)].map((_,i)=>i+1).map(n=>`<option value="${n}"${String(fT.jug)===String(n)?' selected':''}>${n}</option>`).join('')}</select>
     <button class="btn ghost" data-tp="clear" style="margin-top:14px;width:100%">⟲ Limpiar</button></aside>`;
-   return`<div class="bar"><div><h2>Tareas</h2><span class="muted small">${allT().length} tareas: ${S.tareas.length} tuyas y ${LIB.length} de la biblioteca</span></div><div class="f"><button class="btn ghost sm" data-tp="xls">▦ Descargar tareas (Excel)</button><button class="btn" data-propacks>📥 Catálogo Pro</button><button class="btn pri" data-aitask>✨ Crear con IA</button><button class="btn pri" data-act="newT">+ Crear tarea</button></div></div>
-    <div class="tabs2"><button class="${!abp?'on':''}" data-tt2="t">Tareas</button><button class="${abp?'on':''}" data-tt2="abp">ABP</button></div>
+return`<div class="bar"><div><h2>Tareas</h2><span class="muted small">${allT().length} tareas: ${S.tareas.length} tuyas y ${LIB.length} de la biblioteca</span></div><div class="f"><button class="btn ghost sm" data-tp="xls">▦ Descargar tareas (Excel)</button><button class="btn" data-propacks>📥 Catálogo Pro</button><button class="btn" data-impjson>📤 Importar JSON</button><button class="btn pri" data-aitask>✨ Crear con IA</button><button class="btn pri" data-act="newT">+ Crear tarea</button></div></div>
+
+     <div class="tabs2"><button class="${!abp?'on':''}" data-tt2="t">Tareas</button><button class="${abp?'on':''}" data-tt2="abp">ABP</button></div>
   <div class="bar" style="margin-bottom:10px"><div class="f"><button class="btn sm${fT.panel?' on':''}" data-tp="panel">☰ Filtrar</button><span class="muted small">${esc(sum)}</span></div><div class="f srcs">${[['all','✦ Todas las tareas'],['pro','◆ Selección PRO'],['uefapro','🏆 UEFAPRO'],['ia','✨ Creadas con IA'],['mine','👤 Creadas por mí'],['fav','★ Mis favoritas']].map(([k,l])=>`<button class="chip opt${fT.src===k?' on':''}" data-tsrc="${k}">${l}</button>`).join('')}</div></div>
   <div class="${fT.panel?'eqwrap':''}">${fT.panel?panel:''}<div><input id="tq" placeholder="Buscar por nombre, tipo, objetivo o contenido" value="${esc(fT.q)}" style="margin-bottom:12px">
   <p class="muted small" style="margin:0 0 10px">${L.length} resultados</p>
