@@ -5653,6 +5653,63 @@ return Promise.all([...Array(8)].map((_,k)=>fetch(`biblioteca_det_${k}.json?v=${
       };
     }
   });
+  const upgradeAnimPro=t=>{
+    const hasLongFrames=Array.isArray(t.frames)&&t.frames.length>=5;
+    const hasLongSteps=t.anim&&Array.isArray(t.anim.steps)&&t.anim.steps.length>=4;
+    if(hasLongFrames||hasLongSteps)return;
+    const base=(Array.isArray(t.pizarra)&&t.pizarra.length)?t.pizarra:(Array.isArray(t.frames)&&t.frames[0]?t.frames[0].items:[]);
+    if(!base.length)return;
+    const pz=base.filter(o=>!['p','m','d','l'].includes(o.t)).map((o,i)=>({...o,k:o.k||('it_'+i)}));
+    const ball=pz.find(o=>o.t==='o');
+    const atk=pz.filter(o=>o.t==='a'||o.t==='n');
+    const def=pz.filter(o=>o.t==='b');
+    const gk=pz.find(o=>o.t==='k');
+    if(!ball||atk.length<2)return;
+    const near=(pt,list)=>list.slice().sort((u,v)=>Math.hypot(u.x-pt.x,u.y-pt.y)-Math.hypot(v.x-pt.x,v.y-pt.y));
+    const ordAtk=near(ball,atk);
+    const p1=ordAtk[0],p2=ordAtk[1],p3=ordAtk[2]||ordAtk[0];
+    const d1=def.length?near(p2,def)[0]:null;
+    const d2=def.length>1?near(p3,def)[1]||near(p3,def)[0]:null;
+    const isMedio=t.campo==='medio'||!!gk;
+    const dest3=isMedio&&gk?{x:Math.min(78,Math.max(27,p3.x+(p3.x<52.5?5:-5))),y:Math.max(12,Math.min(22,p3.y-5))}:{x:Math.min(82,Math.max(23,p3.x+(p3.x<52.5?6:-6))),y:Math.min(54,Math.max(14,p3.y+(p3.y<34?5:-5)))};
+    if(!pz.some(o=>o.t==='ar')){
+      pz.push({t:'zo',x:dest3.x-3.5,y:dest3.y-3,x2:dest3.x+3.5,y2:dest3.y+3,c:'rgba(59,130,246,0.20)'});
+      pz.push({t:'ar',x:dest3.x,y:dest3.y,c:'#3b82f6'});
+    }
+    const steps=[
+      {
+        ar:[{t:'p',x:ball.x,y:ball.y,x2:p2.x,y2:p2.y},{t:'m',x:p3.x,y:p3.y,x2:dest3.x,y2:dest3.y}],
+        mv:{[ball.k]:[p2.x,p2.y],[p3.k]:[dest3.x,dest3.y],...(d1?{[d1.k]:[(d1.x+p2.x)/2,(d1.y+p2.y)/2]}:{})}
+      },
+      {
+        ar:[{t:'p',x:p2.x,y:p2.y,x2:dest3.x,y2:dest3.y}],
+        mv:{[ball.k]:[dest3.x,dest3.y],...(d2?{[d2.k]:[(d2.x+dest3.x)/2,(d2.y+dest3.y)/2]}:{})}
+      }
+    ];
+    if(isMedio&&gk){
+      const shotX=gk.x+(dest3.x<gk.x?1.5:-1.5);
+      steps.push({
+        ar:[{t:'p',x:dest3.x,y:dest3.y,x2:shotX,y2:1.5,c:'#d61f1f'}],
+        mv:{[ball.k]:[shotX,1.5],[gk.k]:[shotX,3.2]}
+      });
+    }else if(ordAtk[3]){
+      const p4=ordAtk[3];
+      steps.push({
+        ar:[{t:'p',x:dest3.x,y:dest3.y,x2:p4.x,y2:p4.y}],
+        mv:{[ball.k]:[p4.x,p4.y]}
+      });
+    }
+    const resetMv={[ball.k]:[ball.x,ball.y],[p3.k]:[p3.x,p3.y]};
+    if(d1)resetMv[d1.k]=[d1.x,d1.y];
+    if(d2)resetMv[d2.k]=[d2.x,d2.y];
+    if(gk)resetMv[gk.k]=[gk.x,gk.y];
+    steps.push({ar:[],mv:resetMv});
+    t.pizarra=pz;
+    t.anim={steps};
+    delete t.frames;
+  };
+  LIB.forEach(upgradeAnimPro);
+  S.tareas.forEach(upgradeAnimPro);
 
   LIBOK=true;libDone();migrateSamples();render();
 })}).catch(libFallback);
