@@ -4285,63 +4285,6 @@ function makeTeamsModal(s){
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-mkteams]');if(b){const s=byId('sesiones',b.dataset.mkteams);if(s)makeTeamsModal(s)}});
 
-
-function makeTeamsModal(s){
-  const hasAs=arr(s.asist).length>0;
-  const baseP=(hasAs?S.jugadoras.filter(p=>arr(s.asist).includes(p.id)):S.jugadoras.filter(p=>(p.estado||'disponible')==='disponible')).sort(pSort);
-  if(baseP.length<2){toast('Necesitas al menos 2 jugadoras disponibles o asistentes');return}
-  let nTeams=2,teams=[];
-  const cols=[['Peto Verde','#16a34a'],['Peto Naranja','#ea580c'],['Peto Azul','#2563eb'],['Peto Amarillo','#ca8a04']];
-  const shuffle=a=>{const r=a.slice();for(let i=r.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[r[i],r[j]]=[r[j],r[i]]}return r};
-  const build=()=>{
-    teams=Array.from({length:nTeams},()=>[]);
-    const order=['POR','DEF','MED','DEL'];
-    const buckets=order.map(pos=>shuffle(baseP.filter(p=>(p.pos||'MED')===pos)));
-    const other=shuffle(baseP.filter(p=>!order.includes(p.pos||'MED')));
-    const all=[...buckets.flat(),...other];
-    let idx=0,dir=1;
-    all.forEach(p=>{
-      teams[idx].push(p);
-      idx+=dir;
-      if(idx>=nTeams){idx=nTeams-1;dir=-1}
-      else if(idx<0){idx=0;dir=1}
-    });
-  };
-  build();
-  modal(`<div id="mktbox"></div>`,(r)=>{
-    const draw=()=>{
-      const box=r.querySelector('#mktbox');
-      box.innerHTML=`<h2>⚖️ Equipos equilibrados</h2>
-      <p class="muted small" style="margin:0 0 10px">${baseP.length} jugadoras (${hasAs?'asistentes de la sesión':'plantilla disponible'}). Toca una jugadora para moverla al siguiente equipo.</p>
-      <div class="row" style="gap:6px;margin-bottom:12px;flex-wrap:wrap">
-        ${[2,3,4].map(n=>`<button type="button" class="btn sm${nTeams===n?' pri':''}" data-tn="${n}">${n} equipos</button>`).join('')}
-        <button type="button" class="btn sm" data-tsh style="margin-left:auto">🔀 Mezclar</button>
-        <button type="button" class="btn sm" data-tcp>📋 Copiar</button>
-      </div>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px">
-        ${teams.map((tm,ti)=>{const[nm,cl]=cols[ti]||['Equipo '+(ti+1),'#475569'];
-          return`<div style="border:1px solid var(--line);border-top:4px solid ${cl};border-radius:10px;padding:10px;background:var(--card)">
-            <div class="row" style="justify-content:space-between;margin-bottom:6px"><b style="color:${cl}">${nm}</b><span class="muted small">${tm.length} jug.</span></div>
-            <div style="display:flex;flex-direction:column;gap:4px">
-              ${tm.map(p=>`<button type="button" data-tmv="${ti}|${p.id}" style="text-align:left;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:7px;padding:5px 8px;font-size:13px;cursor:pointer;display:flex;justify-content:space-between;align-items:center"><span><b>${esc(p.nombre)}</b></span><span class="muted small">${esc(p.pos||'MED')}</span></button>`).join('')}
-            </div>
-          </div>`}).join('')}
-      </div>`;
-    };
-    draw();
-    r.addEventListener('click',e=>{
-      const tn=e.target.closest('[data-tn]');if(tn){nTeams=+tn.dataset.tn;build();draw();return}
-      if(e.target.closest('[data-tsh]')){build();draw();return}
-      const mv=e.target.closest('[data-tmv]');if(mv){const[ti,pid]=mv.dataset.tmv.split('|');const from=+ti,to=(from+1)%nTeams;const i=teams[from].findIndex(x=>x.id===pid);if(i>=0){const[p]=teams[from].splice(i,1);teams[to].push(p);draw()}return}
-      if(e.target.closest('[data-tcp]')){
-        const txt=teams.map((tm,ti)=>`*${(cols[ti]||['Equipo '+(ti+1)])[0]} (${tm.length}):*\n`+tm.map(p=>`• ${p.nombre} (${p.pos||'MED'})`).join('\n')).join('\n\n');
-        copy(txt,'Equipos copiados al portapapeles','Copia los equipos');
-      }
-    });
-  });
-}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-mkteams]');if(b){const s=byId('sesiones',b.dataset.mkteams);if(s)makeTeamsModal(s)}});
-
 function fieldMode(s0,start=0){const s=JSON.parse(JSON.stringify(s0));const T=sesTimes(s).filter(x=>x.t);if(!T.length){toast('La sesión no tiene tareas');return}
   if(!LIBOK){toast('Cargando…');libFull.then(()=>fieldMode(s0,start));return}
   let i=start,left=T[0].d*60,run=false,last=0,timer=0,beeped=false,wl=null,ac=null;
