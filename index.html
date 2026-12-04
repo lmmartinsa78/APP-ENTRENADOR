@@ -966,7 +966,7 @@ function editBoard(frames0,done,campo0){let campo=campo0||'completo';
   <div class="board" id="bd"></div>
   <div class="row end"><button class="btn" data-x="anim" style="margin-right:auto">▶ Ver en movimiento</button><button class="btn" data-x="undo">Deshacer</button><button class="btn dan" data-x="clear">Vaciar fotograma</button><button class="btn pri" data-x="ok">Guardar pizarra</button></div>`,(root,close)=>{
     const bd=root.querySelector('#bd'),fb=root.querySelector('#fbar');
-    const bar=()=>{fb.innerHTML=F.map((_,k)=>`<button type="button" class="btn sm${k===cur?' on':''}" data-f="${k}" style="${k===cur?'background:var(--deep);color:#fff;border-color:var(--deep)':''}">${k+1}</button>`).join('')+`<button type="button" class="btn sm" data-fx="add">+ Fotograma</button>${F.length>1?'<button type="button" class="btn sm dan" data-fx="del">Borrar fotograma</button>':''}<span class="muted small">Fotograma ${cur+1} de ${F.length}</span>`};
+    const bar=()=>{fb.innerHTML=F.map((_,k)=>`<button type="button" class="btn sm${k===cur?' on':''}" data-f="${k}" style="${k===cur?'background:var(--deep);color:#fff;border-color:var(--deep)':''}">${k+1}</button>`).join('')+`<button type="button" class="btn sm" data-fx="add">＋ Paso</button>${F.length>1?'<button type="button" class="btn sm dan" data-fx="del">Borrar fotograma</button>':''}<span class="muted small">Fotograma ${cur+1} de ${F.length}</span>`};
     const redraw=()=>{F[cur]=it;bd.innerHTML=pitch(it,cur>0?F[cur-1]:null,campo,'full')};
     const go=k=>{F[cur]=it;cur=k;it=F[cur];hist=[];bar();redraw()};
     const snap=()=>{hist.push(JSON.stringify(it));if(hist.length>60)hist.shift()};
@@ -2369,7 +2369,7 @@ const PRO_PACKS = [
     ]
   }
 ];
-
+{const _seenP=new Set();for(let i=PRO_PACKS.length-1;i>=0;i--){if(_seenP.has(PRO_PACKS[i].id))PRO_PACKS.splice(i,1);else _seenP.add(PRO_PACKS[i].id);}}
 function proPacksModal(){
   modal('<h2>📥 Catálogo Profesional de Tareas (UEFA / RFEF)</h2>'
   +'<p class="muted small" style="margin:0 0 12px">Cada tarea incluye ficha metodológica completa, progresiones, consignas y animación paso a paso.</p>'
