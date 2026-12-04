@@ -5054,8 +5054,8 @@ function trashPanel(){if(!myRole().owner&&!canWrite('partidos',{}))return'';cons
    ${L.length?`<div class="trl">${L.map(x=>{const d=Math.max(0,TRASH_DAYS-Math.floor((Date.now()-x.ts)/864e5));return`<div class="tri"><span class="tchip">${TRL[x.col]||x.col}</span><div style="flex:1;min-width:0"><b>${trashTitle(x)}</b><div class="muted small">Borrado ${new Date(x.ts).toLocaleDateString('es-ES',{day:'numeric',month:'short'})} a las ${new Date(x.ts).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})} · se elimina en ${d} día${d===1?'':'s'}</div></div><button class="btn sm pri" data-tr="res|${x.id}">Recuperar</button><button class="ib dan" data-tr="del|${x.id}" title="Borrar para siempre" aria-label="Borrar para siempre">✕</button></div>`}).join('')}</div>`:'<p class="muted small" style="margin:0">La papelera está vacía.</p>'}</div>`}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-tr]');if(!b)return;const[k,id]=b.dataset.tr.split('|');
   if(k==='res'){b.disabled=true;await trashRestore(id);return}
-  if(k==='del'){ask('¿Borrar para siempre?',async()=>{await rawDel('papelera',id);render()});return}
-  if(k==='empty'){ask(`¿Vaciar la papelera? Se borrarán para siempre ${trashMine().length} elementos.`,async()=>{for(const x of trashMine())await rawDel('papelera',x.id);render();toast('Papelera vaciada')})}});
+  if(k==='del'){ask('¿Borrar para siempre?',async()=>{const raw=R.papelera.find(x=>x.id===id||x.id.endsWith('_'+id));await rawDel('papelera',raw?raw.id:id);render()});return}
+  if(k==='empty'){ask(`¿Vaciar la papelera? Se borrarán para siempre ${trashMine().length} elementos.`,async()=>{for(const it of trashMine().slice()){const raw=R.papelera.find(x=>x.id===it.id||x.id.endsWith('_'+it.id));await rawDel('papelera',raw?raw.id:it.id)}render();toast('Papelera vaciada')})}});
 
 /* ---------- REVISIÓN DE DATOS ---------- */
 let DQA=[];
