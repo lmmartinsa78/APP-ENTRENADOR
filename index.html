@@ -4141,8 +4141,7 @@ document.addEventListener('change',async e=>{
   if(t.dataset.stp){const[i,k]=t.dataset.stp.split('|');L[+i].perm={...(L[+i].perm||{}),[k]:t.checked?1:0};await staffSave(L);toast('Permiso actualizado')}
 });
 
-
-async function staffSave(list){const d=S.config.find(x=>x.id==='staff')||{id:'staff'};await save('config',{...d,id:'staff',list})}
+async function staffSave(list){const d=S.config.find(x=>x.id==='staff')||{id:'staff'};await rawSet('config','staff',{...d,id:'staff',list})}
 function staffNames(){}
 document.addEventListener('click',async e=>{const t=e.target;if(!t.closest('#stpanel'))return;
   if(t.closest('[data-st="add"]')){const em=((document.getElementById('stq')||{}).value||'').trim().toLowerCase();if(!em||!em.includes('@')){toast('Escribe un correo válido');return}const L=staffList();if(L.some(x=>String(x.uid).toLowerCase()===em)){toast('Ese correo ya está en la lista');return}await staffSave(L.concat({uid:em,alias:em,rol:'Segunda entrenadora',perm:{...ROLESDEF['Segunda entrenadora']}}));document.getElementById('stq').value='';toast('Añadido al equipo técnico');return}
