@@ -6074,7 +6074,18 @@ new Promise(function(res){ if(window._dbReady && window.db) res(window.db); else
   if(!d){clearTimeout(loadT);mode='local';note('Esta vista no puede guardar datos: los cambios se perderán al cerrar la página.');render();return}
   db=d;const ok=new Set();
   COLS.forEach(c=>db.collection(c).get().then(snap=>{if(!R[c].length){R[c]=snap.docs.map(x=>({id:x.id,...x.data()}));scope(c);mode='db';render()}}).catch(()=>{}));
-  COLS.forEach(c=>db.collection(c).onSnapshot(snap=>{R[c]=snap.docs.map(x=>{const d=x.data();if(c==='partidos'&&d.live&&d.live.iv)Object.keys(d.live.iv).forEach(k=>{if(!Array.isArray(d.live.iv[k]))d.live.iv[k]=Object.values(d.live.iv[k])});return{id:x.id,...d}});if(c==='config'&&CUR!=='main'&&!R.config.some(x=>x.id===CUR)&&!snap.metadata.fromCache){CUR='main';COLS.forEach(scope)}scope(c);
+  COLS.forEach(c=>db.collection(c).onSnapshot(snap=>{R[c]=snap.docs.map(x=>{const d=x.data();if(c==='partidos'&&d.live&&d.live.iv)Object.keys(d.live.iv).forEach(k=>{if(!Array.isArray(d.live.iv[k]))d.live.iv[k]=Object.values(d.live.iv[k])});return{id:x.id,...d}});
+  if(c==='config'){
+  const allow=typeof allowedCtxIds==='function'?allowedCtxIds():null;
+  if(allow&&!allow.includes(CUR)){
+    CUR=allow[0];
+    try{localStorage.setItem('zctx',CUR)}catch(_){}
+    COLS.forEach(scope);
+  }else if(CUR!=='main'&&!R.config.some(x=>x.id===CUR)&&!snap.metadata.fromCache){
+    CUR='main';
+    COLS.forEach(scope);
+  }
+}
     ok.add(c);if(mode==='loading'){clearTimeout(loadT);mode='db';note('')}
     if(ok.size===COLS.length){migrateSamples();setTimeout(compSyncAll,1500);setTimeout(matchSyncAll,4000)}render()},
     err=>{clearTimeout(loadT);if(mode==='loading')mode='db';console.warn('Error leyendo',c,err);render()}));
