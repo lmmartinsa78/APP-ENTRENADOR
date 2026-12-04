@@ -640,7 +640,10 @@ html:not(.th-light) .vfmt button.on{background:#1e1b4b}}
          if (window._setRole) window._setRole(user);
          if (user || esJugadora) {
            if (box) box.style.display = "none";
-           if (window._iniciarDB) window._iniciarDB(window.db);
+           window._dbReady = true;
+           if (window._iniciarDB) 
+           window._iniciarDB(window.db);
+
          } else {
            if (box) box.style.display = "flex";
          }
@@ -6022,7 +6025,7 @@ const upgradeAnimPro=t=>{
 
 let loadT=setTimeout(()=>{if(mode==='loading'){mode='db';render()}},3000);
 render();
-new Promise(function(res){ if(window.db) res(window.db); else window._iniciarDB = res; }).then(d=>{
+new Promise(function(res){ if(window._dbReady && window.db) res(window.db); else window._iniciarDB = res; }).then(d=>{
   if(!d){clearTimeout(loadT);mode='local';note('Esta vista no puede guardar datos: los cambios se perderán al cerrar la página.');render();return}
   db=d;const ok=new Set();
   COLS.forEach(c=>db.collection(c).onSnapshot(snap=>{R[c]=snap.docs.map(x=>{const d=x.data();if(c==='partidos'&&d.live&&d.live.iv)Object.keys(d.live.iv).forEach(k=>{if(!Array.isArray(d.live.iv[k]))d.live.iv[k]=Object.values(d.live.iv[k])});return{id:x.id,...d}});if(c==='config'&&CUR!=='main'&&!R.config.some(x=>x.id===CUR)&&!snap.metadata.fromCache){CUR='main';COLS.forEach(scope)}scope(c);
