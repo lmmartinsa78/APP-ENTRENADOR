@@ -4095,7 +4095,7 @@ let USR=null,ME=null,OWN=true;
 const PERMS=[['ses','Sesiones, tareas y pizarras'],['par','Partidos y competiciones'],['car','Carga y bienestar'],['jug','Plantilla'],['cfg','Ajustes y planificación']];
 const ROLESDEF={'Segunda entrenadora':{ses:1,par:1,car:1,jug:1,cfg:0},'Segundo entrenador':{ses:1,par:1,car:1,jug:1,cfg:0},'Preparador físico':{ses:1,par:0,car:1,jug:0,cfg:0},'Delegada':{ses:0,par:1,car:0,jug:1,cfg:0},'Solo lectura':{ses:0,par:0,car:0,jug:0,cfg:0}};
 const COLPERM={sesiones:'ses',tareas:'ses',pizarras:'ses',partidos:'par',competiciones:'par',rivales:'par',jugadoras:'jug',config:'cfg'};
-const staffList=()=>arr((S.config.find(x=>x.id==='staff')||{}).list);
+const staffList=()=>arr((R.config.find(x=>x.id==='staff')||{}).list);
 function myRole(){if(OWN||!ME)return{owner:true};const e=staffList().find(x=>String(x.uid).toLowerCase()===ME);return e?{staff:e,perm:e.perm||{}}:{staff:{rol:'Solo lectura'},perm:{}}}
 function canWrite(c,o){const r=myRole();if(r.owner)return true;if(c==='respuestas')return true;if(r.player)return false;const k=COLPERM[c];if(!k)return false;
   if(c==='sesiones'&&r.perm.car&&!r.perm.ses)return true;if(c==='config'&&o&&String(o.id).startsWith('plan')&&r.perm.ses)return true;return!!r.perm[k]}
@@ -4140,8 +4140,7 @@ document.addEventListener('change',async e=>{
   if(t.dataset.str){const i=+t.dataset.str;L[i].rol=t.value;L[i].perm={...(ROLESDEF[t.value]||{})};await staffSave(L);toast('Rol actualizado')}
   if(t.dataset.stp){const[i,k]=t.dataset.stp.split('|');L[+i].perm={...(L[+i].perm||{}),[k]:t.checked?1:0};await staffSave(L);toast('Permiso actualizado')}
 });
-
-async function staffSave(list){const d=S.config.find(x=>x.id==='staff')||{id:'staff'};await rawSet('config','staff',{...d,id:'staff',list})}
+async function staffSave(list){const d=R.config.find(x=>x.id==='staff')||{id:'staff'};await rawSet('config','staff',{...d,id:'staff',list})}
 function staffNames(){}
 document.addEventListener('click',async e=>{const t=e.target;if(!t.closest('#stpanel'))return;
   if(t.closest('[data-st="add"]')){const em=((document.getElementById('stq')||{}).value||'').trim().toLowerCase();if(!em||!em.includes('@')){toast('Escribe un correo válido');return}const L=staffList();if(L.some(x=>String(x.uid).toLowerCase()===em)){toast('Ese correo ya está en la lista');return}await staffSave(L.concat({uid:em,alias:em,rol:'Segunda entrenadora',perm:{...ROLESDEF['Segunda entrenadora']}}));document.getElementById('stq').value='';toast('Añadido al equipo técnico');return}
