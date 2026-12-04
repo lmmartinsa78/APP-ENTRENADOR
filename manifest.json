@@ -1,20 +1,26 @@
 {
-  "name": "APP Entrenador",
-  "short_name": "AppFutbol",
-  "start_url": "/index.html",
+  "name": "LMS PRO · C.D. Zaratán Sport",
+  "short_name": "LMS PRO",
+  "description": "Plataforma integral de gestión deportiva, entrenamientos, control de carga y partidos · C.D. Zaratán Sport",
+  "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#000000",
+  "orientation": "any",
+  "background_color": "#0b1437",
+  "theme_color": "#0b1437",
+  "lang": "es-ES",
   "icons": [
     {
       "src": "icon-192.png",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     },
     {
       "src": "icon-512.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }
