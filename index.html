@@ -4123,15 +4123,23 @@ function staffPanel(){
 document.addEventListener('change',async e=>{
   const t=e.target;if(!t.closest('#stpanel'))return;
   const L=JSON.parse(JSON.stringify(staffList()));
-  if(t.dataset.steq){
+ if(t.dataset.steq){
     const[i,id]=t.dataset.steq.split('|');const item=L[+i];if(!item)return;
-    if(id==='ALL'){item.equipos=t.checked?[]:[ctxList()[0]?.id||'main']}
-    else{let s=new Set(arr(item.equipos));t.checked?s.add(id):s.delete(id);item.equipos=[...s]}
-    await staffSave(L);toast('Equipos asignados actualizados');
+    const allIds=ctxList().map(x=>x.id);
+    if(id==='ALL'){
+      item.equipos=t.checked?[]:[allIds[0]||'main'];
+    }else{
+      let s=new Set(arr(item.equipos));
+      t.checked?s.add(id):s.delete(id);
+      if(!s.size){toast('Debe tener al menos un equipo asignado');render();return}
+      item.equipos=s.size>=allIds.length?[]:[...s];
+    }
+    await staffSave(L);render();toast('Equipos asignados actualizados');
   }
   if(t.dataset.str){const i=+t.dataset.str;L[i].rol=t.value;L[i].perm={...(ROLESDEF[t.value]||{})};await staffSave(L);toast('Rol actualizado')}
   if(t.dataset.stp){const[i,k]=t.dataset.stp.split('|');L[+i].perm={...(L[+i].perm||{}),[k]:t.checked?1:0};await staffSave(L);toast('Permiso actualizado')}
 });
+
 
 async function staffSave(list){const d=S.config.find(x=>x.id==='staff')||{id:'staff'};await save('config',{...d,id:'staff',list})}
 function staffNames(){}
