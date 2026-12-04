@@ -4093,7 +4093,16 @@ async function matchPdf(m){toast('Generando el informe…');try{const r=mPdfPage
 const OWNER_EMAIL = "luismimaria78@gmail.com";
 let USR=null,ME=null,OWN=true;
 const PERMS=[['ses','Sesiones, tareas y pizarras'],['par','Partidos y competiciones'],['car','Carga y bienestar'],['jug','Plantilla'],['cfg','Ajustes y planificación']];
-const ROLESDEF={'Segunda entrenadora':{ses:1,par:1,car:1,jug:1,cfg:0},'Segundo entrenador':{ses:1,par:1,car:1,jug:1,cfg:0},'Preparador físico':{ses:1,par:0,car:1,jug:0,cfg:0},'Delegada':{ses:0,par:1,car:0,jug:1,cfg:0},'Solo lectura':{ses:0,par:0,car:0,jug:0,cfg:0}};
+const ROLESDEF={
+  'Primer entrenador':{ses:1,par:1,car:1,jug:1,cfg:1},
+  'Primera entrenadora':{ses:1,par:1,car:1,jug:1,cfg:1},
+  'Segunda entrenadora':{ses:1,par:1,car:1,jug:1,cfg:0},
+  'Segundo entrenador':{ses:1,par:1,car:1,jug:1,cfg:0},
+  'Preparador físico':{ses:0,par:0,car:1,jug:0,cfg:0},
+  'Delegada':{ses:0,par:1,car:0,jug:1,cfg:0},
+  'Solo lectura':{ses:0,par:0,car:0,jug:0,cfg:0}
+};
+
 const COLPERM={sesiones:'ses',tareas:'ses',pizarras:'ses',partidos:'par',competiciones:'par',rivales:'par',jugadoras:'jug',config:'cfg'};
 const staffList=()=>arr((R.config.find(x=>x.id==='staff')||{}).list);
 function myRole(){if(OWN||!ME)return{owner:true};const e=staffList().find(x=>String(x.uid).toLowerCase()===ME);return e?{staff:e,perm:e.perm||{}}:{staff:{rol:'Solo lectura'},perm:{}}}
