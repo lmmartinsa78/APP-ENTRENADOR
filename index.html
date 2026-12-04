@@ -3527,6 +3527,7 @@ document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.datase
 
 /* ---------- EQUIPOS Y TEMPORADAS ---------- */
 async function deleteCtx(id){
+  if(!myRole().owner){toast('Solo el propietario puede eliminar equipos o temporadas');return}
   if(!id||id==='main'||id==='equipo'){toast('No se puede eliminar el equipo principal');return}
   const x=ctxList().find(y=>y.id===id);
   ask(`¿Eliminar "${x?x.nombre+' · '+x.categoria+' ('+x.temporada+')':'este equipo'}" y todos sus datos (plantilla, sesiones y partidos)? Esta acción no se puede deshacer.`,async()=>{
@@ -3541,10 +3542,10 @@ async function deleteCtx(id){
 }
 function teamMenu(){const old=document.getElementById('tmenu');if(old){old.remove();return}
   const L=ctxList(),cur=L.find(x=>x.id===CUR)||L[0];const seasons=[...new Set(L.map(x=>x.temporada))].sort().reverse();
-  const it=x=>`<div style="display:flex;align-items:center;gap:4px"><button class="tmi${x.id===CUR?' on':''}" data-ctx="${x.id}" style="flex:1"><img src="${x.escudo||ESC}" alt=""><b>${esc(x.nombre)}</b><span>${esc(String(x.categoria).toUpperCase())}</span>${x.id===CUR?'<i>✓</i>':''}</button>${x.id!=='main'&&x.id!=='equipo'?`<button type="button" data-delctx="${x.id}" title="Eliminar equipo o temporada" style="border:0;background:transparent;color:#dc2626;padding:6px 8px;cursor:pointer;font-size:14px;border-radius:6px">🗑️</button>`:''}</div>`;
+  const it=x=>`<div style="display:flex;align-items:center;gap:4px"><button class="tmi${x.id===CUR?' on':''}" data-ctx="${x.id}" style="flex:1"><img src="${x.escudo||ESC}" alt=""><b>${esc(x.nombre)}</b><span>${esc(String(x.categoria).toUpperCase())}</span>${x.id===CUR?'<i>✓</i>':''}</button>${myRole().owner&&x.id!=='main'&&x.id!=='equipo'?`<button type="button" data-delctx="${x.id}" title="Eliminar equipo o temporada" style="border:0;background:transparent;color:#dc2626;padding:6px 8px;cursor:pointer;font-size:14px;border-radius:6px">🗑️</button>`:''}</div>`;
   const m=document.createElement('div');m.id='tmenu';m.className='tmenu';
   m.innerHTML=`<div class="tml">TEMPORADA ACTUAL · ${esc(cur.temporada)}</div>${L.filter(x=>x.temporada===cur.temporada).map(it).join('')}
-  <button class="tma" data-tm="team"><span>＋</span>Añadir equipos</button>
+  ${allowedCtxIds()?'':'<button class="tma" data-tm="team"><span>＋</span>Añadir equipos</button>'}
   ${seasons.filter(s=>s!==cur.temporada).map(s=>`<div class="tml">TEMPORADA ${esc(s)}</div>${L.filter(x=>x.temporada===s).map(it).join('')}`).join('')}
   <div class="tmsep"></div><button class="tma" data-tm="season"><span>🗓</span>+ Nueva temporada</button>`;
   document.body.appendChild(m);const r=document.querySelector('.teamchip').getBoundingClientRect();m.style.left=r.left+'px';m.style.top=(r.bottom+6)+'px';
@@ -3552,6 +3553,7 @@ function teamMenu(){const old=document.getElementById('tmenu');if(old){old.remov
   m.addEventListener('click',e=>{const dl=e.target.closest('[data-delctx]');if(dl){m.remove();deleteCtx(dl.dataset.delctx);return}
     const c=e.target.closest('[data-ctx]');if(c){m.remove();if(c.dataset.ctx!==CUR){setCtx(c.dataset.ctx);const x=ctxList().find(y=>y.id===CUR);toast(`Ahora trabajas con ${x.nombre} · ${x.categoria} · ${x.temporada}`)}return}
     const a=e.target.closest('[data-tm]');if(!a)return;m.remove();a.dataset.tm==='team'?newTeam():newSeason()})}
+
 
 function nextSeason(t){const m=String(t).match(/(\d{4})\D+(\d{4})/);return m?`${+m[1]+1}/${+m[2]+1}`:t}
 function newTeam(){const c=CFG();
