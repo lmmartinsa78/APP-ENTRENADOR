@@ -704,7 +704,19 @@ const R={};COLS.forEach(c=>R[c]=[]);
 let CUR=(()=>{try{return localStorage.getItem('zctx')||'main'}catch(_){return'main'}})();
 const cfgId=()=>CUR==='main'?'equipo':CUR;
 function scope(c){S[c]=SCOPED.includes(c)?R[c].filter(x=>(x.ctx||'main')===CUR):R[c].slice()}
-function ctxList(){const L=[{...(R.config.find(x=>x.id==='equipo')||{}),id:'main'}].concat(R.config.filter(x=>String(x.id).startsWith('ctx_')));return L.map(d=>({id:d.id,nombre:d.nombre||DEF.nombre,categoria:d.categoria||DEF.categoria,temporada:d.temporada||DEF.temporada,escudo:d.escudo||'',creado:d.creado||0}))}
+function allowedCtxIds(){
+  const r=typeof myRole==='function'?myRole():{owner:true};
+  if(r.owner||!r.staff)return null;
+  const eqs=arr(r.staff.equipos);
+  return eqs.length?eqs:null;
+}
+function ctxList(){
+  const L=[{...(R.config.find(x=>x.id==='equipo')||{}),id:'main'}].concat(R.config.filter(x=>String(x.id).startsWith('ctx_')));
+  const all=L.map(d=>({id:d.id,nombre:d.nombre||DEF.nombre,categoria:d.categoria||DEF.categoria,temporada:d.temporada||DEF.temporada,escudo:d.escudo||'',creado:d.creado||0}));
+  const allow=allowedCtxIds();
+  return allow?all.filter(x=>allow.includes(x.id)):all;
+}
+
 function setCtx(id){CUR=id;try{localStorage.setItem('zctx',id)}catch(_){}COLS.forEach(scope);AJ=null;if(typeof applyCfg==='function')applyCfg();render()}
 const TIPOS=['Evoluciones','Ruedas de pase','Rondos','Circuito técnico','Posesiones','Juegos de posición complejos','Partidos reducidos','Circuitos físicos','Partido libre','Juegos de posición simple','Partidos condicionados','Finalizaciones','Hábitos defensivos','Enfrentamientos','Juegos lúdicos'];
 const TIPOS_ALL=[...TIPOS,'ABP','Calentamiento','Vuelta a la calma'];
@@ -4089,12 +4101,38 @@ function canWrite(c,o){const r=myRole();if(r.owner)return true;if(c==='respuesta
   if(c==='sesiones'&&r.perm.car&&!r.perm.ses)return true;if(c==='config'&&o&&String(o.id).startsWith('plan')&&r.perm.ses)return true;return!!r.perm[k]}
 function roleBar(){const r=myRole();if(!r.staff)return'';const p=PERMS.filter(([k])=>r.perm[k]).map(x=>x[1]);return`<div class="rolebar">👤 Entras como <b>${esc(r.staff.rol||'Equipo técnico')}</b> · ${p.length?'puedes editar: '+esc(p.join(', ')):'solo lectura'}</div>`}
 function syncAuthRole(u){if(!u||!u.email){ME=null;OWN=true;return}ME=String(u.email).toLowerCase().trim();OWN=(ME===OWNER_EMAIL.toLowerCase().trim());render()}
+
 window._setRole = syncAuthRole;
 if(window.firebase && firebase.auth && firebase.auth().currentUser) syncAuthRole(firebase.auth().currentUser);
-function staffPanel(){if(!myRole().owner)return'';const L=staffList();
-  return`<div class="panel" style="margin-top:16px" id="stpanel"><h3>Equipo técnico y permisos</h3><p class="muted small">Añade el correo de tu segunda entrenadora, preparador físico o delegada y marca qué pueden modificar. Recuerda crear también su usuario y contraseña en <b>Firebase > Authentication > Users</b> para que puedan iniciar sesión.</p>
-  ${L.length?`<div class="scroll"><table><thead><tr><th>Correo</th><th>Rol</th>${PERMS.map(([k,l])=>`<th class="n" style="font-size:11px">${l}</th>`).join('')}<th></th></tr></thead><tbody>${L.map((e,i)=>`<tr><td><b>${esc(e.uid)}</b></td><td><select data-str="${i}">${Object.keys(ROLESDEF).map(r=>`<option${r===e.rol?' selected':''}>${r}</option>`).join('')}</select></td>${PERMS.map(([k])=>`<td class="n"><input type="checkbox" data-stp="${i}|${k}"${e.perm&&e.perm[k]?' checked':''}></td>`).join('')}<td><button class="btn sm dan" data-stdel="${i}">Quitar</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="muted small">Todavía no has añadido a nadie.</p>'}
-  <div class="row" style="margin-top:10px;gap:8px"><input id="stq" type="email" placeholder="correo-ayudante@gmail.com" style="flex:1;min-width:220px"><button class="btn pri sm" data-st="add">＋ Añadir correo</button></div></div>`}
+function staffPanel(){
+  if(!myRole().owner)return'';
+  const L=staffList(),teams=ctxList();
+  return`<div class="panel" style="margin-top:16px" id="stpanel"><h3>Equipo técnico y permisos</h3><p class="muted small">Añade el correo de tu segunda entrenadora, preparador físico o delegada, elige en qué equipo(s) puede trabajar y marca sus permisos.</p>
+  ${L.length?`<div class="scroll"><table><thead><tr><th>Correo</th><th>Equipo(s)</th><th>Rol</th>${PERMS.map(([k,l])=>`<th class="n" style="font-size:11px">${l}</th>`).join('')}<th></th></tr></thead><tbody>${L.map((e,i)=>{
+    const sel=arr(e.equipos);
+    return`<tr><td><b>${esc(e.uid)}</b></td>
+    <td><div style="display:flex;flex-direction:column;gap:3px;min-width:145px">
+      <label class="small" style="display:flex;gap:5px;align-items:center;font-weight:700"><input type="checkbox" data-steq="${i}|ALL"${!sel.length?' checked':''} style="width:auto;min-height:0"> Todos los equipos</label>
+      ${teams.map(t=>`<label class="small" style="display:flex;gap:5px;align-items:center"><input type="checkbox" data-steq="${i}|${esc(t.id)}"${sel.includes(t.id)?' checked':''} style="width:auto;min-height:0"> ${esc(t.categoria)} (${esc(t.temporada)})</label>`).join('')}
+    </div></td>
+    <td><select data-str="${i}">${Object.keys(ROLESDEF).map(r=>`<option${r===e.rol?' selected':''}>${r}</option>`).join('')}</select></td>
+    ${PERMS.map(([k])=>`<td class="n"><input type="checkbox" data-stp="${i}|${k}"${e.perm&&e.perm[k]?' checked':''}></td>`).join('')}
+    <td><button class="btn sm dan" data-stdel="${i}">Quitar</button></td></tr>`}).join('')}</tbody></table></div>`:'<p class="muted small">Todavía no has añadido a nadie.</p>'}
+  <div class="row" style="margin-top:10px;gap:8px"><input id="stq" type="email" placeholder="correo-ayudante@gmail.com" style="flex:1;min-width:220px"><button class="btn pri sm" data-st="add">＋ Añadir correo</button></div></div>`;
+}
+document.addEventListener('change',async e=>{
+  const t=e.target;if(!t.closest('#stpanel'))return;
+  const L=JSON.parse(JSON.stringify(staffList()));
+  if(t.dataset.steq){
+    const[i,id]=t.dataset.steq.split('|');const item=L[+i];if(!item)return;
+    if(id==='ALL'){item.equipos=t.checked?[]:[ctxList()[0]?.id||'main']}
+    else{let s=new Set(arr(item.equipos));t.checked?s.add(id):s.delete(id);item.equipos=[...s]}
+    await staffSave(L);toast('Equipos asignados actualizados');
+  }
+  if(t.dataset.str){const i=+t.dataset.str;L[i].rol=t.value;L[i].perm={...(ROLESDEF[t.value]||{})};await staffSave(L);toast('Rol actualizado')}
+  if(t.dataset.stp){const[i,k]=t.dataset.stp.split('|');L[+i].perm={...(L[+i].perm||{}),[k]:t.checked?1:0};await staffSave(L);toast('Permiso actualizado')}
+});
+
 async function staffSave(list){const d=S.config.find(x=>x.id==='staff')||{id:'staff'};await save('config',{...d,id:'staff',list})}
 function staffNames(){}
 document.addEventListener('click',async e=>{const t=e.target;if(!t.closest('#stpanel'))return;
