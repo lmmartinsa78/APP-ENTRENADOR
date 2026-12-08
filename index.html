@@ -4090,19 +4090,25 @@ async function taskVideoRun(t,frames,campo,opt={}){
         <text x="${W/2}" y="${cy+ch-45}" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="${V?26:19}" font-weight="700" fill="#a5b4fc">${esc(c.nombre)} · LMS PRO</text>`;
     }
 
-    return`<svg xmlns="http://w3.org" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
+        return`<svg xmlns="http://w3.org" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
       <rect width="${W}" height="${H}" fill="#0a1442"/>
-${TL.map((l,k)=><text x="${V?44:32}" y="${(V?108:74)+k*48}" font-family="Inter,Arial,sans-serif" font-size="${V?42:29}" font-weight="900" fill="#ffffff">${esc(l)}</text>).join('')}
-${inner}
+      <text x="${V?44:32}" y="${V?58:38}" font-family="Inter,Arial,sans-serif" font-size="${V?24:17}" font-weight="800" letter-spacing="2" fill="#818cf8">${esc(String(c.nombre).toUpperCase())}  ·  ${esc(tipoStr.toUpperCase())}</text>
+      ${TL.map((l,k)=>`<text x="${V?44:32}" y="${(V?108:74)+k*48}" font-family="Inter,Arial,sans-serif" font-size="${V?42:29}" font-weight="900" fill="#ffffff">${esc(l)}</text>`).join('')}
+      <text x="${V?44:32}" y="${V?206:110}" font-family="Inter,Arial,sans-serif" font-size="${V?24:17}" font-weight="700" fill="#cbd5e1">${esc(metaLine)}</text>
+      <image href="${c.escudo||ESC}" x="${W-(V?136:96)}" y="${V?24:12}" height="${V?105:74}" width="${V?90:64}"/>
+      <text x="${V?44:32}" y="${PY-12}" font-family="Inter,Arial,sans-serif" font-size="${V?20:15}" font-weight="800" letter-spacing="1.5" fill="${isSlow?'#fbbf24':'#4ade80'}">${esc(stepTxt)}</text>
+      <svg x="0" y="${PY}" width="${W}" height="${PH}" viewBox="${dynVB}" preserveAspectRatio="xMidYMid meet">${inner}</svg>
+      <rect x="0" y="${PY+PH}" width="${W}" height="8" fill="rgba(255,255,255,0.15)"/>
+      <rect x="0" y="${PY+PH}" width="${Math.round(W*progPct)}" height="8" fill="${isSlow?'#fbbf24':'#4ade80'}"/>
+      ${footerSVG}
+      ${modalCard}
+    </svg>`;
+  };
 
+  const ease=x=>.4*x+.6*(-(Math.cos(Math.PI*x)-1)/2);
+  const bar=document.createElement('div');
+  bar.className='vidbar';
 
-${footerSVG}
-${modalCard}
-`;
-};
-const ease=x=>.4x+.6(-(Math.cos(Math.PI*x)-1)/2);
-const bar=document.createElement('div');
-bar.className='vidbar';
 bar.innerHTML='🎬 Renderizando vídeo táctico…Con subtítulos por fase, cámara dinámica y repetición.';
 document.body.appendChild(bar);
 const prog=bar.querySelector('i i');
