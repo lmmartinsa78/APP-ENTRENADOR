@@ -4158,159 +4158,21 @@ await hold(frames[0],650,0,0.02,null,1);
     await hold(frames[frames.length-1],1600,totalSteps-1,1,'outro',passes[passes.length-1]);
 
     const v=await r.stop();
-
-bar.remove();
-const name=${String(t.nombre||'tarea').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').slice(0,50)}.${v.ext};
-const file=new File([v.blob],name,{type:v.blob.type});
-if(navigator.canShare&&navigator.canShare({files:[file]})){
-try{await navigator.share({files:[file],title,text:${title} · ${c.nombre}});toast('Vídeo compartido');return}
-catch(e){if(e&&e.name==='AbortError')return}
-}
-const ok=await download(name,v.blob);
-if(ok)toast(v.ext==='mp4'?'Vídeo táctico MP4 descargado':'Vídeo táctico descargado');
-}catch(e){
-console.warn(e);
-bar.remove();
-toast('No se pudo crear el vídeo');
-}
-}
-
-  const V=!!opt.v;
-  const W=V?1080:1280,HH=V?260:130,PH=Math.round(W*vh/vw);
-  const CL=cons.flatMap((c,k)=>wrapTxt(c,V?38:84).map((l,j)=>({l,first:j===0})));
-  const FH=CL.length?(V?85+CL.length*50:55+Math.min(CL.length,4)*34):(V?90:54);
-  let H=V?1920:PH+HH+FH;H+=H%2;
-  const PY=V?HH+Math.max(24,Math.round((H-HH-FH-PH)/2)):HH;
-
-  const r=pzRecorder(W,H);
-  if(!r){toast('Este navegador no permite crear vídeos. Prueba con Chrome o Safari actualizados.');return}
-
-  const c=CFG();
-  const tipoStr=tiposOf(t).join(' · ')||'Tarea táctica';
-  const title=t.nombre||tipoStr;
-  const TL=V?wrapTxt(title,30).slice(0,2):[title.length>68?title.slice(0,66)+'…':title];
-  const metaLine=[
-    t.jugadoras?`${t.jugadoras} jug.`:'',
-    t.espacio||'',
-    t.series&&t.min?`${t.series}×${t.min}′ (desc. ${t.descanso||1}′)`:(t.dur?`${t.dur}′`:''),
-    t.ficha&&t.ficha.md?t.ficha.md:'',
-    t.ficha&&t.ficha.rpe?`RPE ${t.ficha.rpe}`:''
-  ].filter(Boolean).join('  ·  ');
-
-  const prin=(t.ficha&&t.ficha.principio)||t.objetivo||arr(t.objetivos)[0]||tipoStr;
-  const matTxt=t.material||'';
-
-  const consSVG=CL.length
-    ?(V?`<rect x="32" y="${H-FH-10}" width="${W-64}" height="${FH-16}" rx="18" fill="rgba(255,255,255,0.06)"/>
-         <text x="54" y="${H-FH+34}" font-family="Inter,Arial,sans-serif" font-size="26" font-weight="800" letter-spacing="2" fill="#4ade80">CONSIGNAS CLAVE DE LA TAREA</text>
-         ${CL.map((x,k)=>`<text x="54" y="${H-FH+82+k*48}" font-family="Inter,Arial,sans-serif" font-size="34" font-weight="600" fill="#f8fafc">${x.first?'▸ ':'   '}${esc(x.l)}</text>`).join('')}`
-       :`<rect x="24" y="${H-FH-4}" width="${W-48}" height="${FH-8}" rx="12" fill="rgba(255,255,255,0.06)"/>
-         ${CL.slice(0,4).map((x,k)=>`<text x="42" y="${H-FH+30+k*32}" font-family="Inter,Arial,sans-serif" font-size="22" font-weight="600" fill="#f8fafc">${x.first?'▸ ':'   '}${esc(x.l)}</text>`).join('')}`)
-    :`<text x="${W/2}" y="${H-28}" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="${V?26:19}" fill="#94a3b8">${esc(matTxt||'C.D. Zaratán Sport · LMS PRO')}</text>`;
-
-  const wrap=(list,stepIdx,progPct,overlayMode)=>{
-    const inner=pitch(list,null,campo,VB||'full').replace(/^<svg[^>]*>/,'').replace(/<\/svg>\s*$/,'');
-    const stepTxt=`FASE ${Math.min(frames.length-1,stepIdx+1)} DE ${frames.length-1}  ·  ${prin.toUpperCase()}`;
-    let modalCard='';
-    if(overlayMode==='intro'){
-      const cw=V?W-120:W-260,ch=V?520:360,cx=(W-cw)/2,cy=(H-ch)/2;
-      const pLines=wrapTxt(prin,V?32:48).slice(0,2);
-      modalCard=`<rect width="${W}" height="${H}" fill="rgba(10,20,66,0.82)"/>
-        <rect x="${cx}" y="${cy}" width="${cw}" height="${ch}" rx="28" fill="#111d4a" stroke="#6366f1" stroke-width="4"/>
-        <text x="${W/2}" y="${cy+68}" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="${V?26:20}" font-weight="800" letter-spacing="3" fill="#818cf8">${esc(tipoStr.toUpperCase())}</text>
-        ${TL.map((l,k)=>`<text x="${W/2}" y="${cy+(V?135:115)+k*52}" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="${V?44:34}" font-weight="900" fill="#ffffff">${esc(l)}</text>`).join('')}
-        <line x1="${cx+60}" y1="${cy+(V?235:190)}" x2="${cx+cw-60}" y2="${cy+(V?235:190)}" stroke="rgba(255,255,255,0.18)" stroke-width="2"/>
-        ${pLines.map((l,k)=>`<text x="${W/2}" y="${cy+(V?295:235)+k*40}" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="${V?32:24}" font-weight="700" fill="#4ade80">${esc(l)}</text>`).join('')}
-        <text x="${W/2}" y="${cy+ch-(V?95:65)}" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="${V?28:21}" font-weight="700" fill="#e2e8f0">${esc(metaLine)}</text>
-        ${matTxt?`<text x="${W/2}" y="${cy+ch-(V?45:28)}" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="${V?23:17}" fill="#94a3b8">Material: ${esc(matTxt.slice(0,65))}</text>`:''}`;
-    } else if(overlayMode==='outro'){
-      const cw=V?W-120:W-280,ch=V?440:300,cx=(W-cw)/2,cy=(H-ch)/2;
-      const err=(t.ficha&&arr(t.ficha.errores)[0])||(arr(t.prog)[1]&&t.prog[1].d)||'Mantener ritmo alto de circulación y concentración táctico-técnica.';
-      const eLines=wrapTxt(err,V?34:54).slice(0,3);
-      modalCard=`<rect width="${W}" height="${H}" fill="rgba(10,20,66,0.82)"/>
-        <rect x="${cx}" y="${cy}" width="${cw}" height="${ch}" rx="28" fill="#111d4a" stroke="#f59e0b" stroke-width="4"/>
-        <text x="${W/2}" y="${cy+68}" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="${V?26:20}" font-weight="800" letter-spacing="3" fill="#fbbf24">ATENCIÓN DEL CUERPO TÉCNICO</text>
-        ${eLines.map((l,k)=>`<text x="${W/2}" y="${cy+(V?145:115)+k*46}" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="${V?34:25}" font-weight="700" fill="#ffffff">${esc(l)}</text>`).join('')}
-        <text x="${W/2}" y="${cy+ch-45}" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="${V?26:19}" font-weight="700" fill="#a5b4fc">${esc(c.nombre)} · LMS PRO</text>`;
-    }
-
-    return`<svg xmlns="http://w3.org" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
-      <rect width="${W}" height="${H}" fill="#0a1442"/>
-      <text x="${V?44:32}" y="${V?58:38}" font-family="Inter,Arial,sans-serif" font-size="${V?24:17}" font-weight="800" letter-spacing="2" fill="#818cf8">${esc(String(c.nombre).toUpperCase())}  ·  ${esc(tipoStr.toUpperCase())}</text>
-      ${TL.map((l,k)=>`<text x="${V?44:32}" y="${(V?108:74)+k*48}" font-family="Inter,Arial,sans-serif" font-size="${V?42:29}" font-weight="900" fill="#ffffff">${esc(l)}</text>`).join('')}
-      <text x="${V?44:32}" y="${V?208:112}" font-family="Inter,Arial,sans-serif" font-size="${V?24:17}" font-weight="700" fill="#cbd5e1">${esc(metaLine)}</text>
-      <image href="${c.escudo||ESC}" x="${W-(V?136:96)}" y="${V?24:12}" height="${V?105:74}" width="${V?90:64}"/>
-      <rect x="0" y="${PY-38}" width="${W}" height="38" fill="#111d4a"/>
-      <text x="${V?44:32}" y="${PY-12}" font-family="Inter,Arial,sans-serif" font-size="${V?20:15}" font-weight="800" letter-spacing="1.5" fill="#4ade80">${esc(stepTxt)}</text>
-      <svg x="0" y="${PY}" width="${W}" height="${PH}" viewBox="${vb0}" preserveAspectRatio="xMidYMid meet">${inner}</svg>
-      <rect x="0" y="${PY+PH}" width="${W}" height="8" fill="rgba(255,255,255,0.15)"/>
-      <rect x="0" y="${PY+PH}" width="${Math.round(W*progPct)}" height="8" fill="#4ade80"/>
-      ${consSVG}
-      ${modalCard}
-    </svg>`;
-  };
-
-  const ease=x=>.4*x+.6*(-(Math.cos(Math.PI*x)-1)/2);
-  const bar=document.createElement('div');
-  bar.className='vidbar';
-  bar.innerHTML='<b>🎬 Generando vídeo táctico de la tarea…</b><span>No cierres esta ventana mientras se renderiza la animación.</span><i><i></i></i>';
-  document.body.appendChild(bar);
-  const prog=bar.querySelector('i i');
-
-  try{
-    r.start();
-    const hold=async(list,ms,stepIdx,pct,ovMode)=>{
-      const t0=performance.now();
-      while(performance.now()-t0<ms){
-        await r.draw(wrap(list,stepIdx,pct,ovMode));
-        await new Promise(z=>requestAnimationFrame(z));
-      }
-    };
-
-    // 1. Portada con ficha técnica de la tarea
-    await hold(frames[0],1700,0,0,'intro');
-    // 2. Pausa inicial sobre el dibujo estático
-    await hold(frames[0],800,0,0.02,null);
-
-    // 3. Animación paso a paso
-    const totalSteps=frames.length-1;
-    for(let a=0;a<totalSteps;a++){
-      const A=frames[a],B=frames[a+1],mv=B.filter(o=>!isArrow(o));
-      const map=new Map(A.map(o=>[o.k,o]));
-      const dist=Math.max(1,...mv.map(o=>{
-        const s=map.get(o.k);
-        return s?(o._path?pathLen(o._path):Math.hypot(num(s.x)-num(o.x),num(s.y)-num(o.y))):0;
-      }));
-      const dur=Math.min(2200,Math.max(950,750+dist*48)),t0=performance.now();
-      while(true){
-        const f=Math.min(1,(performance.now()-t0)/dur);
-        const pct=(a+f)/totalSteps;
-        await r.draw(wrap(framePieces(frames,a,a+1,ease(f)),a,pct,null));
-        prog.style.width=(pct*100).toFixed(1)+'%';
-        if(f>=1)break;
-        await new Promise(z=>requestAnimationFrame(z));
-      }
-      await hold(frames[a+1],350,a,Math.min(1,(a+1)/totalSteps),null);
-    }
-
-    // 4. Pausa final en posición resuelta + tarjeta de error/progresión
-    await hold(frames[frames.length-1],900,totalSteps-1,1,null);
-    await hold(frames[frames.length-1],1600,totalSteps-1,1,'outro');
-
-    const v=await r.stop();
     bar.remove();
-    const name=`${String(t.nombre||'tarea').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').slice(0,50)}.${v.ext}`;
+    const slug=String(t.nombre||'tarea').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').slice(0,50);
+    const name=slug+'.'+v.ext;
     const file=new File([v.blob],name,{type:v.blob.type});
     if(navigator.canShare&&navigator.canShare({files:[file]})){
-      try{await navigator.share({files:[file],title,text:`${title} · ${c.nombre}`});toast('Vídeo compartido');return}
+      try{await navigator.share({files:[file],title:title,text:title+' · '+c.nombre});toast('Vídeo compartido');return}
       catch(e){if(e&&e.name==='AbortError')return}
     }
     const ok=await download(name,v.blob);
     if(ok)toast(v.ext==='mp4'?'Vídeo táctico MP4 descargado':'Vídeo táctico descargado');
+  }catch(e){
+    console.warn(e);
+    bar.remove();
+    toast('No se pudo crear el vídeo');
   }
-  catch(e){console.warn(e);bar.remove();
-toast('No se pudo crear el vídeo');
-}
 }
 
 /* ---------- COPIAS DE SEGURIDAD ---------- */
