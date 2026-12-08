@@ -4126,37 +4126,39 @@ await new Promise(z=>requestAnimationFrame(z));
 await hold(frames[0],1700,0,0,'intro',1);
 await hold(frames[0],650,0,0.02,null,1);
 // 2. Pasadas (1ª a ritmo real, 2ª repetición táctica a 0.7x)
-for(const passNum of passes){
-const speedMul=passNum===2?1.45:1.0;
-if(passNum===2){
-camCx=bvx+bvw/2;camCy=bvy+bvh/2;camZ=1;
-await hold(frames[0],600,0,0.5,null,2);
-}
-for(let a=0;a<totalSteps;a++){
-const A=frames[a],B=frames[a+1],mv=B.filter(o=>!isArrow(o));
-const map=new Map(A.map(o=>[o.k,o]));
-const dist=Math.max(1,...mv.map(o=>{
-const s=map.get(o.k);
-return s?(o._path?pathLen(o._path):Math.hypot(num(s.x)-num(o.x),num(s.y)-num(o.y))):0;
-}));
-const dur=Math.min(2400,Math.max(950,750+dist*46))*speedMul,t0=performance.now();
-while(true){
-const f=Math.min(1,(performance.now()-t0)/dur);
-const stepProg=(a+f)/totalSteps;
-const totalPct=opt.rep?((passNum-1)0.5+stepProg0.5):stepProg;
-await r.draw(wrap(framePieces(frames,a,a+1,ease(f)),a,totalPct,null,passNum));
-prog.style.width=(totalPct*100).toFixed(1)+'%';
-if(f>=1)break;
-await new Promise(z=>requestAnimationFrame(z));
-}
-const endPct=opt.rep?((passNum-1)*0.5+((a+1)/totalSteps)*0.5):((a+1)/totalSteps);
-await hold(frames[a+1],passNum===2?450:300,a,endPct,null,passNum);
-}
-}
-// 3. Cierre con alerta técnica
-await hold(frames[frames.length-1],750,totalSteps-1,1,null,passes[passes.length-1]);
-await hold(frames[frames.length-1],1600,totalSteps-1,1,'outro',passes[passes.length-1]);
-const v=await r.stop();
+    for(const passNum of passes){
+      const speedMul=passNum===2?1.45:1.0;
+      if(passNum===2){
+        camCx=bvx+bvw/2;camCy=bvy+bvh/2;camZ=1;
+        await hold(frames[0],600,0,0.5,null,2);
+      }
+      for(let a=0;a<totalSteps;a++){
+        const A=frames[a],B=frames[a+1],mv=B.filter(o=>!isArrow(o));
+        const map=new Map(A.map(o=>[o.k,o]));
+        const dist=Math.max(1,...mv.map(o=>{
+          const s=map.get(o.k);
+          return s?(o._path?pathLen(o._path):Math.hypot(num(s.x)-num(o.x),num(s.y)-num(o.y))):0;
+        }));
+        const dur=Math.round(Math.min(2400,Math.max(950,750+dist*46))*speedMul),t0=performance.now();
+        while(true){
+          const f=Math.min(1,(performance.now()-t0)/dur);
+          const stepProg=(a+f)/totalSteps;
+          const totalPct=opt.rep?((passNum-1)*0.5+stepProg*0.5):stepProg;
+          await r.draw(wrap(framePieces(frames,a,a+1,ease(f)),a,totalPct,null,passNum));
+          prog.style.width=(totalPct*100).toFixed(1)+'%';
+          if(f>=1)break;
+          await new Promise(z=>requestAnimationFrame(z));
+        }
+        const endPct=opt.rep?((passNum-1)*0.5+((a+1)/totalSteps)*0.5):((a+1)/totalSteps);
+        await hold(frames[a+1],passNum===2?450:300,a,endPct,null,passNum);
+      }
+    }
+
+    await hold(frames[frames.length-1],750,totalSteps-1,1,null,passes[passes.length-1]);
+    await hold(frames[frames.length-1],1600,totalSteps-1,1,'outro',passes[passes.length-1]);
+
+    const v=await r.stop();
+
 bar.remove();
 const name=${String(t.nombre||'tarea').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').slice(0,50)}.${v.ext};
 const file=new File([v.blob],name,{type:v.blob.type});
