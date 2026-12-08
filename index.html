@@ -4145,7 +4145,7 @@ const f=Math.min(1,(performance.now()-t0)/dur);
 const stepProg=(a+f)/totalSteps;
 const totalPct=opt.rep?((passNum-1)0.5+stepProg0.5):stepProg;
 await r.draw(wrap(framePieces(frames,a,a+1,ease(f)),a,totalPct,null,passNum));
-prog.style.width=(totalPct100).toFixed(1)+'%';
+prog.style.width=(totalPct*100).toFixed(1)+'%';
 if(f>=1)break;
 await new Promise(z=>requestAnimationFrame(z));
 }
