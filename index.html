@@ -2305,8 +2305,9 @@ steps: [
 ]
 }
 ];
-{const _seenP=new Set();for(let i=PRO_PACKS.length-1;i>=0;i--){if(_seenP.has(PRO_PACKS[i].id))PRO_PACKS.splice(i,1);else _seenP.add(PRO_PACKS[i].id);}}
-function proPacksModal(){
+{const _seenP=new Set();for(let i=PRO_PACKS.length-1;i>=0;i--){const p=PRO_PACKS[i];if(!p||!p.id||_seenP.has(p.id))PRO_PACKS.splice(i,1);else _seenP.add(p.id);}}
+
+   function proPacksModal(){
   modal('<h2>📥 Catálogo Profesional de Tareas (UEFA / RFEF)</h2>'
   +'<p class="muted small" style="margin:0 0 12px">Cada tarea incluye ficha metodológica completa, progresiones, consignas y animación paso a paso.</p>'
   +'<div style="display:flex;flex-direction:column;gap:10px">'
