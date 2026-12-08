@@ -1086,20 +1086,21 @@ function animCtl(box,ctl,frames,campo){
   const still=()=>show(frames[fi]);
   let speed=1;
   const ease=t=>.4*t+.6*(-(Math.cos(Math.PI*t)-1)/2);
-  function tween(a,b,done){if(!box.isConnected){stop();return}const A=frames[a],B=frames[b],map=new Map(pcs(A).map(o=>[o.k,o])),keep=new Set(pcs(B).map(o=>o.k));
-    const Z=new Set(['z','zo','l']);const mov=pcs(B).map((o,i)=>[o,i]).sort((p,q)=>(Z.has(p[0].t)?0:1)-(Z.has(q[0].t)?0:1));
-    const base=pitch([],null,campo,VB||'full').replace('</svg>','');
-    const off=mov.map(([o])=>{const s=map.get(o.k);return s?[num(s.x)-num(o.x),num(s.y)-num(o.y)]:null});const PTH=mov.map(([o])=>o._path&&map.get(o.k)?o._path:null);
-    const dist=Math.max(1,...off.filter(Boolean).map(v=>Math.hypot(v[0],v[1])),...PTH.filter(Boolean).map(pathLen));
-    const dur=Math.min(2000,Math.max(800,650+dist*45))/speed,t0=performance.now();
-    box.innerHTML=base+`<g data-ara>${ars(A).map((o,i)=>item(o,i)).join('')}</g>`+pcs(A).filter(o=>!keep.has(o.k)).map((o,i)=>`<g data-lv>${item(o,i)}</g>`).join('')+mov.map(([o,i],n)=>`<g data-mv="${n}"${off[n]?` transform="translate(${off[n][0]} ${off[n][1]})"`:' opacity="0"'}>${item(o,i)}</g>`).join('')+'</svg>';
-    const G=[...box.querySelectorAll('[data-mv]')],AR=box.querySelector('[data-ara]'),LV=[...box.querySelectorAll('[data-lv]')];
-    ctl.querySelector('[data-k]').textContent=`Fotograma ${a+1} → ${b+1} de ${frames.length}`;
-    const tick=now=>{if(!box.isConnected){stop();return}const f=Math.min(1,(now-t0)/dur),e=ease(f);
-      G.forEach((g,n)=>{const v=off[n];if(PTH[n]){const o=mov[n][0],q=pathAt(PTH[n],e);g.setAttribute('transform',`translate(${(q[0]-num(o.x)).toFixed(2)} ${(q[1]-num(o.y)).toFixed(2)})`)}else if(v)g.setAttribute('transform',`translate(${(v[0]*(1-e)).toFixed(2)} ${(v[1]*(1-e)).toFixed(2)})`);else g.setAttribute('opacity',Math.min(1,f*2.5).toFixed(2))});
-      if(AR)AR.setAttribute('opacity',(f<.75?1:1-(f-.75)/.25*.85).toFixed(2));LV.forEach(g=>g.setAttribute('opacity',Math.max(0,1-f*2.5).toFixed(2)));
-      if(f<1)raf=requestAnimationFrame(tick);else{fi=b;still();done&&done()}};
-    raf=requestAnimationFrame(tick)}
+function tween(a,b,done){
+  if(!box.isConnected){stop();return}
+  const A=frames[a],B=frames[b],map=new Map(pcs(A).map(o=>[o.k,o]));
+  const dist=Math.max(1,...pcs(B).map(o=>{const s=map.get(o.k);return s?(o._path?pathLen(o._path):Math.hypot(num(s.x)-num(o.x),num(s.y)-num(o.y))):0}));
+  const dur=Math.min(2100,Math.max(850,700+dist*46))/speed,t0=performance.now();
+  const tick=now=>{
+    if(!box.isConnected){stop();return}
+    const f=Math.min(1,(now-t0)/dur),e=ease(f);
+    const curList=typeof framePieces==='function'?framePieces(frames,a,b,e):frames[a];
+    box.innerHTML=pitch(curList,null,campo,VB||'full');
+    ctl.querySelector('[data-k]').textContent=`Fase ${a+1} → ${b+1} de ${frames.length}`;
+    if(f<1)raf=requestAnimationFrame(tick);else{fi=b;still();done&&done()}
+  };
+  raf=requestAnimationFrame(tick);
+}
   function stop(){playing=false;cancelAnimationFrame(raf);clearTimeout(timer);btn()}
   function play(){if(fi>=frames.length-1){fi=0;still()}playing=true;btn();const next=()=>{if(!playing)return;if(fi>=frames.length-1){playing=false;btn();return}timer=setTimeout(()=>tween(fi,fi+1,next),Math.round(140/speed))};next()}
   function btn(){const b=ctl.querySelector('[data-pl]');if(b)b.textContent=playing?'⏸ Pausa':'▶ Ver en movimiento'}
