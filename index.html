@@ -4139,7 +4139,7 @@ const dist=Math.max(1,...mv.map(o=>{
 const s=map.get(o.k);
 return s?(o._path?pathLen(o._path):Math.hypot(num(s.x)-num(o.x),num(s.y)-num(o.y))):0;
 }));
-const dur=Math.min(2400,Math.max(950,750+dist*46))speedMul,t0=performance.now();
+const dur=Math.min(2400,Math.max(950,750+dist*46))*speedMul,t0=performance.now();
 while(true){
 const f=Math.min(1,(performance.now()-t0)/dur);
 const stepProg=(a+f)/totalSteps;
