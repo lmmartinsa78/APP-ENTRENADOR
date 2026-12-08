@@ -2066,7 +2066,244 @@ const PRO_PACKS = [
         }
       }
     ]
-  }
+  },
+     ,
+  {
+    id: 'pack_porteras',
+    titulo: '14. Entrenamiento Específico de Porteras',
+    desc: 'Blocaje bajo presión, juego aéreo en centros laterales y primer pase de inicio.',
+    tareas: [
+      {
+        nombre: 'Porteras: Desplazamiento Lateral, Blocaje y Saque Rápido',
+        tipos: ['Porteras'],
+        dur: 16, series: 4, min: 3.5, descanso: 1, espacio: 'Área grande', jugadoras: 5, exigencia: 3, dificultad: 3,
+        material: 'Portería reglamentaria, 4 conos, 8 balones, petos',
+        descripcion: 'Trabajo específico de coordinación de pies, blocaje seguro ante disparo en frontal y transición rápida con pase tenso.\nOrganización: Portera bajo palos + 2 servidoras en frontal (azules) + 2 apoyos laterales (amarillas) en área grande.\nDesarrollo: La portera rodea el cono del primer palo, recibe tiro raso de servidora 1, bloca sin dar rechace y envía pase raso preciso al apoyo abierto en banda.\nReglas: Máximo 3 segundos desde el blocaje hasta ejecutar el pase de inicio.',
+        consignas: [
+          'Posición básica equilibrada con peso en punteras antes de cada golpeo.',
+          'Atacar el balón hacia delante al blocar para cerrar ángulo y evitar segundas jugadas.',
+          'Levantar la vista nada más asegurar el balón para elegir el lado libre.'
+        ],
+        prog: [
+          {t:'Simplificar',d:'Disparos frontales a media altura sin desplazamiento previo.'},
+          {t:'Complejidad',d:'Añadir una delantera que entra al rechace tras cada disparo.'},
+          {t:'Competitividad',d:'1 punto por blocaje limpio sin rechace + 1 punto por pase preciso.'}
+        ],
+        ficha: {
+          fase:'Defensa organizada', principio:'Blocaje y transición portera', md:'MD-3',
+          duracion:'4 × 3.5′ (desc. 1′) = 16′', rpe:'6/10', densidad:'3.5′:1′',
+          errores:['Quedarse hundida sobre la línea de gol reduciendo ángulo.','Precipitar el saque antes de asegurar el blocaje.']
+        },
+        campo: 'medio',
+        pizarra: [
+          {t:'k',x:52.5,y:3.7,k:'p_gk'},{t:'c',x:48.5,y:4.2,k:'c1'},{t:'c',x:56.5,y:4.2,k:'c2'},
+          {t:'a',x:46,y:17,k:'p_a1',s:'1'},{t:'a',x:59,y:17,k:'p_a2',s:'2'},
+          {t:'n',x:26,y:18,k:'p_n1',s:'3'},{t:'n',x:79,y:18,k:'p_n2',s:'4'},
+          {t:'o',x:46.8,y:16.2,k:'ball'}
+        ],
+        anim: {
+          steps: [
+            {ar:[{t:'m',x:52.5,y:3.7,x2:49,y2:4.5},{t:'p',x:46.8,y:16.2,x2:49.5,y2:5}],mv:{p_gk:[49.5,4.8],ball:[49.5,5]}},
+            {ar:[{t:'p',x:49.5,y:5,x2:78,y2:17.5}],mv:{ball:[78,17.5]}},
+            {ar:[],mv:{p_gk:[52.5,3.7],ball:[46.8,16.2]}}
+          ]
+        }
+      },
+      {
+        nombre: 'Porteras: Dominio Aéreo en Centros Laterales con Oposición',
+        tipos: ['Porteras'],
+        dur: 16, series: 4, min: 3.5, descanso: 1, espacio: 'Área grande', jugadoras: 7, exigencia: 3, dificultad: 4,
+        material: 'Portería reglamentaria, 10 balones, petos',
+        descripcion: 'Toma de decisiones en centros laterales: lectura de trayectoria, comunicación verbal y blocaje aéreo en punto más alto.\nOrganización: Portera + 2 defensoras (rojas) frente a 2 centradoras en bandas y 2 rematadoras (azules).\nDesarrollo: Centro alterno desde costado derecho e izquierdo; la portera decide entre salir a blocar en alto gritando "¡Mía!" o proteger portería.\nReglas: Blocaje aéreo limpio sin caída de balón suma 2 puntos.',
+        consignas: [
+          'Comunicar con voz firme "¡Mía!" o "¡Fuera!" en cuanto sale el centro.',
+          'Impulso con rodilla arriba para proteger el espacio aéreo en el salto.',
+          'Si el balón va pasado o muy tenso, despeje de puños hacia banda, nunca al centro.'
+        ],
+        prog: [
+          {t:'Simplificar',d:'Centros bombeados sin oposición de delanteras.'},
+          {t:'Complejidad',d:'Alternar centros cerrados al primer palo y abiertos al segundo.'},
+          {t:'Competitividad',d:'Series de 6 centros buscando al menos 5 intervenciones limpias.'}
+        ],
+        ficha: {
+          fase:'Defensa organizada', principio:'Juego aéreo y orden defensivo', md:'MD-2',
+          duracion:'4 × 3.5′ (desc. 1′) = 16′', rpe:'6/10', densidad:'3.5′:1′',
+          errores:['Dudar a media salida quedándose a mitad de camino.','Despejar de puños hacia la frontal del área.']
+        },
+        campo: 'medio',
+        pizarra: [
+          {t:'k',x:52.5,y:3.7,k:'p_gk'},{t:'b',x:49,y:9,k:'p_b1',s:'4'},{t:'b',x:56,y:9,k:'p_b2',s:'5'},
+          {t:'a',x:84,y:16,k:'p_a1',s:'7'},{t:'a',x:21,y:16,k:'p_a2',s:'11'},{t:'a',x:50,y:13,k:'p_a3',s:'9'},{t:'a',x:55,y:14,k:'p_a4',s:'10'},
+          {t:'o',x:83,y:15.5,k:'ball'}
+        ],
+        anim: {
+          steps: [
+            {ar:[{t:'p',x:83,y:15.5,x2:53,y2:8.5},{t:'m',x:52.5,y:3.7,x2:53,y2:8.5}],mv:{ball:[53,8.5],p_gk:[53,8.5],p_a3:[51.5,10]}},
+            {ar:[{t:'p',x:53,y:8.5,x2:22,y2:16}],mv:{ball:[22,16],p_gk:[52.5,3.7]}},
+            {ar:[],mv:{p_gk:[52.5,3.7],p_a3:[50,13],ball:[83,15.5]}}
+          ]
+        }
+      }
+    ]
+  },
+  {
+    id: 'pack_preventivo',
+    titulo: '15. Calentamiento Integrado y Prevención (FIFA 11+)',
+    desc: 'Activación neuromuscular, estabilidad articular (rodilla/tobillo) y pase dinámico.',
+    tareas: [
+      {
+        nombre: 'Circuito Preventivo FIFA 11+ con Control Orientado y Pase',
+        tipos: ['Calentamiento'],
+        dur: 14, series: 2, min: 6, descanso: 1, espacio: '25x20m', jugadoras: 12, exigencia: 2, dificultad: 2,
+        material: '6 aros, 4 vallas bajas, 8 conos, 6 balones',
+        descripcion: 'Calentamiento neuromuscular preventivo que combina estabilidad unipodal, saltos con aterrizaje controlado y circulación técnica.\nOrganización: Dos filas paralelas en 25×20 m con postas de aros, vallas bajas y apoyos de pase.\nDesarrollo: Apoyos unipodales en aros estabilizando rodilla (2 s), skipping sobre vallas, recepción orientada al salir y pase tenso a compañera.\nReglas: Aterrizaje silencioso con rodillas alineadas sobre punteras antes de recibir.',
+        consignas: [
+          'Evitar que la rodilla se meta hacia dentro (valgo) en apoyos y aterrizajes.',
+          'Activar abdomen y glúteo medio en cada recepción unipodal.',
+          'Recibir perfilada con el pie alejado para dar continuidad rápida al pase.'
+        ],
+        prog: [
+          {t:'Simplificar',d:'Apoyos bipodales y pase a 2 toques sin límite de tiempo.'},
+          {t:'Complejidad',d:'Añadir señal visual de color antes de recibir para decidir lado de pase.'},
+          {t:'Competitividad',d:'Relevos técnicos por equipos sin fallar ningún control ni derribar vallas.'}
+        ],
+        ficha: {
+          fase:'Calentamiento', principio:'Prevención neuromuscular y pase', md:'MD-4 / MD-1',
+          duracion:'2 × 6′ (desc. 1′) = 14′', rpe:'4/10', densidad:'6′:1′',
+          errores:['Aterrizar con piernas rígidas sin flexionar cadera y rodilla.','Recibir el balón parada sin perfilación previa.']
+        },
+        campo: 'completo',
+        pizarra: [
+          {t:'ar',x:38,y:26,k:'x1'},{t:'ar',x:43,y:26,k:'x2'},{t:'va',x:49,y:26,k:'x3'},{t:'va',x:54,y:26,k:'x4'},
+          {t:'a',x:33,y:26,k:'p_a1',s:'1'},{t:'a',x:62,y:26,k:'p_a2',s:'2'},{t:'a',x:62,y:40,k:'p_a3',s:'3'},{t:'a',x:33,y:40,k:'p_a4',s:'4'},
+          {t:'o',x:61,y:26,k:'ball'}
+        ],
+        anim: {
+          steps: [
+            {ar:[{t:'m',x:33,y:26,x2:57,y2:26},{t:'p',x:61,y:26,x2:57.5,y2:26}],mv:{p_a1:[57,26],ball:[57.5,26]}},
+            {ar:[{t:'p',x:57.5,y:26,x2:61.5,y2:39.5}],mv:{ball:[61.5,39.5],p_a1:[62,26]}},
+            {ar:[{t:'p',x:61.5,y:39.5,x2:34,y2:39.5}],mv:{ball:[34,39.5]}},
+            {ar:[],mv:{p_a1:[33,26],ball:[61,26]}}
+          ]
+        }
+      },
+      {
+        nombre: 'Rueda de Activación en Rombo con Pared y Cambio de Ritmo',
+        tipos: ['Calentamiento', 'Técnico'],
+        dur: 12, series: 3, min: 3.5, descanso: 0.5, espacio: '22x22m', jugadoras: 10, exigencia: 2, dificultad: 2,
+        material: '4 conos, 10 petos, 4 balones',
+        descripcion: 'Activación progresiva en rombo combinando pase corto, devolución de pared al primer toque y aceleración controlada.\nOrganización: 4 postas en rombo de 22×22 m con dos jugadoras en cada vértice.\nDesarrollo: Pase al vértice derecho, devolución de cara, pase profundo al vértice superior y seguimiento de la jugada con cambio de ritmo.\nReglas: Máximo 2 toques en vértices exteriores y 1 toque en la devolución de pared.',
+        consignas: [
+          'Movimiento previo de desmarque (amago) antes de pedir el balón en el vértice.',
+          'Pase tenso al pie bueno de la compañera que devuelve de cara.',
+          'Aumentar progresivamente la velocidad de desplazamiento en cada serie.'
+        ],
+        prog: [
+          {t:'Simplificar',d:'2 toques libres en todas las postas.'},
+          {t:'Complejidad',d:'Introducir dos balones simultáneos desde vértices opuestos.'},
+          {t:'Competitividad',d:'Completar 2 vueltas seguidas al rombo sin que el balón toque ningún cono.'}
+        ],
+        ficha: {
+          fase:'Calentamiento', principio:'Activación técnica y tercer hombre', md:'MD-1',
+          duracion:'3 × 3.5′ (desc. 0.5′) = 12′', rpe:'4/10', densidad:'3.5′:0.5′',
+          errores:['Esperar el balón pegada al cono sin generar ángulo de pase.','Golpear el balón flojo retrasando la circulación.']
+        },
+        campo: 'completo',
+        pizarra: [
+          {t:'c',x:52.5,y:20,k:'c1'},{t:'c',x:66,y:34,k:'c2'},{t:'c',x:52.5,y:48,k:'c3'},{t:'c',x:39,y:34,k:'c4'},
+          {t:'a',x:52.5,y:49,k:'p_a1',s:'1'},{t:'a',x:67,y:34,k:'p_a2',s:'2'},{t:'a',x:52.5,y:19,k:'p_a3',s:'3'},{t:'a',x:38,y:34,k:'p_a4',s:'4'},
+          {t:'o',x:53.2,y:48,k:'ball'}
+        ],
+        anim: {
+          steps: [
+            {ar:[{t:'p',x:53.2,y:48,x2:66.2,y2:34.5}],mv:{ball:[66.2,34.5],p_a1:[58,41]}},
+            {ar:[{t:'p',x:66.2,y:34.5,x2:58.5,y2:40.5}],mv:{ball:[58.5,40.5]}},
+            {ar:[{t:'p',x:58.5,y:40.5,x2:53,y2:20}],mv:{ball:[53,20],p_a1:[67,34]}},
+{ar:[],mv:{p_a1:[52.5,49],ball:[53.2,48]}}
+]
+}
+}
+]
+},
+{
+id: 'pack_fisico_pro',
+titulo: '16. Preparación Física Integrada con Balón',
+desc: 'Resistencia específica intermitente y velocidad gestual con finalización.',
+tareas: [
+{
+nombre: 'Circuito de Velocidad Gestual, Frenada y Remate en Frontal',
+tipos: ['Físico', 'Finalización'],
+dur: 16, series: 4, min: 3, descanso: 1, espacio: 'Medio campo', jugadoras: 10, exigencia: 4, dificultad: 3,
+material: 'Portería reglamentaria, 6 picas, 6 conos, 10 balones',
+descripcion: 'Trabajo de velocidad explosiva, cambios de dirección con frenada excéntrica, pared en frontal y tiro a puerta.\nOrganización: Dos circuitos simétricos en medio campo con slalom de picas, cambio de dirección en cono y apoyo de pared en frontal.\nDesarrollo: Sprint en slalom, frenada brusca en cono, apoyo de pared al primer toque con la pivote y remate rápido antes de entrar al área.\nReglas: Máximo 5 segundos desde el último cono hasta el disparo a puerta.',
+consignas: [
+'Bajar el centro de gravedad en la frenada para salir explosiva hacia el balón.',
+'Primer control orientado hacia portería sin frenar la zancada.',
+'Buscar precisión a los palos antes que potencia descontrolada.'
+],
+prog: [
+{t:'Simplificar',d:'Ampliar pausa a 90 segundos entre repeticiones.'},
+{t:'Complejidad',d:'Añadir una defensora que sale desde línea de fondo a cerrar tiro.'},
+{t:'Competitividad',d:'Duelo entre fila derecha e izquierda: gana el equipo que antes sume 8 goles.'}
+],
+ficha: {
+fase:'Preparación física integrada', principio:'Velocidad gestual y remate', md:'MD-2',
+duracion:'4 × 3′ (desc. 1′) = 16′', rpe:'8/10', densidad:'3′:1′',
+errores:['Frenar erguida perdiendo tracción en el giro.','Golpear desequilibrada por exceso de precipitación.']
+},
+campo: 'medio',
+pizarra: [
+{t:'k',x:52.5,y:3.7,k:'p_gk'},{t:'pi',x:32,y:38,k:'pi1'},{t:'pi',x:32,y:32,k:'pi2'},{t:'c',x:26,y:26,k:'c1'},
+{t:'a',x:32,y:44,k:'p_a1',s:'7'},{t:'a',x:44,y:24,k:'p_ap',s:'9'},{t:'o',x:44.8,y:24,k:'ball'}
+],
+anim: {
+steps: [
+{ar:[{t:'m',x:32,y:44,x2:26.5,y2:26.5}],mv:{p_a1:[26.5,26.5]}},
+{ar:[{t:'m',x:26.5,y:26.5,x2:41,y2:18},{t:'p',x:44.8,y:24,x2:41.5,y2:18.5}],mv:{p_a1:[41,18],ball:[41.5,18.5]}},
+{ar:[{t:'p',x:41.5,y:18.5,x2:54,y2:2}],mv:{ball:[54,2],p_gk:[53.5,3.2]}},
+{ar:[],mv:{p_a1:[32,44],p_gk:[52.5,3.7],ball:[44.8,24]}}
+]
+}
+},
+{
+nombre: 'Intermitente Específico 4v4 + 2 Comodines con Transición',
+tipos: ['Físico', 'Posesiones'],
+dur: 20, series: 4, min: 3.5, descanso: 1.5, espacio: '35x28m', jugadoras: 10, exigencia: 5, dificultad: 3,
+material: '8 conos, 10 petos, 8 balones',
+descripcion: 'Trabajo de resistencia específica y potencia aeróbica mediante repeticiones de alta intensidad en espacio reducido con comodines.\nOrganización: 4 azules vs 4 rojas + 2 comodines amarillas exteriores en rectángulo de 35×28 m.\nDesarrollo: Ritmo máximo sin pausas: cada vez que el balón sale fuera, el entrenador introduce otro balón al instante para mantener la frecuencia cardíaca alta.\nReglas: 8 pases seguidos = 1 gol. Tras pérdida, 4 segundos de presión máxima.',
+consignas: [
+'Mantener movilidad constante sin quedarse parada tras soltar el balón.',
+'Acoso intenso en bloque durante los 3,5 minutos de cada serie.',
+'Respetar estrictamente el minuto y medio de recuperación pasiva entre series.'
+],
+prog: [
+{t:'Simplificar',d:'Reducir tiempo de serie a 2,5 minutos.'},
+{t:'Complejidad',d:'Limitar a 2 toques obligatorios para todas las jugadoras.'},
+{t:'Competitividad',d:'Equipo que pierda la serie realiza series adicionales de abdomen/core.'}
+],
+ficha: {
+fase:'Preparación física integrada', principio:'Resistencia específica de alta intensidad', md:'MD-4',
+duracion:'4 × 3.5′ (desc. 1.5′) = 20′', rpe:'9/10', densidad:'3.5′:1.5′',
+errores:['Bajar la intensidad defensiva en el último minuto de cada serie.','Conducir en exceso en lugar de circular rápido al primer toque.']
+},
+campo: 'completo',
+pizarra: [
+{t:'z',x:35,y:20,x2:70,y2:48,k:'x0'},{t:'n',x:34,y:34,k:'p_n1',s:'1'},{t:'n',x:71,y:34,k:'p_n2',s:'2'},
+{t:'a',x:44,y:24,k:'p_a1',s:'1'},{t:'a',x:61,y:24,k:'p_a2',s:'2'},{t:'a',x:44,y:44,k:'p_a3',s:'3'},{t:'a',x:61,y:44,k:'p_a4',s:'4'},
+{t:'b',x:48,y:29,k:'p_b1',s:'1'},{t:'b',x:57,y:29,k:'p_b2',s:'2'},{t:'b',x:48,y:39,k:'p_b3',s:'3'},{t:'b',x:57,y:39,k:'p_b4',s:'4'},
+{t:'o',x:35.2,y:34,k:'ball'}
+],
+anim: {
+steps: [
+{ar:[{t:'p',x:35.2,y:34,x2:44,y2:24.5},{t:'m',x:48,y:29,x2:45.5,y2:26.5}],mv:{ball:[44,24.5],p_b1:[45.5,26.5]}},
+{ar:[{t:'p',x:44,y:24.5,x2:60.5,y2:24.5}],mv:{ball:[60.5,24.5],p_b2:[59,26.5]}},
+{ar:[{t:'p',x:60.5,y:24.5,x2:70.2,y2:34}],mv:{ball:[70.2,34]}},
+{ar:[],mv:{p_b1:[48,29],p_b2:[57,29],ball:[35.2,34]}}
+]
+}
+}
+]
+}
 ];
 {const _seenP=new Set();for(let i=PRO_PACKS.length-1;i>=0;i--){if(_seenP.has(PRO_PACKS[i].id))PRO_PACKS.splice(i,1);else _seenP.add(PRO_PACKS[i].id);}}
 function proPacksModal(){
