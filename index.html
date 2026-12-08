@@ -2444,11 +2444,11 @@ function showT(id){if(!LIBOK&&String(id).match(/^(b|pro)/)){toast('Cargando la t
       if(k==='ver')modal(`<h2>${esc(tiposOf(t).join(', '))}</h2><p class="muted small" style="margin-top:-6px">${esc(t.nombre||'')}</p><div class="board" id="vanim"></div><div class="row" id="vanimc" style="margin-top:8px"></div>`,r2=>{r2.style.width='min(1200px,100%)';(window._vidT=t,animCtl(r2.querySelector('#vanim'),r2.querySelector('#vanimc'),framesOf(t),t.campo));setTimeout(()=>{const b=r2.querySelector('[data-pl]');if(b)b.click()},300)});
       if(k==='ses'){close();addToSes(t.id)}
       if(k==='ed'){close();editT(t)}
-      if(k==='enr'){
-      const base={...JSON.parse(JSON.stringify(t)),descripcion:'',consignas:[],prog:[],ficha:null,_uefaNorm:0};
-      const improved=ensureUefaPro(base);
-      if(await save('tareas',improved)){Object.assign(t,improved);toast('¡Ficha enriquecida y adaptada a '+CFG().categoria+'!');draw()}
-}
+            if(k==='enr'){
+        const base={...JSON.parse(JSON.stringify(t)),descripcion:'',consignas:[],prog:[],ficha:null,_uefaNorm:0};
+        const improved=ensureUefaPro(base);
+        if(await save('tareas',improved)){Object.assign(t,improved);toast('¡Ficha enriquecida y adaptada a '+CFG().categoria+'!');draw()}
+      }
                                    
       if(k==='dup'){close();if(t.lib)cloneT(t);else{const c={...JSON.parse(JSON.stringify(t)),id:uid(),nombre:t.nombre+' (copia)',creada:Date.now()};await save('tareas',c);toast('Tarea duplicada')}}
       if(k==='del')ask('¿Borrar esta tarea?',async()=>{close();await del('tareas',t.id);toast('Tarea borrada')})})})}
