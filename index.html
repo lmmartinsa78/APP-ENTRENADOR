@@ -3873,14 +3873,50 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-jg]'
   await doit('')});
 
 /* ---------- VÍDEO DE LA ANIMACIÓN DE UNA TAREA ---------- */
-function framePieces(frames,a,b,e){const isA=isArrow,A=frames[a],B=frames[b],map=new Map(A.filter(o=>!isA(o)).map(o=>[o.k,o])),keep=new Set(B.filter(o=>!isA(o)).map(o=>o.k));
+function framePieces(frames,a,b,e){
+  const isA=isArrow,A=frames[a],B=frames[b],map=new Map(A.filter(o=>!isA(o)).map(o=>[o.k,o])),keep=new Set(B.filter(o=>!isA(o)).map(o=>o.k));
   const out=[];const Z=new Set(['z','zo','l']);
   B.filter(o=>!isA(o)&&Z.has(o.t)).forEach(o=>out.push(o));
-  if(e<.8)A.filter(isA).forEach(o=>out.push(o));
+  if(e<.88)A.filter(isA).forEach(o=>out.push(o));
   if(e<.4)A.filter(o=>!isA(o)&&!keep.has(o.k)).forEach(o=>out.push(o));
-  B.filter(o=>!isA(o)&&!Z.has(o.t)).forEach(o=>{const s=map.get(o.k);if(!s){if(e>.6)out.push(o);return}
-    if(o._path){const q=pathAt(o._path,e);out.push({...o,x:q[0],y:q[1]})}else out.push({...o,x:num(s.x)+(num(o.x)-num(s.x))*e,y:num(s.y)+(num(o.y)-num(s.y))*e})});
-  return out}
+
+  // Calcular posiciones interpoladas y detectar balón / jugadoras activas
+  const moved=[];let ballPos=null,ballStart=null;
+  B.filter(o=>!isA(o)&&!Z.has(o.t)).forEach(o=>{
+    const s=map.get(o.k);
+    if(!s){if(e>.6)moved.push(o);return}
+    let nx=num(s.x)+(num(o.x)-num(s.x))*e,ny=num(s.y)+(num(o.y)-num(s.y))*e;
+    if(o._path){const q=pathAt(o._path,e);nx=q[0];ny=q[1]}
+    const cur={...o,x:nx,y:ny};
+    if(o.t==='o'){ballPos=[nx,ny];ballStart=[num(s.x),num(s.y)]}
+    moved.push(cur);
+  });
+
+  // Estela luminosa del balón durante el pase o conducción
+  if(ballPos&&ballStart&&Math.hypot(ballPos[0]-ballStart[0],ballPos[1]-ballStart[1])>1.5){
+    out.push({t:'l',x:ballStart[0],y:ballStart[1],x2:ballPos[0],y2:ballPos[1],c:'rgba(255,255,255,0.65)',sol:1});
+  }
+
+  // Anillo amarillo de foco alrededor de la jugadora que conduce o recibe el balón
+  if(ballPos){
+    const holder=moved.filter(o=>'abefnk'.includes(o.t)).sort((u,v)=>Math.hypot(u.x-ballPos[0],u.y-ballPos[1])-Math.hypot(v.x-ballPos[0],v.y-ballPos[1]))[0];
+    if(holder&&Math.hypot(holder.x-ballPos[0],holder.y-ballPos[1])<3.2){
+      out.push({t:'ar',x:holder.x,y:holder.y,c:'#facc15'});
+    }
+  }
+
+  // Etiqueta táctica dinámica de la acción en curso
+  const arrowsA=A.filter(isA);
+  if(arrowsA.length&&e>.08&&e<.92){
+    const hasPass=arrowsA.some(x=>x.t==='p'),hasDrib=arrowsA.some(x=>x.t==='d'),hasMove=arrowsA.some(x=>x.t==='m');
+    const isShot=arrowsA.some(x=>x.t==='p'&&(x.y2<6||x.x2<4||x.x2>101));
+    const actLbl=isShot?'⚽ REMATE A PORTERÍA':hasDrib?'⚡ CONDUCCIÓN':hasPass&&hasMove?'🔄 PASE + DESMARQUE':hasPass?'🎯 PASE':'🏃 DESMARQUE / BASCULACIÓN';
+    out.push({t:'tx',x:52.5,y:65.5,s:actLbl,z:2.1,c:'#fef08a'});
+  }
+
+  return out.concat(moved);
+}
+
 function taskVideo(t,frames,campo){let fmt='v',con=true;
   modal(`<h2>🎬 Vídeo de la tarea</h2><p class="muted small">Elige el formato. El vertical se ve a pantalla completa en el móvil y en los estados de WhatsApp.</p>
   <div class="vfmt"><button type="button" class="on" data-vf="v"><i style="width:34px;height:60px"></i><b>Vertical</b><span>Para el móvil</span></button><button type="button" data-vf="h"><i style="width:64px;height:40px"></i><b>Horizontal</b><span>Para ordenador o TV</span></button></div>
