@@ -3918,28 +3918,34 @@ function framePieces(frames,a,b,e){
   return out.concat(moved);
 }
 
-function taskVideo(t,frames,campo){let fmt='v',con=true;
-  modal(`<h2>🎬 Vídeo de la tarea</h2><p class="muted small">Elige el formato. El vertical se ve a pantalla completa en el móvil y en los estados de WhatsApp.</p>
-  <div class="vfmt"><button type="button" class="on" data-vf="v"><i style="width:34px;height:60px"></i><b>Vertical</b><span>Para el móvil</span></button><button type="button" data-vf="h"><i style="width:64px;height:40px"></i><b>Horizontal</b><span>Para ordenador o TV</span></button></div>
-  <label class="row" style="gap:8px;margin:12px 0"><input type="checkbox" id="vcon" checked> Añadir las consignas de la tarea en el vídeo</label>
-  <div class="row end"><button class="btn pri" data-vgo>Crear vídeo</button></div>`,(r,close)=>{r.addEventListener('click',e=>{const b=e.target.closest('[data-vf]');if(b){fmt=b.dataset.vf;r.querySelectorAll('[data-vf]').forEach(x=>x.classList.toggle('on',x===b));return}
-    if(e.target.closest('[data-vgo]')){con=r.querySelector('#vcon').checked;close();taskVideoRun(t,frames,campo,{v:fmt==='v',con})}})})}
+function taskVideo(t,frames,campo){
+  let fmt='v',con=true,rep=true;
+  modal(`<h2>🎬 Estudio de Vídeo Táctico</h2><p class="muted small">Genera un clip profesional con portada de ficha, seguimiento de cámara, subtítulos por fase y repetición táctica.</p>
+  <div class="vfmt"><button type="button" class="on" data-vf="v"><i style="width:34px;height:60px"></i><b>Vertical (9:16)</b><span>Ideal para WhatsApp y móvil</span></button><button type="button" data-vf="h"><i style="width:64px;height:40px"></i><b>Horizontal (16:9)</b><span>Para ordenador o TV</span></button></div>
+  <label class="row" style="gap:8px;margin:12px 0 6px"><input type="checkbox" id="vcon" checked style="width:auto;min-height:0"> Subtítulos dinámicos y consignas de la tarea</label>
+  <label class="row" style="gap:8px;margin:0 0 12px"><input type="checkbox" id="vrep" checked style="width:auto;min-height:0"> Doble pasada (1ª ritmo real + 2ª repetición en detalle)</label>
+  <div class="row end"><button class="btn pri" data-vgo>🎬 Generar vídeo táctico</button></div>`,(r,close)=>{
+    r.addEventListener('click',e=>{
+      const b=e.target.closest('[data-vf]');
+      if(b){fmt=b.dataset.vf;r.querySelectorAll('[data-vf]').forEach(x=>x.classList.toggle('on',x===b));return}
+      if(e.target.closest('[data-vgo]')){
+        con=r.querySelector('#vcon').checked;
+        rep=r.querySelector('#vrep').checked;
+        close();
+        taskVideoRun(t,frames,campo,{v:fmt==='v',con,rep});
+      }
+    });
+  });
+}
+
 async function taskVideoRun(t,frames,campo,opt={}){
   frames=arr(frames).map(f=>arr(f).map((o,i)=>({...o,k:o.k||('i'+i)})));
   if(frames.length<2){toast('Esta tarea no tiene animación');return}
   t=typeof ensureUefaPro==='function'?ensureUefaPro({...t}):t;
 
-  const VB=autoVB(frames.flat(),campo);
-  const vb0=(pitch([],null,campo,VB||'full').match(/viewBox="([^"]+)"/)||[])[1]||'0 0 105 68';
-  const[vx,vy,vw,vh]=vb0.split(/\s+/).map(Number);
-
-  const cons=(()=>{
-    if(!opt.con)return[];
-    const c=arr(t.consignas).filter(Boolean);
-    if(c.length)return c.slice(0,3);
-    const m=String(t.descripcion||'').match(/Puntos clave[^:]*:\s*(.+)/);
-    return m?m[1].split(/;\s*/).slice(0,3):[];
-  })();
+  const VB0=autoVB(frames.flat(),campo);
+  const vbBase=(pitch([],null,campo,VB0||'full').match(/viewBox="([^"]+)"/)||[])[1]||'0 0 105 68';
+  const[bvx,bvy,bvw,bvh]=vbBase.split(/\s+/).map(Number);
 
   const wrapTxt=(txt,n)=>{
     const out=[];let l='';
@@ -3950,6 +3956,197 @@ async function taskVideoRun(t,frames,campo,opt={}){
     if(l)out.push(l);
     return out;
   };
+
+  // Extraer subtítulos dinámicos por fase de la descripción/consignas
+  const totalSteps=frames.length-1;
+  const phaseNotes=(()=>{
+    const rawLines=String(t.descripcion||'')
+      .replace(/Organizaci[oó]n:|Desarrollo(?: del ejercicio)?:|Reglas[^:]*:/gi,'\n')
+      .split(/\n+|\.\s+/)
+      .map(s=>s.replace(/^[•\-\d.)\s]+/,'').trim())
+      .filter(s=>s.length>16&&s.length<125);
+    const cons=arr(t.consignas).filter(Boolean);
+    const pool=[...rawLines.slice(1,4),...cons];
+    return Array.from({length:totalSteps},(_,i)=>{
+      if(pool[i])return pool[i];
+      const A=frames[i].filter(isArrow);
+      if(A.some(x=>x.y2<6||x.x2<4||x.x2>101))return'Finalización rápida buscando el palo largo y rechace en área.';
+      if(A.some(x=>x.t==='d'))return'Conducción para fijar a la defensora más cercana antes de soltar el pase.';
+      if(A.some(x=>x.t==='p')&&A.some(x=>x.t==='m'))return'Pase tenso al pie alejado y desmarque de ruptura sincronizado.';
+      return'Circulación rápida a 1-2 toques con perfilación corporal previa.';
+    });
+  })();
+
+  const V=!!opt.v;
+  const W=V?1080:1280,HH=V?255:126,PH=Math.round(W*bvh/bvw);
+  const FH=opt.con?(V?265:148):(V?90:54);
+  let H=V?1920:PH+HH+FH;H+=H%2;
+  const PY=V?HH+Math.max(20,Math.round((H-HH-FH-PH)/2)):HH;
+
+  const r=pzRecorder(W,H);
+  if(!r){toast('Este navegador no permite crear vídeos. Prueba con Chrome o Safari actualizados.');return}
+
+  const c=CFG();
+  const tipoStr=tiposOf(t).join(' · ')||'Tarea táctica';
+  const title=t.nombre||tipoStr;
+  const TL=V?wrapTxt(title,30).slice(0,2):[title.length>68?title.slice(0,66)+'…':title];
+  const metaLine=[
+    t.jugadoras?`${t.jugadoras} jug.`:'',
+    t.espacio||'',
+    t.series&&t.min?`${t.series}×${t.min}′ (desc. ${t.descanso||1}′)`:(t.dur?`${t.dur}′`:''),
+    t.ficha&&t.ficha.md?t.ficha.md:'',
+    t.ficha&&t.ficha.rpe?`RPE ${t.ficha.rpe}`:''
+  ].filter(Boolean).join('  ·  ');
+
+  const prin=(t.ficha&&t.ficha.principio)||t.objetivo||arr(t.objetivos)[0]||tipoStr;
+  const matTxt=t.material||'';
+
+  // Cámara inteligente que sigue suavemente el balón
+  let camCx=bvx+bvw/2,camCy=bvy+bvh/2,camZ=1;
+  const computeCam=(list,isSlow)=>{
+    const ball=list.find(o=>o.t==='o');
+    const targetZ=isSlow?1.16:1.05;
+    let tx=bvx+bvw/2,ty=bvy+bvh/2;
+    if(ball&&bvw>=55){
+      tx=bvx+bvw/2+(num(ball.x)-(bvx+bvw/2))*0.35;
+      ty=bvy+bvh/2+(num(ball.y)-(bvy+bvh/2))*0.35;
+    }
+    camCx+=(tx-camCx)*0.14;
+    camCy+=(ty-camCy)*0.14;
+    camZ+=(targetZ-camZ)*0.12;
+    const nw=bvw/camZ,nh=bvh/camZ;
+    const nx=Math.min(Math.max(bvx,camCx-nw/2),bvx+bvw-nw);
+    const ny=Math.min(Math.max(bvy,camCy-nh/2),bvy+bvh-nh);
+    return`${nx.toFixed(2)} ${ny.toFixed(2)} ${nw.toFixed(2)} ${nh.toFixed(2)}`;
+  };
+
+  const wrap=(list,stepIdx,progPct,overlayMode,passNum)=>{
+    const isSlow=passNum===2;
+    const dynVB=overlayMode?vbBase:computeCam(list,isSlow);
+    const inner=pitch(list,null,campo,VB0||'full').replace(/^<svg[^>]*>/,'').replace(/<\/svg>\s*$/,'');
+    const passTag=opt.rep?(isSlow?' · REPETICIÓN TÁCTICA (0.7×)':' · RITMO REAL (1×)'):'';
+    const stepTxt=`FASE ${Math.min(totalSteps,stepIdx+1)}/${totalSteps}${passTag}`;
+
+    // Subtítulo dinámico sincronizado con la fase
+    let footerSVG='';
+    if(opt.con){
+      const subNow=phaseNotes[Math.min(totalSteps-1,stepIdx)]||'';
+      const subLines=wrapTxt(subNow,V?40:86).slice(0,2);
+      const fixCon=arr(t.consignas)[0]||'';
+      const fixLines=fixCon?wrapTxt('Consigna clave: '+fixCon,V?42:90).slice(0,1):[];
+      if(V){
+        footerSVG=`<rect x="30" y="${H-FH-8}" width="${W-60}" height="${FH-16}" rx="18" fill="rgba(255,255,255,0.07)" stroke="rgba(99,102,241,0.45)" stroke-width="2"/>
+          <text x="54" y="${H-FH+34}" font-family="Inter,Arial,sans-serif" font-size="24" font-weight="800" letter-spacing="1.8" fill="#4ade80">▶ EN ESTA FASE</text>
+          ${subLines.map((l,k)=>`<text x="54" y="${H-FH+82+k*46}" font-family="Inter,Arial,sans-serif" font-size="34" font-weight="700" fill="#ffffff">${esc(l)}</text>`).join('')}
+          ${fixLines.map(l=>`<text x="54" y="${H-44}" font-family="Inter,Arial,sans-serif" font-size="25" font-weight="600" fill="#a5b4fc">★ ${esc(l)}</text>`).join('')}`;
+      }else{
+        footerSVG=`<rect x="24" y="${H-FH-4}" width="${W-48}" height="${FH-8}" rx="12" fill="rgba(255,255,255,0.07)"/>
+          <text x="42" y="${H-FH+28}" font-family="Inter,Arial,sans-serif" font-size="18" font-weight="800" letter-spacing="1.5" fill="#4ade80">▶ FASE ${Math.min(totalSteps,stepIdx+1)}:</text>
+          ${subLines.map((l,k)=>`<text x="42" y="${H-FH+62+k*32}" font-family="Inter,Arial,sans-serif" font-size="23" font-weight="700" fill="#ffffff">${esc(l)}</text>`).join('')}`;
+      }
+    }else{
+      footerSVG=`<text x="${W/2}" y="${H-28}" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="${V?25:19}" fill="#94a3b8">${esc(matTxt||c.nombre+' · LMS PRO')}</text>`;
+    }
+
+    let modalCard='';
+    if(overlayMode==='intro'){
+      const cw=V?W-120:W-260,ch=V?520:360,cx=(W-cw)/2,cy=(H-ch)/2;
+      const pLines=wrapTxt(prin,V?32:48).slice(0,2);
+      modalCard=`<rect width="${W}" height="${H}" fill="rgba(10,20,66,0.84)"/>
+        <rect x="${cx}" y="${cy}" width="${cw}" height="${ch}" rx="28" fill="#111d4a" stroke="#6366f1" stroke-width="4"/>
+        <text x="${W/2}" y="${cy+68}" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="${V?26:20}" font-weight="800" letter-spacing="3" fill="#818cf8">${esc(tipoStr.toUpperCase())}</text>
+        ${TL.map((l,k)=>`<text x="${W/2}" y="${cy+(V?135:115)+k*52}" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="${V?44:34}" font-weight="900" fill="#ffffff">${esc(l)}</text>`).join('')}
+        <line x1="${cx+60}" y1="${cy+(V?235:190)}" x2="${cx+cw-60}" y2="${cy+(V?235:190)}" stroke="rgba(255,255,255,0.18)" stroke-width="2"/>
+        ${pLines.map((l,k)=>`<text x="${W/2}" y="${cy+(V?295:235)+k*40}" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="${V?32:24}" font-weight="700" fill="#4ade80">${esc(l)}</text>`).join('')}
+        <text x="${W/2}" y="${cy+ch-(V?95:65)}" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="${V?28:21}" font-weight="700" fill="#e2e8f0">${esc(metaLine)}</text>
+        ${matTxt?`<text x="${W/2}" y="${cy+ch-(V?45:28)}" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="${V?23:17}" fill="#94a3b8">Material: ${esc(matTxt.slice(0,65))}</text>`:''}`;
+    } else if(overlayMode==='outro'){
+      const cw=V?W-120:W-280,ch=V?440:300,cx=(W-cw)/2,cy=(H-ch)/2;
+      const err=(t.ficha&&arr(t.ficha.errores)[0])||(arr(t.prog)[1]&&t.prog[1].d)||'Mantener ritmo alto de circulación y concentración táctico-técnica.';
+      const eLines=wrapTxt(err,V?34:54).slice(0,3);
+      modalCard=`<rect width="${W}" height="${H}" fill="rgba(10,20,66,0.84)"/>
+        <rect x="${cx}" y="${cy}" width="${cw}" height="${ch}" rx="28" fill="#111d4a" stroke="#f59e0b" stroke-width="4"/>
+        <text x="${W/2}" y="${cy+68}" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="${V?26:20}" font-weight="800" letter-spacing="3" fill="#fbbf24">ATENCIÓN DEL CUERPO TÉCNICO</text>
+        ${eLines.map((l,k)=>`<text x="${W/2}" y="${cy+(V?145:115)+k*46}" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="${V?34:25}" font-weight="700" fill="#ffffff">${esc(l)}</text>`).join('')}
+        <text x="${W/2}" y="${cy+ch-45}" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="${V?26:19}" font-weight="700" fill="#a5b4fc">${esc(c.nombre)} · LMS PRO</text>`;
+    }
+
+    return`<svg xmlns="http://w3.org" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
+      <rect width="${W}" height="${H}" fill="#0a1442"/>
+${TL.map((l,k)=><text x="${V?44:32}" y="${(V?108:74)+k*48}" font-family="Inter,Arial,sans-serif" font-size="${V?42:29}" font-weight="900" fill="#ffffff">${esc(l)}</text>).join('')}
+${inner}
+
+
+${footerSVG}
+${modalCard}
+`;
+};
+const ease=x=>.4x+.6(-(Math.cos(Math.PI*x)-1)/2);
+const bar=document.createElement('div');
+bar.className='vidbar';
+bar.innerHTML='🎬 Renderizando vídeo táctico…Con subtítulos por fase, cámara dinámica y repetición.';
+document.body.appendChild(bar);
+const prog=bar.querySelector('i i');
+try{
+r.start();
+const passes=opt.rep?[1,2]:[1];
+const hold=async(list,ms,stepIdx,pct,ovMode,passNum)=>{
+const t0=performance.now();
+while(performance.now()-t0<ms){
+await r.draw(wrap(list,stepIdx,pct,ovMode,passNum));
+await new Promise(z=>requestAnimationFrame(z));
+}
+};
+// 1. Portada con ficha técnica
+await hold(frames[0],1700,0,0,'intro',1);
+await hold(frames[0],650,0,0.02,null,1);
+// 2. Pasadas (1ª a ritmo real, 2ª repetición táctica a 0.7x)
+for(const passNum of passes){
+const speedMul=passNum===2?1.45:1.0;
+if(passNum===2){
+camCx=bvx+bvw/2;camCy=bvy+bvh/2;camZ=1;
+await hold(frames[0],600,0,0.5,null,2);
+}
+for(let a=0;a<totalSteps;a++){
+const A=frames[a],B=frames[a+1],mv=B.filter(o=>!isArrow(o));
+const map=new Map(A.map(o=>[o.k,o]));
+const dist=Math.max(1,...mv.map(o=>{
+const s=map.get(o.k);
+return s?(o._path?pathLen(o._path):Math.hypot(num(s.x)-num(o.x),num(s.y)-num(o.y))):0;
+}));
+const dur=Math.min(2400,Math.max(950,750+dist*46))speedMul,t0=performance.now();
+while(true){
+const f=Math.min(1,(performance.now()-t0)/dur);
+const stepProg=(a+f)/totalSteps;
+const totalPct=opt.rep?((passNum-1)0.5+stepProg0.5):stepProg;
+await r.draw(wrap(framePieces(frames,a,a+1,ease(f)),a,totalPct,null,passNum));
+prog.style.width=(totalPct100).toFixed(1)+'%';
+if(f>=1)break;
+await new Promise(z=>requestAnimationFrame(z));
+}
+const endPct=opt.rep?((passNum-1)*0.5+((a+1)/totalSteps)*0.5):((a+1)/totalSteps);
+await hold(frames[a+1],passNum===2?450:300,a,endPct,null,passNum);
+}
+}
+// 3. Cierre con alerta técnica
+await hold(frames[frames.length-1],750,totalSteps-1,1,null,passes[passes.length-1]);
+await hold(frames[frames.length-1],1600,totalSteps-1,1,'outro',passes[passes.length-1]);
+const v=await r.stop();
+bar.remove();
+const name=${String(t.nombre||'tarea').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').slice(0,50)}.${v.ext};
+const file=new File([v.blob],name,{type:v.blob.type});
+if(navigator.canShare&&navigator.canShare({files:[file]})){
+try{await navigator.share({files:[file],title,text:${title} · ${c.nombre}});toast('Vídeo compartido');return}
+catch(e){if(e&&e.name==='AbortError')return}
+}
+const ok=await download(name,v.blob);
+if(ok)toast(v.ext==='mp4'?'Vídeo táctico MP4 descargado':'Vídeo táctico descargado');
+}catch(e){
+console.warn(e);
+bar.remove();
+toast('No se pudo crear el vídeo');
+}
+}
 
   const V=!!opt.v;
   const W=V?1080:1280,HH=V?260:130,PH=Math.round(W*vh/vw);
