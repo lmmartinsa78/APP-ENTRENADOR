@@ -5636,7 +5636,9 @@ const pzEase=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
 
 /* ---- recorder ---- */
 function pzRecorder(W,H){const cv=document.createElement('canvas');cv.width=W;cv.height=H;const ctx=cv.getContext('2d');
-  if(!window.MediaRecorder||!cv.captureStream)return null;const types=['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm'];const type=types.find(t=>{try{return MediaRecorder.isTypeSupported(t)}catch(_){return false}});if(!type)return null;
+  if(!window.MediaRecorder||!cv.captureStream)return null;
+  const types=['video/mp4;codecs=avc1.42E01E','video/webm;codecs=vp8','video/webm;codecs=vp9','video/webm'];
+  const type=types.find(t=>{try{return MediaRecorder.isTypeSupported(t)}catch(_){return false}});if(!type)return null;
   const rec=new MediaRecorder(cv.captureStream(30),{mimeType:type,videoBitsPerSecond:5e6});const chunks=[];rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
   let busy=false;const draw=svg=>{if(busy)return Promise.resolve();busy=true;return new Promise(res=>{const img=new Image();img.onload=()=>{ctx.fillStyle='#5f9a2c';ctx.fillRect(0,0,W,H);ctx.drawImage(img,0,0,W,H);busy=false;res()};img.onerror=()=>{busy=false;res()};img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)})};
   return{start:()=>rec.start(200),draw,stop:()=>new Promise(res=>{rec.onstop=()=>res({blob:new Blob(chunks,{type}),ext:type.includes('mp4')?'mp4':'webm'});rec.stop()})}}
