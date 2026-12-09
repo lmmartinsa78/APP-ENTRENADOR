@@ -2863,8 +2863,7 @@ function editS(s0,o={}){
         return;
       }
       if(k==='pdf')sesPdfDialog(cur());
-      if(k==='save'){if(!f.reportValidity())return;const c=cur();if(await save('sesiones',c)){close();toast('Sesión guardada')}}})})}
-
+      if(k==='save'){if(!f.reportValidity())return;const c=cur();if(await save('sesiones',c)){const idx=R.sesiones.findIndex(x=>x.id===c.id);if(idx>=0)R.sesiones[idx]={...R.sesiones[idx],...c};else R.sesiones.push({...c});scope('sesiones');close();render();toast('Sesión guardada')}}})})}
 function genUefaProSession(){
   const DAYS={
     'MD-4':{
