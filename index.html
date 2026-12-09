@@ -5636,48 +5636,64 @@ const pzEase=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
 
 /* ---- recorder ---- */
 function pzRecorder(W,H){
-  const cv=document.createElement('canvas');cv.width=W;cv.height=H;
+  const cv=document.createElement('canvas');
+  cv.width=W;cv.height=H;
+  cv.style.cssText='position:fixed;left:-9999px;top:0;width:10px;height:10px;pointer-events:none;opacity:0.01';
+  document.body.appendChild(cv);
   const ctx=cv.getContext('2d');
   ctx.fillStyle='#0a1442';ctx.fillRect(0,0,W,H);
-  if(!window.MediaRecorder||!cv.captureStream)return null;
+  if(!window.MediaRecorder||!cv.captureStream){cv.remove();return null}
   const isApple=/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)&&!/Chrome/.test(navigator.userAgent);
   const types=isApple
     ?['video/mp4;codecs=avc1','video/mp4']
     :['video/webm;codecs=vp8','video/webm;codecs=vp9','video/webm','video/mp4'];
   const type=types.find(t=>{try{return MediaRecorder.isTypeSupported(t)}catch(_){return false}});
-  if(!type)return null;
+  if(!type){cv.remove();return null}
   const stream=cv.captureStream(30);
-  const track=stream.getVideoTracks()[0];
   const rec=new MediaRecorder(stream,{mimeType:type,videoBitsPerSecond:4000000});
   const chunks=[];
   rec.ondataavailable=e=>{if(e.data&&e.data.size>0)chunks.push(e.data)};
+  let lastImg=null;
+  const keepAlive=setInterval(()=>{
+    if(lastImg){ctx.drawImage(lastImg,0,0,W,H)}
+    else{ctx.fillStyle='#0a1442';ctx.fillRect(0,0,W,H)}
+  },33);
   const paint=(svgStr,allowRetry)=>new Promise(res=>{
     const fixed=String(svgStr)
       .replace(/xmlns="http:\/\/w3\.org"/g,'xmlns="http://w3.org"')
       .replace(/&(?!amp;|lt;|gt;|quot;|apos;|#\d+;|#x[0-9a-fA-F]+;)/g,'&amp;');
+    const blob=new Blob([fixed],{type:'image/svg+xml;charset=utf-8'});
+    const url=URL.createObjectURL(blob);
     const img=new Image();
     img.onload=()=>{
+      lastImg=img;
       ctx.fillStyle='#0a1442';ctx.fillRect(0,0,W,H);
       ctx.drawImage(img,0,0,W,H);
-      if(track&&track.requestFrame)track.requestFrame();
+      URL.revokeObjectURL(url);
       res();
     };
-    img.onerror=()=>{
+    img.onerror=(err)=>{
+      URL.revokeObjectURL(url);
+      console.warn('SVG frame error:',err);
       if(allowRetry){
-        const fallback=fixed.replace(/<image[^>]*\/>/g,'');
+        const fallback=fixed.replace(/<image[^>]*\/>/g,'').replace(/<image[^>]*><\/image>/g,'');
         paint(fallback,false).then(res);
       }else{
         res();
       }
     };
-    img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(fixed);
+    img.src=url;
   });
   return{
     start:()=>rec.start(100),
     draw:svg=>paint(svg,true),
     stop:()=>new Promise(res=>{
-      rec.onstop=()=>res({blob:new Blob(chunks,{type}),ext:type.includes('mp4')?'mp4':'webm'});
-      setTimeout(()=>{try{rec.requestData()}catch(_){}rec.stop()},200);
+      rec.onstop=()=>{
+        clearInterval(keepAlive);
+        cv.remove();
+        res({blob:new Blob(chunks,{type}),ext:type.includes('mp4')?'mp4':'webm'});
+      };
+      setTimeout(()=>{try{rec.requestData()}catch(_){}rec.stop()},250);
     })
   };
 }
