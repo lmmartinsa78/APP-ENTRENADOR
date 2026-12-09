@@ -5651,8 +5651,10 @@ function pzRecorder(W,H){
   const rec=new MediaRecorder(stream,{mimeType:type,videoBitsPerSecond:4000000});
   const chunks=[];
   rec.ondataavailable=e=>{if(e.data&&e.data.size>0)chunks.push(e.data)};
-  const draw=svg=>new Promise(res=>{
-    const fixedSvg=String(svg).replace('xmlns="http://w3.org"','xmlns="http://w3.org"');
+  const paint=(svgStr,allowRetry)=>new Promise(res=>{
+    const fixed=String(svgStr)
+      .replace(/xmlns="http:\/\/w3\.org"/g,'xmlns="http://w3.org"')
+      .replace(/&(?!amp;|lt;|gt;|quot;|apos;|#\d+;|#x[0-9a-fA-F]+;)/g,'&amp;');
     const img=new Image();
     img.onload=()=>{
       ctx.fillStyle='#0a1442';ctx.fillRect(0,0,W,H);
@@ -5660,15 +5662,22 @@ function pzRecorder(W,H){
       if(track&&track.requestFrame)track.requestFrame();
       res();
     };
-    img.onerror=()=>res();
-    img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(fixedSvg);
+    img.onerror=()=>{
+      if(allowRetry){
+        const fallback=fixed.replace(/<image[^>]*\/>/g,'');
+        paint(fallback,false).then(res);
+      }else{
+        res();
+      }
+    };
+    img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(fixed);
   });
   return{
     start:()=>rec.start(100),
-    draw,
+    draw:svg=>paint(svg,true),
     stop:()=>new Promise(res=>{
       rec.onstop=()=>res({blob:new Blob(chunks,{type}),ext:type.includes('mp4')?'mp4':'webm'});
-      setTimeout(()=>{try{rec.requestData()}catch(_){}rec.stop()},150);
+      setTimeout(()=>{try{rec.requestData()}catch(_){}rec.stop()},200);
     })
   };
 }
