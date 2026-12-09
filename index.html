@@ -1143,7 +1143,21 @@ function ask(t,yes){const T=String(t);let ok='Borrar',sub='Irá a la papelera (A
   else if(/^¿Eliminar/i.test(T))ok='Eliminar';
   modal(`<h2>${esc(T)}</h2><p class="muted">${sub}</p><div class="row end"><button class="btn" data-n>Cancelar</button><button class="btn pri"${red?' style="background:var(--red);border-color:var(--red)"':''} data-y>${ok}</button></div>`,(r,close)=>{r.querySelector('[data-n]').onclick=close;r.querySelector('[data-y]').onclick=()=>{close();yes()}})}
 const fv=(f,n)=>f.elements[n]?f.elements[n].value.trim():'';
-
+function calAddModal(ds){
+  const fechaBonita = pd(ds).toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'});
+  const ligaDef = (compsAll().find(c=>c.tipo!=='amistosos') || {id:'amistosos',nombre:'Amistosos'});
+  modal(`<h2>Añadir al calendario</h2>
+    <p class="muted" style="margin:0 0 12px;text-transform:capitalize">${esc(fechaBonita)}</p>
+    <div style="display:grid;gap:10px">
+      <button type="button" class="btn" style="justify-content:flex-start;padding:12px" id="caSes">🟢 <b>Sesión de entrenamiento</b></button>
+      <button type="button" class="btn" style="justify-content:flex-start;padding:12px" id="caAmi">🤝 <b>Partido amistoso</b></button>
+      <button type="button" class="btn" style="justify-content:flex-start;padding:12px" id="caLig">🏆 <b>Partido de liga</b></button>
+    </div>`, (r,close)=>{
+      r.querySelector('#caSes').onclick=()=>{close();editS(null,{fecha:ds})};
+      r.querySelector('#caAmi').onclick=()=>{close();editM(null,ds,{compId:'amistosos',comp:'Amistosos'})};
+      r.querySelector('#caLig').onclick=()=>{close();editM(null,ds,{compId:ligaDef.id,comp:ligaDef.nombre})};
+    });
+}
 /* ---------- TAREAS ---------- */
 let fT={q:'',tipo:'',md:'',ord:'rec',src:'all',jug:'',esp:'',n:24,tab:'t',panel:innerWidth>900};
 let FV=new Set();
@@ -6286,7 +6300,7 @@ document.addEventListener('click',e=>{
   const o=e.target.closest('[data-open]');if(o&&!o.closest('.overlay')){const id=o.dataset.id,k=o.dataset.open;
     if(k==='tarea')showT(id);if(k==='sesion')showSes(id,false);if(k==='jugadora')showPlayer(id);if(k==='partido')showM(id);if(k==='partido_old')editM(byId('partidos',id));return}
   const a=e.target.closest('[data-act]');if(!a)return;const k=a.dataset.act;
-  if(k==='newT')editT();if(k==='more'){fT.n+=24;render()}if(k==='newS')editS(null,{fecha:a.dataset.date});if(k==='newP')editP();if(k==='newM')editM();
+  if(k==='newT')editT();if(k==='more'){fT.n+=24;render()}if(k==='calAdd'){calAddModal(a.dataset.date);return};if(k==='newP')editP();if(k==='newM')editM();
   if(k==='calp'){cal.m--;if(cal.m<0){cal.m=11;cal.y--}render()}if(k==='caln'){cal.m++;if(cal.m>11){cal.m=0;cal.y++}render()}
   if(k==='calt'){const d=new Date();cal={y:d.getFullYear(),m:d.getMonth()};render()}
   if(k==='csvP'){const rows=[['Dorsal','Nombre','Posición','Estado','Partidos','Minutos','Goles','Asistencias','Valoración media','Amarillas','Rojas','Entrenos asistidos','Entrenos totales']];[...S.jugadoras].sort(pSort).forEach(p=>{const s=pst(p.id);rows.push([p.dorsal,p.nombre,POS[p.pos]||'',p.estado||'',s.pj,s.min,s.g,s.a,s.val??'',s.ta,s.tr,s.as,s.tot])});csvOut(rows,'plantilla-zaratan.csv')}
