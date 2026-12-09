@@ -5635,13 +5635,43 @@ function pzTween(A,B2,e){const map=new Map(A.map(o=>[o.k,o]));const keep=new Set
 const pzEase=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
 
 /* ---- recorder ---- */
-function pzRecorder(W,H){const cv=document.createElement('canvas');cv.width=W;cv.height=H;const ctx=cv.getContext('2d');
+function pzRecorder(W,H){
+  const cv=document.createElement('canvas');cv.width=W;cv.height=H;
+  const ctx=cv.getContext('2d');
+  ctx.fillStyle='#0a1442';ctx.fillRect(0,0,W,H);
   if(!window.MediaRecorder||!cv.captureStream)return null;
-  const types=['video/mp4;codecs=avc1.42E01E','video/webm;codecs=vp8','video/webm;codecs=vp9','video/webm'];
-  const type=types.find(t=>{try{return MediaRecorder.isTypeSupported(t)}catch(_){return false}});if(!type)return null;
-  const rec=new MediaRecorder(cv.captureStream(30),{mimeType:type,videoBitsPerSecond:5e6});const chunks=[];rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
-  let busy=false;const draw=svg=>{if(busy)return Promise.resolve();busy=true;return new Promise(res=>{const img=new Image();img.onload=()=>{ctx.fillStyle='#5f9a2c';ctx.fillRect(0,0,W,H);ctx.drawImage(img,0,0,W,H);busy=false;res()};img.onerror=()=>{busy=false;res()};img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)})};
-  return{start:()=>rec.start(200),draw,stop:()=>new Promise(res=>{rec.onstop=()=>res({blob:new Blob(chunks,{type}),ext:type.includes('mp4')?'mp4':'webm'});rec.stop()})}}
+  const isApple=/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)&&!/Chrome/.test(navigator.userAgent);
+  const types=isApple
+    ?['video/mp4;codecs=avc1','video/mp4']
+    :['video/webm;codecs=vp8','video/webm;codecs=vp9','video/webm','video/mp4'];
+  const type=types.find(t=>{try{return MediaRecorder.isTypeSupported(t)}catch(_){return false}});
+  if(!type)return null;
+  const stream=cv.captureStream(30);
+  const track=stream.getVideoTracks()[0];
+  const rec=new MediaRecorder(stream,{mimeType:type,videoBitsPerSecond:4000000});
+  const chunks=[];
+  rec.ondataavailable=e=>{if(e.data&&e.data.size>0)chunks.push(e.data)};
+  const draw=svg=>new Promise(res=>{
+    const fixedSvg=String(svg).replace('xmlns="http://w3.org"','xmlns="http://w3.org"');
+    const img=new Image();
+    img.onload=()=>{
+      ctx.fillStyle='#0a1442';ctx.fillRect(0,0,W,H);
+      ctx.drawImage(img,0,0,W,H);
+      if(track&&track.requestFrame)track.requestFrame();
+      res();
+    };
+    img.onerror=()=>res();
+    img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(fixedSvg);
+  });
+  return{
+    start:()=>rec.start(100),
+    draw,
+    stop:()=>new Promise(res=>{
+      rec.onstop=()=>res({blob:new Blob(chunks,{type}),ext:type.includes('mp4')?'mp4':'webm'});
+      setTimeout(()=>{try{rec.requestData()}catch(_){}rec.stop()},150);
+    })
+  };
+}
 
 /* ---- the board ---- */
 function openBoard(board0){
