@@ -448,6 +448,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid #a5b4fc;outline-offset
 .v3goal.back{border:1px solid rgba(255,255,255,.75)}
 .v3hint{position:absolute;left:12px;bottom:10px;font-size:12px;color:#1e293b;background:rgba(255,255,255,.75);padding:4px 10px;border-radius:999px;pointer-events:none}
 .v3ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}.v3ctl .btn.on{background:#eef2ff;color:#4f46e5;border-color:#c7d2fe}
+.supbadge{position:absolute;left:10px;bottom:10px;background:linear-gradient(135deg,#b45309,#f59e0b);color:#fff;font:800 10.5px Inter,sans-serif;letter-spacing:1.2px;padding:4px 8px;border-radius:6px;box-shadow:0 2px 6px rgba(0,0,0,.25)}
 .probadge{position:absolute;left:10px;bottom:10px;background:linear-gradient(135deg,#0b1437,#312e81);color:#fff;font:800 10.5px Inter,sans-serif;letter-spacing:1.2px;padding:4px 8px;border-radius:6px;box-shadow:0 2px 6px rgba(0,0,0,.25)}
 
 /* ===== acabado profesional ===== */
@@ -908,6 +909,7 @@ t.ficha.categoria=catActual;
 t._uefaNorm=normKey;
 return t;
 }
+const isSup=t=>!!(t&&(t.superior||arr(t.etiquetas).includes('SUPERIOR')));
 const isABP=t=>!!(t.abp||tiposOf(t).some(x=>x==='ABP'||x==='Balón parado (ABP)'||ABP_TIPOS.includes(x)));
 
 const POS={POR:'Porteras',DEF:'Defensas',MED:'Centrocampistas',DEL:'Delanteras'};
@@ -1163,7 +1165,7 @@ let fT={q:'',tipo:'',md:'',ord:'rec',src:'all',jug:'',esp:'',n:24,tab:'t',panel:
 let FV=new Set();
 const lvl=v=>{v=num(v);return`<i class="lv"><i style="width:${v*20}%;background:${v>=5?'#dc2626':v>=4?'#ea580c':v>=3?'#f59e0b':v>=2?'#4ade80':'#16a34a'}"></i></i>`};
 function tCard(t){const tip=tiposOf(t).join(', ')||'Sin tipo',fav=FV.has(t.id);
-  return`<article class="card click tc" data-open="tarea" data-id="${t.id}"><div class="tcp">${pitch(t.pizarra,null,t.campo)}<button class="star2${fav?' on':''}" data-fav="${t.id}" aria-label="${fav?'Quitar de favoritas':'Añadir a favoritas'}">★</button>${Array.isArray(t.frames)&&t.frames.length>1||arr(t.pizarra).some(o=>'pmd'.includes(o.t))?'<span class="play">▶</span>':''}${t.lib?'':'<span class="mine">Mía</span>'}${t.pro?'<span class="probadge">PRO</span>':''}</div>
+  return`<article class="card click tc" data-open="tarea" data-id="${t.id}"><div class="tcp">${pitch(t.pizarra,null,t.campo)}<button class="star2${fav?' on':''}" data-fav="${t.id}" aria-label="${fav?'Quitar de favoritas':'Añadir a favoritas'}">★</button>${Array.isArray(t.frames)&&t.frames.length>1||arr(t.pizarra).some(o=>'pmd'.includes(o.t))?'<span class="play">▶</span>':''}${t.lib?'':'<span class="mine">Mía</span>'}${t.pro?'<span class="probadge">PRO</span>':''}${isSup(t)?'<span class="supbadge">SUPERIOR</span>':''}</div>
   <div class="in"><h3>${esc(tip)}</h3><div class="muted small tn">${esc(t.nombre||'')}</div><div class="lvsr"><span>Dificultad ${lvl(t.dificultad)}</span><span>Exigencia ${lvl(t.exigencia)}</span></div>
   <div class="tm"><span>🕒 ${num(t.series)>1?esc(t.series)+'x':''}${esc(t.min||0)}'</span><span>👥 ${esc(t.jugadoras||'—')} jugadoras</span></div>
   <div class="tf"><button class="btn sm ghost" data-clone="${t.id}">${t.lib?'Clonar':'Duplicar'}</button></div></div></article>`}
@@ -2590,7 +2592,8 @@ async function importTasksJson(file){
       if(!item||!item.nombre)continue;
       const clean=JSON.parse(JSON.stringify(item));
             delete clean.id;delete clean.lib;delete clean.favs;delete clean.ia;
-      if(!clean.uefapro&&!clean.pro){
+      if(isSup(clean)){clean.superior=true;clean.etiquetas=[...new Set(arr(clean.etiquetas).concat('SUPERIOR'))];delete clean.uefapro;delete clean.pro;}
+      else if(!clean.uefapro&&!clean.pro){
         if(window._impDest===undefined){
           const d=prompt('¿Dónde quieres guardar estas tareas?\n1 = 👤 Creadas por mí\n2 = 🏆 UEFAPRO\n3 = ⭐ Selección Pro','1');
           window._impDest=d==='2'?'uefapro':d==='3'?'pro':'mine';
@@ -2612,7 +2615,7 @@ async function importTasksJson(file){
         const gen=buildAbpDiagram(clean.nombre+' '+(clean.descripcion||''));
         clean.pizarra=gen.pizarra;clean.frames=gen.frames;clean.campo='medio';
       }
-      const ex=S.tareas.find(x=>x.nombre===clean.nombre&&!x.uefapro&&!x.ia);
+      const ex=S.tareas.find(x=>(clean.alonbalon&&x.alonbalon&&x.alonbalon.id===clean.alonbalon.id)||(x.nombre===clean.nombre&&!x.uefapro&&!x.ia));
       await save('tareas',{...clean,id:ex?ex.id:uid(),creado:ex?ex.creado:Date.now()});
       n++;
     }
@@ -2634,7 +2637,7 @@ document.addEventListener('click',e=>{
    
   function vTareas(){
   FV=favs();const abp=fT.tab==='abp';
-  let src=fT.src==='pro'?allT().filter(t=>t.pro):fT.src==='uefapro'?S.tareas.filter(t=>t.uefapro):fT.src==='ia'?S.tareas.filter(t=>t.ia):fT.src==='mine'?S.tareas.filter(t=>!t.uefapro&&!t.ia):fT.src==='fav'?allT().filter(t=>FV.has(t.id)):allT();
+  let src=fT.src==='pro'?allT().filter(t=>t.pro):fT.src==='uefapro'?S.tareas.filter(t=>t.uefapro):fT.src==='ia'?S.tareas.filter(t=>t.ia):fT.src==='mine'?S.tareas.filter(t=>!t.uefapro&&!t.ia):fT.src==='fav'?allT().filter(t=>FV.has(t.id)):fT.src==='superior'?S.tareas.filter(isSup):allT();
   src=src.filter(t=>abp?isABP(t):!isABP(t));
   let L=src.filter(t=>(!fT.tipo||(abp?subtipoABP(t)===fT.tipo:tiposOf(t).includes(fT.tipo)))&&(!fT.md||String((t.ficha&&t.ficha.md)||'').toUpperCase().includes(String(fT.md).toUpperCase()))&&(!fT.jug||num(t.jugadoras)===num(fT.jug))&&(!fT.esp||(fT.esp==='medio'?(t.campo==='medio'||t.campo==='sin'||/\d+x\d+/.test(t.espacio||'')):true))&&(!fT.q||(t.nombre+' '+tiposOf(t).join(' ')+' '+arr(t.objetivos).join(' ')+' '+arr(t.ofensivos).join(' ')+' '+arr(t.defensivos).join(' ')+' '+(t.descripcion||'')).toLowerCase().includes(fT.q.toLowerCase())));
   const fv=t=>num(t.favs)+(FV.has(t.id)?1:0);
@@ -2655,7 +2658,7 @@ document.addEventListener('click',e=>{
 return`<div class="bar"><div><h2>Tareas</h2><span class="muted small">${allT().length} tareas: ${S.tareas.length} tuyas y ${LIB.length} de la biblioteca</span></div><div class="f"><button class="btn ghost sm" data-tp="xls">▦ Descargar tareas (Excel)</button><button class="btn" data-propacks>📥 Catálogo Pro</button><button class="btn" data-impjson>📤 Importar JSON</button><button class="btn pri" data-aitask>✨ Crear con IA</button><button class="btn pri" data-act="newT">+ Crear tarea</button></div></div>
 
      <div class="tabs2"><button class="${!abp?'on':''}" data-tt2="t">Tareas</button><button class="${abp?'on':''}" data-tt2="abp">ABP</button></div>
-  <div class="bar" style="margin-bottom:10px"><div class="f"><button class="btn sm${fT.panel?' on':''}" data-tp="panel">☰ Filtrar</button><span class="muted small">${esc(sum)}</span></div><div class="f srcs">${[['all','✦ Todas las tareas'],['pro','◆ Selección PRO'],['uefapro','🏆 UEFAPRO'],['ia','✨ Creadas con IA'],['mine','👤 Creadas por mí'],['fav','★ Mis favoritas']].map(([k,l])=>`<button class="chip opt${fT.src===k?' on':''}" data-tsrc="${k}">${l}</button>`).join('')}</div></div>
+  <div class="bar" style="margin-bottom:10px"><div class="f"><button class="btn sm${fT.panel?' on':''}" data-tp="panel">☰ Filtrar</button><span class="muted small">${esc(sum)}</span></div><div class="f srcs">${[['all','✦ Todas las tareas'],['pro','◆ Selección PRO'],['uefapro','🏆 UEFAPRO'],['ia','✨ Creadas con IA'],['mine','👤 Creadas por mí'],['superior','🏅 SUPERIOR'],['fav','★ Mis favoritas']].map(([k,l])=>`<button class="chip opt${fT.src===k?' on':''}" data-tsrc="${k}">${l}</button>`).join('')}</div></div>
   <div class="${fT.panel?'eqwrap':''}">${fT.panel?panel:''}<div><input id="tq" placeholder="Buscar por nombre, tipo, objetivo o contenido" value="${esc(fT.q)}" style="margin-bottom:12px">
   <p class="muted small" style="margin:0 0 10px">${L.length} resultados</p>
   ${L.length?`<div class="tgrid">${shown.map(tCard).join('')}</div>${L.length>shown.length?`<div class="row" style="justify-content:center;margin-top:18px"><button class="btn" data-act="more">Cargar más (${L.length-shown.length} restantes)</button></div>`:''}`:`<p class="empty">${allT().length?'Ninguna tarea coincide con el filtro.':'Aún no hay tareas. Crea la primera con «Crear tarea».'}</p>`}</div></div>`}
@@ -2736,6 +2739,7 @@ function editT(t0,isClone){
   <label>Espacio<input name="espacio" value="${esc(t.espacio)}" placeholder="30x20 m"></label>
   <label>Dificultad<select name="dificultad">${opt(t.dificultad,[1,2,3,4,5])}</select></label>
   <label>Exigencia<select name="exigencia">${opt(t.exigencia,[1,2,3,4,5])}</select></label>
+  <label class="full" style="display:flex;align-items:center;gap:8px;flex-direction:row"><input type="checkbox" name="superior" style="width:auto"${isSup(t)?' checked':''}> Etiqueta <span class="supbadge" style="position:static">SUPERIOR</span></label>
   <div class="full"><label>Pizarra</label><div class="board" id="pv" style="margin-top:4px;max-width:520px">${pitch(piz,null,campo)}</div><button type="button" class="btn sm" id="pe" style="margin-top:6px">Editar pizarra y fotogramas</button> <span class="muted small" id="pfn"></span></div>
   <label class="full">Descripción<textarea name="descripcion" placeholder="Organización, reglas y desarrollo">${esc(t.descripcion)}</textarea></label>
   <label class="full">Objetivos <span class="muted">(separados por comas)</span><input name="objetivos" value="${esc(arr(t.objetivos).join(', '))}"></label>
@@ -2751,6 +2755,7 @@ function editT(t0,isClone){
     r.querySelector('#otip').addEventListener('change',e=>{const l=e.target.closest('label');if(l)l.classList.toggle('on',e.target.checked)});
     r.querySelector('form').onsubmit=async e=>{e.preventDefault();const f=e.target;
       Object.assign(t,{nombre:fv(f,'nombre'),tipo:fv(f,'tipo'),jugadoras:num(fv(f,'jugadoras')),series:num(fv(f,'series'))||1,min:num(fv(f,'min')),descanso:num(fv(f,'descanso')),espacio:fv(f,'espacio'),dificultad:num(fv(f,'dificultad')),exigencia:num(fv(f,'exigencia')),descripcion:fv(f,'descripcion'),objetivos:list(fv(f,'objetivos')),ofensivos:list(fv(f,'ofensivos')),defensivos:list(fv(f,'defensivos')),consignas:list(fv(f,'consignas')),progresion:fv(f,'progresion'),material:fv(f,'material'),pizarra:piz,campo});
+      {const sup=!!(r.querySelector('[name=superior]')||{}).checked;t.superior=sup;t.etiquetas=[...new Set(arr(t.etiquetas).filter(x=>x!=='SUPERIOR').concat(sup?['SUPERIOR']:[]))];}
       t.tipos=[t.tipo,...[...r.querySelectorAll('#otip input:checked')].map(i=>i.value).filter(x=>x!==t.tipo)];
       delete t.anim;if(frs.length>1)t.frames=frs.map(items=>({items}));else delete t.frames;
       if(await save('tareas',t)){close();toast('Tarea guardada')}}})}
